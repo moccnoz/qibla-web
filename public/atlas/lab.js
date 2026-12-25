@@ -10,7 +10,7 @@ const stateLabel=k=>({
 })[k];
 const labName=()=>T('Saf analizi','Prayer rows');
 const labAction=()=>action('lab','scan',labName());
-const resultFor=p=>Optics.evaluate(archiveFor(p),p.q,tol);
+const resultFor=(p,t=tol)=>Optics.combine(archiveFor(p),p.q,t);
 const signed=x=>(x<-.05?'−':x>.05?'+':'')+format(Math.abs(x));
 const labNode=$('#lab');
 const trial=[[141,60,77,484],[791,5,858,437],[49,547,368,510],[5,594,554,509],[32,634,610,526],[360,636,694,550]];
@@ -27,7 +27,7 @@ const lbl=(s,t)=>`<label>${s}${t}</label>`;
 const num=(id,v,min,max,ph='')=>`<input type="number" inputmode="decimal" id="${id}" step="any" min="${min}" max="${max}" value="${v??''}" placeholder="${ph}">`;
 const field=(s,id,v,min,max,ph)=>lbl(s,num(id,v,min,max,ph));
 const photoTitle=o=>o.title||o.file?.replace('File:','')||T('Cihazdaki görsel','Local image');
-const summaryLine=p=>{const a=archiveFor(p),e=resultFor(p);return !a.length?'':`<div class="saf-note ${e.kind}">${e.kind==="conflict"?"":"▪ "}${labName()} · ${stateLabel(e.kind)}${e.kind!=='conflict'?' · '+format(e.gap):''}</div>`};
+const summaryLine=p=>{const a=archiveFor(p),e=resultFor(p);return !a.length?'':`<div class="saf-note ${e.kind}">${e.kind==="conflict"?"":"▪ "}${labName()} · ${stateLabel(e.kind)}${e.axis!=null?' · '+format(e.gap):''}</div>`};
 function startLab(p,initialMode=0){
  if(p.aux)return;
  const photos=[...(sourcesByIndex[selected]||[]),...(selected===2?[]:p.interior)];
@@ -45,7 +45,7 @@ function startLab(p,initialMode=0){
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';
- Object.assign(work,{index,sample,pred10:null,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
+ Object.assign(work,{index,sample,pred10:null,assisted11:false,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
  work.changed=false;if(redraw)renderLab()
 }
 function renderLab(){
@@ -127,7 +127,7 @@ function directView(){
 function recordsView(p){
  let list=archiveFor(p);
  return `<div class="reader"><h3>${T('İç mekan kayıtları','Interior readings')}</h3><p>${T('Kayıtlar bu tarayıcıda tutulur. Farklı tarihlerdeki halı düzenleri değişmiş olabilir.','Records are local. Carpet layouts can change over time.')}</p>
- ${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${format(r.axis)} ± ${format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
+ ${confidence11(p)}${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${format(r.axis)} ± ${format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
  ${lb('mode:0',ic('plus',17)+T('Fotoğrafı incele','Measure photo'),'subaction')}${lb('mode:1',ic('compass',17)+T('Ölçüm gir','Field reading'),'subaction')}</div>`
 }
 
@@ -211,7 +211,7 @@ function saveReading(){
  if(!w.date||w.date>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}))return msg(T('Geçerli bir çekim veya ölçüm tarihi gir.','Enter a valid observation date.'));
  if(w.source&&!validUrl(w.source))return msg(T('Kaynak adresini kontrol et.','Check source URL.'));
  const source=validUrl(w.source),item={...a,confirmed:true,date:w.date,source,note:w.note||'',flip:w.flip,ts:Date.now(),reference:baseBearing(w.p)};
- if(w.mode===0)Object.assign(item,{lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url});
+ if(w.mode===0)Object.assign(item,{lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url,assisted:!!w.assisted11});
  else Object.assign(item,{direct:w.direct,row:!!w.row});
  const list=archiveFor(w.p);
  if(list.some(s=>item.hash&&item.hash===s.hash||item.video&&item.video===s.video||item.original&&item.original===s.original||item.lines&&s.lines&&source&&(canonical(source)||source)===(canonical(s.source)||s.source)||item.date===s.date&&item.axis===s.axis&&source===s.source))return msg(T('Bu kaynak zaten kayıtlı. Yenilemek için önce eski kaydı kaldır.','Already recorded. Remove the previous entry to replace it.'));
@@ -219,7 +219,7 @@ function saveReading(){
  w.mode=2;renderLab()
 }
 function methodExport(p){
- const r={version:4,mosque:p.n,id:dbKey(p),location:[p.lat,p.lng],qibla:p.q,outer:baseBearing(p),tolerance:tol,records:archiveFor(p),result:resultFor(p),legacy:getInteriorEvidenceList(p),method:'True north clockwise degrees. Vertical vanishing point, plane intersection, median of row rotations. Sensitivity, not a statistical interval.'};
+ const r={version:5,mosque:p.n,id:dbKey(p),location:[p.lat,p.lng],qibla:p.q,outer:baseBearing(p),tolerance:tol,records:archiveFor(p),result:resultFor(p),legacy:getInteriorEvidenceList(p),method:'True north clockwise degrees. Vertical vanishing point, plane intersection, median of row rotations. Sensitivity, not a statistical interval.'};
  const a=document.createElement('a');a.download='qible-saf-'+p.id+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
@@ -393,4 +393,22 @@ function zoomPhoto(){
   box.scrollLeft=ww*.75;box.scrollTop=hh*(w.which>=2?1.5:.75)
  }else{box.style.height='';img.style.width='';box.classList.remove('enlarge')}
  $('#zoomPhoto').innerHTML=ic(w.zoom?'minus':'plus',17);
+}
+function confidence11(p){
+ const r=resultFor(p);
+ const reasons={
+  empty:T('İki ayrı çekim gününden ölçüm ekle veya sahadaki yönü kaydet.','Add measurements from two days or a field reading.'),
+  single:T('İkinci bir çekim gününden ölçüm bekleniyor.','Waiting for a reading from a second day.'),
+  invalid:T('Ölçü değerlerini kontrol et.','Check the readings.'),
+  unverified:T('Çekim tarihi, yön veya kararlılık kontrolü gerekli.','Verify date, direction and stability.'),
+  wide:T('Açı aralığı geniş. Yeni bir referans gerekli.','Wide angular range. Add another reference.'),
+  conflict:T('Ölçüm aralıkları çakışmıyor. Kaynakları incele.','Disjoint ranges. Review the sources.'),
+  field:T('Saha ölçümü hesaba katıldı.','Includes a field measurement.'),
+  agreement:T('Farklı günlerin ölçümleri örtüşüyor.','Readings from different days overlap.')
+ };
+ return `<section class="score11"><div><strong>${T('Kanıt puanı','Evidence score')}</strong><b>${r.score}<small> / 100</small></b></div>
+ <progress max="100" value="${r.score}" aria-label="${T('Kanıt puanı','Evidence score')}"></progress>
+ <div>${archiveFor(p).length} ${T('kayıt','records')} · ${r.groups} ${T('ölçüm grubu','groups')}${r.axis==null?'':' · ±'+format(r.width)}</div>
+ <p>${reasons[r.reason]}</p>
+ <details><summary>${T('Puan nasıl hesaplanıyor?','Scoring')}</summary><p>${T('Aynı gün, dosya, bağlantı veya videoya ait kayıtlar bir oy sayılır. Kaynak çeşitliliği 40, açı belirsizliği 35 ve gruplar arası uyum 25 puan getirir. Tek fotoğraf grubu en çok 49 puan alır. Saha ölçümü tek başına kullanılabilir. En az 60 puan, en çok 15° belirsizlik ve 8° grup farkı gerekir. Çelişki yönü gizler. Puan olasılık ifade etmez.','Same date, file, URL or video counts once. Support contributes 40, precision 35 and agreement 25 points. A single photo group is capped at 49. A field reading may stand alone. Requires at least 60 points, uncertainty up to 15° and group spread up to 8°. Conflicts hide results. This is a heuristic score, not a probability.')}</p></details></section>`
 }

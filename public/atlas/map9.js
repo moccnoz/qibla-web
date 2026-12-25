@@ -74,12 +74,13 @@ function tiles5(){
  if($('#esri5').hidden===sat)$('#esri5').hidden=!sat;
  const z=Math.min(18,Math.max(2,Math.round(14+Math.log2(S/256))));
  const local=!sat&&S>140&&cx-screenX/S>=0&&cx+screenX/S<=10&&cy-screenY/S>=-2&&cy+screenY/S<=8;
- const layer=local?(dark?'night':'atlas'):(sat?'sat':'osm')+z;
+ const layer=local?(dark?'night':'atlas'):(sat?'sat':dark?'night-osm':'osm')+z;
  if(layer!==layer9){
   const loaded=new Map([...cache].filter(([,img])=>img.style.opacity==='1'));
-  if(loaded.size||layer9.startsWith('sat')!==sat){
+  const keep=layer9.startsWith('sat')===sat&&(sat||layer9.startsWith('night')===dark);
+  if(loaded.size||!keep){
    oldLayer9();
-   if(layer9.startsWith('sat')===sat&&loaded.size){
+   if(keep&&loaded.size){
     prior9={tiles:loaded};
     fade9=setTimeout(oldLayer9,2200)
    }
@@ -91,7 +92,7 @@ function tiles5(){
  const n=local?1:2**(z-14),w=S/n,ox=local?0:9506,oy=local?0:6138,startX=(cx+ox)*n,startY=(cy+oy)*n;
  clearTimeout(delay5);
  if(!local){
-  if(!save5||Math.abs(cx-background5.x9)*S>W/3||Math.abs(cy-background5.y9)*S>H/3||Math.abs(Math.log2(S/background5.s9))>.6)backup5();
+  if(!save5||background5.dark11!==dark||Math.abs(cx-background5.x9)*S>W/3||Math.abs(cy-background5.y9)*S>H/3||Math.abs(Math.log2(S/background5.s9))>.6)backup5();
   else{
    background5.style.transform=`translate(${(background5.x9-cx)*S}px,${(background5.y9-cy)*S}px) scale(${S/background5.s9})`;
    delay5=setTimeout(backup5,85)

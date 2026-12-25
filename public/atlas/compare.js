@@ -72,7 +72,7 @@ function panel6(p,i){
  ${rows.length?el('six:rows:'+i,T('Kayıtları gör','View records')+' · '+rows.length+ic('next',15),'more6'):`<small>${T('Bu alanda kayıt yok.','No records in this area.')}</small>`}`
 }
 function mosque6(p){
- const q=p.q,axis=baseBearing(p),d=Math.abs(axis-q),v=view6,e=Optics.evaluate(archiveFor(p),q,v.t);
+ const q=p.q,axis=baseBearing(p),d=Math.abs(axis-q),v=view6,e=resultFor(p,v.t);
  const historic=historic6(p),rowAxis=historic?.axis??(e.kind==='conflict'||e.kind==='unknown'?null:e.axis);
  const has=Number.isFinite(rowAxis);
  const description=historic?T('2008 tahmini','2008 estimate')+' ±'+format(historic.uncertainty):stateLabel(e.kind);

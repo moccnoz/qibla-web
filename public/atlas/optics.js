@@ -55,5 +55,45 @@ const Optics=(()=>{
   const kind=conflict||hi-lo>=180?'conflict':items.some(r=>r.unstable||!r.confirmed)?'unknown':high<=tol?'inside':low>tol?'outside':'boundary';
   return {axis,gap,low,high,kind}
  }
- return {wrap,diff,ax,solve,evaluate,project,med}
+// Connected components: a series, repeated image, or shared capture date gets one vote.
+ function groups(items){
+  const parent=items.map((_,i)=>i),keys=new Map();
+  function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i}
+  items.forEach((r,i)=>{
+   const day=/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:'undated';
+   const ids=['date:'+day,r.hash&&'hash:'+r.hash,r.video&&'video:'+r.video,...[r.source,r.original,r.url].filter(Boolean).map(v=>'url:'+String(v).split('#')[0])];
+   for(const key of ids.filter(Boolean)){
+    if(keys.has(key))parent[root(i)]=root(keys.get(key));else keys.set(key,i)
+   }
+  });
+  const result=new Map();
+  items.forEach((r,i)=>{const j=root(i);if(!result.has(j))result.set(j,[]);result.get(j).push(r)});
+  return [...result.values()]
+ }
+ function combine(items,q,tol){
+  const stop=(kind,reason,n=0,score=0)=>({kind,reason,groups:n,score,axis:null});
+  if(!items.length)return stop('empty','empty');
+  if(items.some(r=>!r||!Number.isFinite(r.axis)||!Number.isFinite(r.uncertainty)||r.uncertainty<=0||r.uncertainty>180))return stop('unknown','invalid');
+  const sets=groups(items),n=sets.length;
+  const base=evaluate(items,q,tol);
+  if(base.kind==='conflict')return stop('conflict','conflict',n);
+  if(base.kind==='unknown'||items.some(r=>!/^\d{4}-\d\d-\d\d$/.test(r.date)))return stop('unknown','unverified',n);
+  const field=items.some(r=>!r.lines&&Number.isFinite(r.direct));
+  // Shortest containing envelope, one centre per group, including north crossings.
+  const origin=items[0].axis;
+  const bounds=sets.map(set=>{
+   const lo=Math.min(...set.map(r=>diff(r.axis,origin)-r.uncertainty));
+   const hi=Math.max(...set.map(r=>diff(r.axis,origin)+r.uncertainty));
+   return {lo,hi,mid:(lo+hi)/2}
+  });
+  const mid=med(bounds.map(b=>b.mid)),width=Math.max(...bounds.map(b=>Math.max(mid-b.lo,b.hi-mid)));
+  const spread=Math.max(...bounds.map(b=>b.mid))-Math.min(...bounds.map(b=>b.mid));
+  const support=field?40:Math.min(40,n*20);
+  const score=Math.round(support+35*Math.max(0,1-width/25)+25*Math.max(0,1-spread/12));
+  if(n<2&&!field)return stop('unknown','single',n,Math.min(49,score));
+  if(width>15||spread>8||score<60)return stop('unknown','wide',n,Math.min(59,score));
+  const axis=wrap(origin+mid);
+  return {...base,axis,gap:Math.abs(diff(axis,q)),groups:n,score,reason:field?'field':'agreement',width,spread}
+ }
+ return {wrap,diff,ax,solve,evaluate,project,med,groups,combine}
 })();

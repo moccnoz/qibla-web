@@ -1,6 +1,18 @@
-# Qible Atlas 10
+# Qible Atlas 11
 
 Yeni arayüz public/atlas altında çalışır. Kök sayfa, Türkçe ve İngilizce girişler ile 487 kayıtlık özgün veri paketi korunur. Giriş kartında yeni atlasa geçiş bağlantısı bulunur.
+
+## V11 · Harita ve kanıt karşılaştırması
+
+Açık haritada İstanbul, küresel karolar ve çevrimdışı altlık beyaz ve açık gri kalır. Uydu, gece, yön ve durum işaretleri kendi renklerini korur.
+
+Görüntü analizi ekranında cami ve sonuç durumuna göre filtreleyin. Liste ve CSV filtreleri izler. Üstteki özet şehir genelini gösterir. V10 karşılaştırması önceki testi korur. Fotoğraftaki mor çerçeve ana mihrap, mavi çerçeveler diğer mimari adaylardır. Aynı camide bölümünden diğer çekimlere geçebilirsiniz.
+
+- V10 ile aynı 89 kare ve aynı yatay toleransla İstanbul'da 25 önerinin 12'si, Paris'te 9 önerinin 4'ü eşleşti. Görünür mihrapların 12/24 ve 4/7'si yakalandı. Paris'te V10 bir ek hedef bulmuştu. Önceden incelenen bu örnekler yeni bir kör test oluşturmaz.
+- İstanbul yapıları dönüşümlü olarak eğitimin dışında bırakılır. Paris ağırlık eğitimine girmez. V10 halı sonuçları korunur. V11 mimari bölgeleri çok ölçekli parlaklık, simetri ve kenar karşılaştırmasıyla değerlendirir. Minber, kapı, sütun ve pencere adayları deneysel olup ayrıca doğrulanmadı. Görüntü işaretleri coğrafi azimut doğruluğunu göstermez.
+- `node tools/train11.cjs /dosyalar` V10 küçük resimlerini ve sabit tahminlerini kullanır. Görüntü verisi dosya özetinden denetlenir. `tools/regions11.json` örnek mimari kutuları yüzde cinsinden içerir. Yeni görsellerde aynı çıkarım tarayıcıdaki iş parçacığında çalışır.
+- Saf analizi → Kayıtlar, kullanıcı onaylı coğrafi ölçümleri gruplar. Ortak gün, dosya özeti, kaynak URL'si veya video kimliği ile bağlanan kayıtlar tek gruptur. Birden çok grupta her grubun açı aralığının merkezi bir oy alır. Kuzeyden geçen açı aralıkları ortak bir başlangıca göre hesaplanır. Grup merkezlerinin ortancası kullanılır. Her aralık korunur.
+- Pilot puanı kaynak için en fazla 40, belirsizlik için 35 ve uyum için 25 puan verir. İki ayrı fotoğraf grubu veya bir onaylı saha ölçümü gerekir. Çelişki, eksik onay, kararsız ölçüm, 15° üstü toplam yarıçap, 8° üstü grup ayrışması veya 60 altı puan iç yönü gizler. Bu kurallar ölçüm doğruluğu için kalibre edilmedi. Ham kayıtlar korunur. Demo kesiti ve tek fotoğraf önizlemeleri örnektir.
 
 ## V10 · Görüntü analizi
 
@@ -33,6 +45,7 @@ node tests/atlas.cjs
 node tests/harvest.cjs
 node tests/optics.cjs
 node tests/vision.cjs
+node tests/atlas11.cjs
 node tests/sources.cjs
 python3 -m http.server 8080 --directory public --bind 127.0.0.1
 ```
