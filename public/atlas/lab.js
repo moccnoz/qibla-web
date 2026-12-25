@@ -41,7 +41,7 @@ function startLab(p,initialMode=0){
   const w=work;inspection10.read().then(()=>{if(work!==w)return;feed9.merge(w);if(w.index<0&&w.photos.length&&w.mode===0)pickPhoto(0);else if(w.mode===3&&$('#candidates'))$('#candidates').innerHTML=cards4()}).catch(()=>{})
  }
  feed9.merge(work);if(photos.length)pickPhoto(0,false);work.mode=initialMode;
- renderLab();if(!labNode.open)labNode.showModal();feed9.start()
+ renderLab();if(!labNode.open)labNode.showModal();feed9.start();radar12.attach(work)
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';

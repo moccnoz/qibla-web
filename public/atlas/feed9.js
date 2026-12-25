@@ -2,11 +2,13 @@ paths.sync9='M20 11a8 8 0 1 0-2 6M20 4v7h-7';
 const feed9=(()=>{
  const endpoint='https://raw.githubusercontent.com/moccnoz/qibla-web/codex/atlas-global-cutaway/public/atlas/evidence9.json';
  let data=null,online=false,busy=false,stored=false;
- const rows=p=>data?.rows.get(dbKey(p))||inspection10.paris(p);
+ const rows=p=>data?.rows.get(dbKey(p))||[...radar12.rows(p),...inspection10.paris(p)];
  function merge(w){
   if(!w)return;
   for(const o of rows(w.p)){
-   if(!w.photos.some(a=>a.url===o.url||a.hash===o.hash||a.title===o.title))w.photos.push(o)
+   const old=w.photos.find(a=>a.url===o.url||a.hash&&a.hash===o.hash||a.title===o.title);
+   if(!old)w.photos.push(o);
+   else if(o.pixels!=null&&old.hash===o.hash&&old.pixels==null)w.photos[w.photos.indexOf(old)]={...old,pixels:o.pixels}
   }
  }
  function apply(j){
@@ -34,7 +36,7 @@ const feed9=(()=>{
  }
  function note(p){
   const s=data?.stats.get(dbKey(p));
-  if(!s)return '';
+  if(!s)return radar12.note(p);
   return `<div class="note9">${ic('scan',16)}<span>${T('Otomatik tarama','Automatic scan')} · ${s.count} ${T('aday','candidates')}${s.missing?T(' · Kısmi',' · Partial'):''}<small>${summary()}</small></span></div>`
  }
  function refresh(){

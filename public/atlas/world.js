@@ -63,7 +63,7 @@ const bundled8=new Set(atlasData.map(dbKey));
 function importGlobal8(list){
  for(const [city,cc,o] of list){
   const i=add5(parse5(o,city,cc));
-  if(i>=0)bundled8.add(dbKey(places[i]))
+  if(i>=0){bundled8.add(dbKey(places[i]));places[i].atlasCity=city}
  }
 }
 function init5(){
@@ -83,7 +83,7 @@ function init5(){
   if(!results.hidden&&!querying5&&$('#query').value)showResults();queuePaint()
  }).catch(()=>{refresh6(true);ready8()});
  json('land').then(a=>{land5=a.map(([l,t,r,b,d])=>[l,t,r,b,new Path2D(d)]);queuePaint()}).catch(()=>{});
- json('global').then(importGlobal8).catch(()=>{globalError8=true}).then(()=>{restore6();globalReady8=true;ready8();refresh6();updateInfo7();if(!results.hidden&&!querying5&&$('#query').value)showResults();else if(!results.hidden&&near6&&!querying5)nearList5(near6);cardUI();queuePaint()}).catch(()=>{});
+ json('global').then(importGlobal8).catch(()=>{globalError8=true}).then(()=>{restore6();globalReady8=true;radar12.refresh();ready8();refresh6();updateInfo7();if(!results.hidden&&!querying5&&$('#query').value)showResults();else if(!results.hidden&&near6&&!querying5)nearList5(near6);cardUI();queuePaint()}).catch(()=>{});
 }
 
 

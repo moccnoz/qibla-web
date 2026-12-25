@@ -3,7 +3,7 @@ const storage6=new Map(),localStorage={getItem:key=>storage6.get(key)??null,setI
 const mock={},el5=()=>({style:{},classList:{toggle(){}},addEventListener(){},value:0,prepend(){},after(){}});
 const orbitUI={supported:i=>[0,1,2,6].includes(i)};
 const document={querySelector:s=>mock[s]??=el5(),createElement:el5,body:el5(),addEventListener(){}},innerWidth=1300,innerHeight=850,window=el5();
-eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','map9','evidence9','features','explore','compare','years','insights','compass','rank','report','feed9','inspection10'].map(load).join(';\n')+`
+eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','map9','evidence9','features','explore','compare','years','insights','compass','rank','report','feed9','inspection10','discovery12','radar12'].map(load).join(';\n')+`
 W=1200;H=740;places=atlasData;
 places.forEach((p,i)=>{calc(p);inputModel(p);idx5.set(dbKey(p),i)});
 const globalRecords=JSON.parse(fs.readFileSync('public/atlas/global.json'));
@@ -31,6 +31,16 @@ for(const place of [cities5[0],cities5[155],cities5[23000],ids6.get(745044),ids6
  const near=p=>Math.abs(p.x-place.x)<55&&Math.abs(p.y-place.y)<90;
  assert.deepEqual(visibleCities9(place.x,place.y,55,90).filter(near),cities5.filter(near))
 }
+const snapshot12=JSON.parse(fs.readFileSync('public/atlas/evidence12.json'));
+assert(radar12.apply(snapshot12));
+assert.equal(new Set(places.filter(p=>radar12.eligible(p)).map(p=>p.atlasCity||'İstanbul')).size,14);
+for(const s of snapshot12.sites){
+ const p=places[idx5.get(s.key)],w={p,photos:[]};
+ assert(radar12.eligible(p));feed9.merge(w);feed9.merge(w);
+ assert.equal(w.photos.length,s.rows.length);assert.equal(archiveFor(p).length,0)
+}
+assert(!radar12.apply({...snapshot12,updated:'2100-01-01'}));
+assert(!radar12.apply({...snapshot12,sites:[...snapshot12.sites,snapshot12.sites[0]]}));
 const snapshot9=JSON.parse(fs.readFileSync('public/atlas/evidence9.json'));
 assert(feed9.apply(snapshot9));assert.equal(feed9.data.count,snapshot9.items.length);
 assert.equal(feed9.apply({...snapshot9,items:[]}),false);

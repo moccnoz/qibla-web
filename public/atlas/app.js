@@ -260,7 +260,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='+'||e.key==='-')zoomBy(e.key==='+'?1.2:1/1.2)
 });
 function readLink(){if(link5())return;
- const m=location.hash.replace(/-(?:saf|3d|kaynak|ic|sehir|kiyas|tarih|pusula|analiz|kanit|siralama|rapor|goruntu|paris)$/,"").match(/^#(\d+)-(\d+)$/);if(m&&+m[1]<=places.length&&+m[1]>0&&+m[2]<=45&&+m[2]>=1){selected=+m[1]-1;tol=+m[2]}
+ const m=location.hash.replace(/-(?:saf|3d|kaynak|ic|sehir|kiyas|tarih|pusula|analiz|kanit|siralama|rapor|goruntu|paris|tarama)$/,"").match(/^#(\d+)-(\d+)$/);if(m&&+m[1]<=places.length&&+m[1]>0&&+m[2]<=45&&+m[2]>=1){selected=+m[1]-1;tol=+m[2]}
 }
 async function init(){
  places=atlasData;places.forEach(p=>{calc(p);inputModel(p)});init5();readLink();

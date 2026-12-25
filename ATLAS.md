@@ -117,3 +117,7 @@ Actions sonuç dosyası 7 gün saklanacak şekilde yapılandırıldı. Her koşu
 - [GeoNames](https://download.geonames.org/export/dump/) cities15000, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ad, seçili alternatif adlar, ülke kodu, koordinat ve nüfus.
 - [Natural Earth](https://www.naturalearthdata.com/) 1:50m kara alanları, sadeleştirilmiş Web Mercator görünümü. Ayrıntı karolarına erişilemediğinde kullanılır.
 - İstanbul haritası OpenFreeMap, OpenMapTiles ve OSM. Uydu Esri World Imagery. Fotoğrafların kaynak ve lisans bilgileri ilgili ekranlardadır. Süleymaniye kapağı temsili üretimdir.
+
+## V12
+
+Araçlar → Küresel tarama, 14 şehirdeki 734 yapının dönüşümlü Commons taramasını izler. Sekiz İstanbul yapısı için haftalık tarama ayrı sürer. [İşleyiş ve kısıtlar](GLOBAL12.md).

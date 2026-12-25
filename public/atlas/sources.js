@@ -37,7 +37,7 @@ function scanLinks(p){
 }
 function collectSources(p){
  const all=curated.filter(x=>x[0]===selected+1).map(([,published,tr,en,url,captured])=>({published,url,captured,title:T(tr,en),seed:true}));
- for(const [i,o] of work.photos.entries())if(o.url&&!o.hash?.match(/^[\da-f]{64}$/))all.push({url:o.url,title:photoTitle(o),captured:o.date,index:i,auto:o.review==='candidate',floor:o.floor,front:o.front,by:o.by,license:o.license});
+ for(const [i,o] of work.photos.entries())if(o.url&&!o.hash?.match(/^[\da-f]{64}$/))all.push({url:o.url,title:photoTitle(o),captured:o.date,index:i,auto:o.review==='candidate',floor:o.floor,front:o.front,pixels:o.pixels,by:o.by,license:o.license});
  const seen=new Set();return [...all.filter(x=>x.index!=null),...all.filter(x=>x.index==null),...(discoveryDB[dbKey(p)]||[])].filter(x=>{const norm=canonical(x.url);if(!norm||seen.has(norm))return false;seen.add(norm);return true}).sort((a,b)=>(b.captured||b.published||'').localeCompare(a.captured||a.published||''))
 }
 function cards4(){
@@ -46,7 +46,7 @@ function cards4(){
  return `<div class="filter4">${['all',...new Set(list.map(v=>via(v.url)))].map(k=>lb('filter:'+encodeURIComponent(k),esc(k==='all'?T('Tümü','All')+' · '+list.length:k),k===m?'active':'')).join('')}</div>
  ${filtered.length?`<div class="rows4">${filtered.map(([o,i])=>{
  const name=via(o.url);
- return `<section class="item4"><div class="sourceLead"><div class="stamp4 ${name==='YouTube'?'youtube':''}">${o.index!=null?`<img alt="" loading="lazy" src="${esc(work.photos[o.index].img)}">`:name==='YouTube'?'<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4L21 12 7 20Z"/></svg>':ic('photo',19)}</div><div><small>${esc(name)}${o.published?' · '+T('Yayın','Published')+' '+esc(o.published):''}${o.captured?' · '+T('Çekim','Taken')+' '+esc(o.captured):''}</small><b>${esc(o.title)}</b>${o.auto?`<small class="meta9">${T('Aday','Candidate')} · ${o.floor?T('Halı / zemin','Carpet / floor'):o.front?T('Mihrap / minber','Mihrab / minbar'):T('İç mekan','Interior')} · ${esc(o.by)} · ${esc(o.license)}</small>`:''}</div></div>
+ return `<section class="item4"><div class="sourceLead"><div class="stamp4 ${name==='YouTube'?'youtube':''}">${o.index!=null?`<img alt="" loading="lazy" src="${esc(work.photos[o.index].img)}">`:name==='YouTube'?'<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4L21 12 7 20Z"/></svg>':ic('photo',19)}</div><div><small>${esc(name)}${o.published?' · '+T('Yayın','Published')+' '+esc(o.published):''}${o.captured?' · '+T('Çekim','Taken')+' '+esc(o.captured):''}</small><b>${esc(o.title)}</b>${o.auto?`<small class="meta9">${T('Aday','Candidate')} · ${o.pixels!=null?radar12.cue(o.pixels):o.floor?T('Halı / zemin','Carpet / floor'):o.front?T('Mihrap / minber','Mihrab / minbar'):T('İç mekan','Interior')} · ${esc(o.by)} · ${esc(o.license)}</small>`:''}</div></div>
  <div class="src-actions">${link(o.url,T('Aç','Open'),'external4')}${lb('attach:'+i,o.index!=null?T('Analize al','Measure'):T('Kaynağı seç','Select'))}</div></section>`
  }).join('')}</div>`:`<div class="empty4">${ic('photo',34)}<h3>${T('Henüz eşleşme yok','No matches yet')}</h3><p>${T('Commons’ta ara, bir bağlantı ekle veya tarama raporu yükle.','Search Commons, add a link or import scan results.')}</p></div>`}`
 }
@@ -61,7 +61,7 @@ function sourceView(p){
  return `<div class="lab-layout research"><div class="lab-left">
  <div class="source-title"><h3>${T('İç mekan adayları','Interior candidates')}</h3>${lb('scan4',ic('search',16)+T('Commons’ta tara','Search Commons'),'black4')}</div>
  <p>${T('Yayın ve çekim tarihlerini ayrı değerlendir. Bir kaydı ölçüme almak için camiyi, mihrabı ve saf çizgilerini kontrol et.','Check the location, mihrab and floor. Publication dates may differ from capture dates.')}</p>
- <div id="feednote9">${feed9.note(p)}</div><label class="auto5"><input type="checkbox" id="auto5" ${read('auto5',false)?'checked':''}> ${T('Kaynaklar açıldığında Commons’ı otomatik tara','Search Commons when opening sources')}</label>
+ <div id="feednote9">${feed9.note(p)}</div><label class="auto5"><input type="checkbox" id="auto5" ${read('auto5',!!radar12.eligible(p))?'checked':''}> ${radar12.eligible(p)?T('Saf analizi açıldığında Commons’ı tara','Scan Commons when opening row analysis'):T('Kaynaklar açıldığında Commons’ı otomatik tara','Search Commons when opening sources')}</label>
  <div id="lab-status" role="status"></div><div id="candidates">${cards4()}</div>
  <div class="linkbox"><input id="paste4" type="url" aria-label="${T('Kaynak bağlantısı','Source link')}" placeholder="https://…">${lb('add4',ic('plus',16)+T('Ekle','Add'),'subaction')}</div>
  <div id="media4"><div class="videoActions">${lb('local4',ic('photo',17)+T('Fotoğraf seç','Choose photo'),'subaction')}${lb('video4',ic('scan',17)+T('Videodan kare al','Extract frame'),'subaction')}</div>
@@ -101,6 +101,7 @@ function bindSources(){
  const w=work;
  const scan=async()=>{
   if(w!==work||w.mode!==3||!$('#auto5')?.checked)return;
+  if(radar12.eligible(w.p))return radar12.attach(w);
   const prior=read('commons5',{})[dbKey(w.p)];
   if(prior&&Date.now()-prior.at<(prior.failed?900000:86400000)){$('#lab-status').textContent=prior.failed?T('Önceki tarama kısmi. Elle tekrar deneyebilirsin.','Last scan partial. You can retry manually.'):T('Son 24 saatin sonuçları kullanılıyor.','Using results from the past day.');return}
   if(w.scanned)return;
@@ -108,7 +109,7 @@ function bindSources(){
   await discover($('[data-a="lab-scan4"]'));
   if(work===w&&w.mode===3)$('#candidates').innerHTML=cards4()
  };
- $('#auto5').onchange=e=>{write('auto5',e.target.checked);scan()};
+ $('#auto5').onchange=e=>{write('auto5',e.target.checked);if(!e.target.checked)radar12.stop();scan()};
  queueMicrotask(scan);
  if(w.pending){$('#paste4').value=w.pending.url;$('#videoMsg').textContent=via(w.pending.url)+' · '+T('Kaynak seçildi.','Selected.')}
  $('#paste4').oninput=()=>{w.pending=null;$('#videoMsg').textContent=T('Bağlantıyı kullanmak için Ekle’ye bas.','Press Add to use this link.')};
@@ -166,6 +167,7 @@ document.addEventListener('click',async e=>{
 });
 function applyDeep(target){
  if(target!=='3d'&&orbitUI.active)orbitUI.flip(false);
+ if(target==='tarama')return radar12.show();
  if(target==='goruntu'||target==='paris')return inspection10.show(target==='paris'?'par':'ist');
  if(target==='siralama')return showBoard8();
  if(target==='rapor')return showReport8();
