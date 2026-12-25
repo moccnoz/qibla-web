@@ -3,7 +3,7 @@ const storage6=new Map(),localStorage={getItem:key=>storage6.get(key)??null,setI
 const mock={},el5=()=>({style:{},classList:{toggle(){}},addEventListener(){},value:0,prepend(){},after(){}});
 const orbitUI={supported:i=>[0,1,2,6].includes(i)};
 const document={querySelector:s=>mock[s]??=el5(),createElement:el5,body:el5(),addEventListener(){}},innerWidth=1300,innerHeight=850,window=el5();
-eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','map9','evidence9','features','explore','compare','years','insights','compass','rank','report','feed9','inspection10','discovery12','radar12'].map(load).join(';\n')+`
+eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','map14','map9','evidence9','features','explore','compare','years','insights','compass','rank','report','feed9','inspection10','discovery12','radar12'].map(load).join(';\n')+`
 W=1200;H=740;places=atlasData;
 places.forEach((p,i)=>{calc(p);inputModel(p);idx5.set(dbKey(p),i)});
 const globalRecords=JSON.parse(fs.readFileSync('public/atlas/global.json'));

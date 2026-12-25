@@ -36,5 +36,5 @@ for(const [width,height] of [[100,140],[40,40],[180,120]]){
  assert.equal(sandbox.result.rows.length,0);assert.equal(sandbox.result.x,null)
 }
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|\.hash\b|\.id\b/.test(read('rows13.js')+read('worker13.js')));
-assert(read('inspection10.js').includes("new Worker('worker13.js')"));
+assert(read('inspection10.js').includes("new Worker('worker14.js')"));
 console.log('PASS · 89 frozen photos, 35 extra candidates, 43 assets, no loss of existing matches, same niche outputs');

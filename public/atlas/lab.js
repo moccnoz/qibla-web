@@ -193,8 +193,12 @@ function recalc(){
  <div class="reading"><span>${T('Sapma aralığı','Deviation range')}</span><b>${format(e.low)} – ${format(e.high)}</b></div>
  <div class="reading"><span>${T('İç yön − dış eksen','Inside − outside')}</span><b>${signed(Optics.diff(axis,baseBearing(p)))}</b></div>`:''}
  ${a?.values?`<div class="tip">${T('Duvara göre saf farkları','Rows vs. wall')} · ${a.values.map(signed).join(' / ')}<br>${T('Duyarlılık','Sensitivity')} ±${format(a.uncertainty)} · 480 ${T('deneme','trials')}</div>`:''}
+ ${a?.values? `<div class="tip"><b>${T('Zemin · üstten görünüm','Floor · overhead view')}</b>
+ <canvas id="plane14" width="540" height="238" style="width:100%;border-radius:12px;margin:8px 0" aria-label="${T('Mavi referans, mercan saf çizgileri','Blue reference, coral rows')}"></canvas>
+ ${T('Mavi çizgi referansı, mercan çizgiler safları gösterir. Tüm noktaların aynı düzlemde olduğu varsayılır. Ufka yakın çizgilerde görünüm gizlenir.','Blue reference and coral rows assume coplanar points. The view is hidden near the horizon.')}</div>`:''}
  ${w.mode===0&&w.sample?`<div class="tip sample">${T('2008 arşiv fotoğrafı. Mihrap önündeki basamağın duvara paralel olduğu varsayıldı. Güncel saha doğrulaması gerekir.','2008 archive photo with preset lines and a map reference. Current field verification is needed.')}</div>`:''}
  ${issue?`<div class="tip">${issue}</div>`:''}`;
+ if(a?.values)floorPlan14(w);
  const quick=$('#quickRead');if(quick)quick.innerHTML=axis==null?'':`<div class="verdict ${e.kind}"><b>${stateLabel(e.kind)}</b><span>${T('İç yön','Interior')} ${format(axis)} · ${diffLabel()} ${format(e.gap)}</span></div>`;
  const save=$('#saveLab');if(save)save.disabled=!a||!w.confirmed||!!a.unstable;
  const msg=$('#save-message');if(msg)msg.textContent=a?.unstable?T('Çizgi uyumu yetersiz. Referansları kontrol et.','Unstable fit. Recheck lines.'):'';
@@ -409,6 +413,40 @@ function confidence11(p){
  return `<section class="score11"><div><strong>${T('Kanıt puanı','Evidence score')}</strong><b>${r.score}<small> / 100</small></b></div>
  <progress max="100" value="${r.score}" aria-label="${T('Kanıt puanı','Evidence score')}"></progress>
  <div>${archiveFor(p).length} ${T('kayıt','records')} · ${r.groups} ${T('ölçüm grubu','groups')}${r.axis==null?'':' · ±'+format(r.width)}</div>
+ ${r.drift==null?'':`<p>${T('Gruplar arası fark','Group spread')} · ${format(r.spread)}<br>${T('Bir grubu çıkarınca en büyük yön değişimi','Maximum shift if one group is removed')} · ${format(r.drift)}</p>`}
  <p>${reasons[r.reason]}</p>
  <details><summary>${T('Puan nasıl hesaplanıyor?','Scoring')}</summary><p>${T('Aynı gün, dosya, bağlantı veya videoya ait kayıtlar bir oy sayılır. Kaynak çeşitliliği 40, açı belirsizliği 35 ve gruplar arası uyum 25 puan getirir. Tek fotoğraf grubu en çok 49 puan alır. Saha ölçümü tek başına kullanılabilir. En az 60 puan, en çok 15° belirsizlik ve 8° grup farkı gerekir. Çelişki yönü gizler. Puan olasılık ifade etmez.','Same date, file, URL or video counts once. Support contributes 40, precision 35 and agreement 25 points. A single photo group is capped at 49. A field reading may stand alone. Requires at least 60 points, uncertainty up to 15° and group spread up to 8°. Conflicts hide results. This is a heuristic score, not a probability.')}</p></details></section>`
+}
+function floorPlan14(w){
+ const node=$('#plane14'),img=$('#sourcephoto');
+ if(!node)return;
+ const plan=Optics.plan(w);
+ if(!plan){node.hidden=true;return}
+ const {segments,back}=plan,points=segments.flat();
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),mid=a=>(Math.min(...a)+Math.max(...a))/2;
+ const width=540,height=238,k=Math.min((width-46)/(Math.max(...xs)-Math.min(...xs)),(height-42)/(Math.max(...ys)-Math.min(...ys)));
+ const x0=mid(xs)-width/2/k,y0=mid(ys)-height/2/k;
+ const ctx=node.getContext('2d');
+ ctx.fillStyle='#20222b';ctx.fillRect(0,0,width,height);
+ // Texture is optional. Cross-origin canvases can still show measured geometry.
+ if(img?.naturalWidth)try{
+  const src=document.createElement('canvas'),g=src.getContext('2d');
+  const ratio=Math.min(1,1400/Math.max(w.w,w.h));
+  src.width=Math.round(w.w*ratio);src.height=Math.round(w.h*ratio);
+  g.drawImage(img,0,0,src.width,src.height);
+  const rgba=g.getImageData(0,0,src.width,src.height).data,output=ctx.getImageData(0,0,width,height);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+   const p=back(x0+x/k,y0+y/k);if(!p)continue;
+   const u=Math.floor(p[0]*src.width/w.w),v=Math.floor(p[1]*src.height/w.h);
+   if(u<0||u>=src.width||v<0||v>=src.height)continue;
+   for(let i=0;i<3;i++)output.data[(y*width+x)*4+i]=.78*rgba[(v*src.width+u)*4+i]
+  }
+  ctx.putImageData(output,0,0)
+ }catch{}
+ ctx.lineCap='round';
+ segments.forEach(([[x,y],[a,b]],i)=>{
+  ctx.beginPath();ctx.moveTo((x-x0)*k,(y-y0)*k);ctx.lineTo((a-x0)*k,(b-y0)*k);
+  ctx.strokeStyle='#0007';ctx.lineWidth=7;ctx.stroke();
+  ctx.strokeStyle=lineColor(i+2);ctx.lineWidth=3.6;ctx.stroke()
+ })
 }

@@ -6,7 +6,7 @@ const Optics=(()=>{
  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>{let n=Math.hypot(...a);if(n<1e-7)throw Error('geometry');return a.map(x=>x/n)};
  const med=a=>{const b=[...a].sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
- function project({lines,w,h,f,side=false},dx=0,dy=0){
+ function project({lines,w,h,f,side=false},dx=0,dy=0,plan=false){
   const px=f*Math.hypot(w,h)/Math.hypot(36,24);
   const ray=(x,y)=>[(x-w/2-dx)/px,(y-h/2-dy)/px,1];
   const normals=lines.map(([x,y,X,Y])=>unit(cross(ray(x,y),ray(X,Y))));
@@ -18,6 +18,23 @@ const Optics=(()=>{
   // Horizontal right axis of the camera. The wall normal has the same
   // signed rotation from camera forward as the wall tangent has from right.
   const right=unit(cross(down,[0,0,1]));
+  if(plan){
+   const forward=unit(cross(right,down));
+   const floor=(x,y)=>{
+    const p=ray(x,y),distance=dot(p,down);
+    if(distance<.04)return null;
+    return [dot(p,right)/distance,-dot(p,forward)/distance]
+   };
+   const segments=lines.slice(2).map(([a,b,c,d])=>[floor(a,b),floor(c,d)]);
+   if(segments.flat().some(p=>!p))return null;
+   // Inverse warp. X and Y are in units of camera height.
+   const back=(X,Y)=>{
+    const z=down[2]+X*right[2]-Y*forward[2];
+    if(z<=.01)return null;
+    return [w/2+px*(down[0]+X*right[0]-Y*forward[0])/z,h/2+px*(down[1]+X*right[1]-Y*forward[1])/z]
+   };
+   return {segments,back}
+  }
   const wallYaw=ax(Math.atan2(dot(down,cross(right,vec[0])),dot(right,vec[0]))/R);
   const values=vec.slice(1).map(v=>ax(Math.atan2(dot(down,cross(vec[0],v)),dot(vec[0],v))/R+(side?90:0)));
   if(values.length<1)throw Error('missing');
@@ -88,12 +105,20 @@ const Optics=(()=>{
   });
   const mid=med(bounds.map(b=>b.mid)),width=Math.max(...bounds.map(b=>Math.max(mid-b.lo,b.hi-mid)));
   const spread=Math.max(...bounds.map(b=>b.mid))-Math.min(...bounds.map(b=>b.mid));
+  // Maximum change of the aggregate if any one capture group is removed.
+  const centres=bounds.map(b=>b.mid).sort((a,b)=>a-b),m=centres.length>>1;
+  let drift=null;
+  if(n>1){
+   const low=n%2?(centres[m-1]+centres[m])/2:centres[m-1];
+   const high=n%2?(centres[m]+centres[m+1])/2:centres[m];
+   drift=Math.max(mid-low,high-mid)
+  }
   const support=field?40:Math.min(40,n*20);
   const score=Math.round(support+35*Math.max(0,1-width/25)+25*Math.max(0,1-spread/12));
   if(n<2&&!field)return stop('unknown','single',n,Math.min(49,score));
-  if(width>15||spread>8||score<60)return stop('unknown','wide',n,Math.min(59,score));
+  if(width>15||spread>8||score<60)return {...stop('unknown','wide',n,Math.min(59,score)),spread,drift};
   const axis=wrap(origin+mid);
-  return {...base,axis,gap:Math.abs(diff(axis,q)),groups:n,score,reason:field?'field':'agreement',width,spread}
+  return {...base,axis,gap:Math.abs(diff(axis,q)),groups:n,score,reason:field?'field':'agreement',width,spread,drift}
  }
- return {wrap,diff,ax,solve,evaluate,project,med,groups,combine}
+ return {wrap,diff,ax,solve,evaluate,project,med,groups,combine,plan:o=>project(o,0,0,true)}
 })();

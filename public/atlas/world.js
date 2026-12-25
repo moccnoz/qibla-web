@@ -181,4 +181,4 @@ function backup5(){
   }
  }
 }
-retry5.onclick=()=>{cache.forEach((im,k)=>{if(im.dataset.fail){im.remove();cache.delete(k)}});paint()};
+retry5.onclick=()=>{cache.forEach((im,k)=>{if(im.dataset.fail){detach9(k,im);cache.delete(k)}});paint()};

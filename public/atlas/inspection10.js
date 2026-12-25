@@ -6,7 +6,7 @@ const inspection10=(()=>{
  const title=city=>city==='ist'?T('İstanbul','Istanbul'):'Paris';
  const btn=(a,s,c='')=>el('v10:'+a,s,c);
  function read(){
-  if(!pending)pending=Promise.all(['samples10','results13','results10','results11'].map(n=>fetch(n+'.json').then(r=>r.json()))).then(([samples,report,old,previous])=>{
+  if(!pending)pending=Promise.all(['samples10','results14','results13','results11'].map(n=>fetch(n+'.json').then(r=>r.json()))).then(([samples,report,old,previous])=>{
    oldReport=old;baseline13=previous;
    manifest=samples.map(o=>({...o,img:o.id===featured(o.city)?'photos/v10-'+o.id+'.jpg':o.img,review:'candidate'}));results=report;
   }).catch(e=>{pending=null;throw e});
@@ -55,17 +55,18 @@ function compareRows13(current){
  }
  function comparison11(a,b){
   const prev=oldReport[page][1];
-  return `<details class="more11"><summary>${T('Mihrap merkezi · V10 → V13','Niche centre · V10 → V13')}</summary>
-   <div class="compare11"><span>${T('Mihrap','Mihrab')}</span><b>V10</b><b>V13</b>
+  return `<details class="more11"><summary>${T('Mihrap merkezi · V13 → V14','Niche centre · V13 → V14')}</summary>
+   <div class="compare11"><span>${T('Mihrap','Mihrab')}</span><b>V13</b><b>V14</b>
    <span>${T('Eşleşti','Matched')}</span><b>${prev.match}</b><b>${b.match}</b>
    <span>${T('Hatalı öneri','Mismatches')}</span><b>${prev.proposed-prev.match}</b><b>${b.proposed-b.match}</b>
    <span>${T('Görünen hedef','Visible targets')}</span><b>${prev.visible}</b><b>${b.visible}</b></div>
-   <p>${T('Mihrap modeli V11’den beri aynı. Ana mihrap için nişin yatay konumuna baktık. Minber, pencere, sütun ve kapı adayları deneysel.','Niche model unchanged since V11. The main niche is evaluated horizontally. Other architecture candidates are experimental.')}</p></details>`
+   <p>${T('V14 filtresi zemin ve simetri ipuçlarını kullanır. İstanbul ve Paris geliştirme kümesidir. Sürümlerin ayrıştığı kareleri kontrol et.','V14 uses floor and symmetry cues. Both cities are development sets. Review disagreements.')}</p></details>`
  }
  function filtered(){
   return list(page).filter(o=>{
    const r=photoData(o);
    return (!siteKey||siteKey===o.key)&&(!filter11||(
+    filter11==='check'?r.x!==r.x13:
     filter11==='gain'?r.row&&!baseline13.items.find(a=>a.hash===o.hash)?.row:
     filter11==='both'?r.rows.length&&r.x!=null:
     filter11==='errors'?r.rows.length&&!r.row||r.x!=null&&!r.front:
@@ -76,7 +77,7 @@ function compareRows13(current){
   const sites=[...new Set(list(page).map(o=>o.key))];
   const select=(id,items,sel)=>`<select aria-label="${items[0][1]}" id="${id}">${items.map(([key,name])=>`<option value="${key}" ${key===sel?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
   return `<div class="controls11">${select('site11',[['',T('Tüm camiler','All mosques')],...sites.map(key=>[key,places[idx5.get(key)]?.n||title(page)])],siteKey)}
-   ${select('filter11',[['',T('Tüm fotoğraflar','All photos')],['gain',T('V13’te yakalanan saflar','Rows recovered in V13')],['both',T('Halı ve mihrap','Rows and niche')],['errors',T('Hatalı öneriler','Mismatches')],['miss',T('Kaçırılanlar','Missed')]],filter11)}</div>`
+   ${select('filter11',[['',T('Tüm fotoğraflar','All photos')],['check',T('Mihrap · sürümler ayrıştı','Niche · versions differ')],['gain',T('V13’te yakalanan saflar','Rows recovered in V13')],['both',T('Halı ve mihrap','Rows and niche')],['errors',T('Hatalı öneriler','Mismatches')],['miss',T('Kaçırılanlar','Missed')]],filter11)}</div>`
  }
  document.addEventListener('change',e=>{
   if(!['site11','filter11'].includes(e.target.id)||!dlg.contains(e.target))return;
@@ -86,10 +87,10 @@ function compareRows13(current){
  function overlay(r,w,h){
   if(!r)return '';
   const u=Math.max(w,h)/480;
-  const x=r.x*w;
+  const x=(r.x??r.x13)*w;
   const path=(d,c,t,dash='')=>`<path d="${d}" fill="none" stroke="#100a1a88" stroke-width="${u*(t+2)}" ${dash}/><path d="${d}" fill="none" stroke="${c}" stroke-width="${u*t}" ${dash}/>`;
   const row=r.rows.map(([a,b,c,d],i)=>path(`M${a*w} ${b*h}L${c*w} ${d*h}`,'#ffcf55',i?1.8:3,i?`stroke-dasharray="${5*u} ${3*u}"`:'')).join('');
-  return `<g pointer-events="none">${regions(r,w,h)}${row}${r.x==null?'':path(`M${x} ${h*.32}V${h*.87}`,'#c2a2ff',2,`stroke-dasharray="${5*u} ${3*u}"`)+path(`M${x-7*u} ${h*.63}l${7*u} ${-7*u}l${7*u} ${7*u}l${-7*u} ${7*u}Z`,'#e4d6ff',2.5)}</g>`
+  return `<g pointer-events="none">${regions(r,w,h)}${row}${r.x==null&&r.x13==null?'':path(`M${x} ${h*.32}V${h*.87}`,'#c2a2ff',2,`stroke-dasharray="${5*u} ${3*u}"`)+path(`M${x-7*u} ${h*.63}l${7*u} ${-7*u}l${7*u} ${7*u}l${-7*u} ${7*u}Z`,'#e4d6ff',2.5)}</g>`
  }
  function marks(){return work?.show10?overlay(work.pred10,work.w,work.h):''}
  function cancel(){worker?.terminate();worker=null}
@@ -114,7 +115,7 @@ function compareRows13(current){
     const width=c.width=Math.round(w.w*scale),height=c.height=Math.round(w.h*scale);
     const ctx=c.getContext('2d');ctx.drawImage(input,0,0,width,height);
     const pixels=ctx.getImageData(0,0,width,height).data;
-    const task=worker=new Worker('worker13.js');
+    const task=worker=new Worker('worker14.js');
     try{
      pred=await new Promise((resolve,reject)=>{
       task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])
@@ -149,9 +150,10 @@ function compareRows13(current){
   const test=r.id!=null,city=r.id?.startsWith('p')?'par':'ist';
   const result=(ok,visible,guess)=>test?' · '+verdict(ok,visible,guess):'';
   const missing=T('Aday yok','No candidate');
-  node.innerHTML=`<div class="top10"><strong>${label()} <small>V13</small></strong>${yes||n||r.features11?.length?btn('toggle',w.show10?T('Gizle','Hide'):T('Göster','Show')):''}</div>
+  node.innerHTML=`<div class="top10"><strong>${label()} <small>V14</small></strong>${yes||r.x13!=null||n||r.features11?.length?btn('toggle',w.show10?T('Gizle','Hide'):T('Göster','Show')):''}</div>
    <div>${tag(T('Halı','Carpet'),'gold')} ${n?`${n} ${T('çizgi','lines')} · ${signed(angle)}`:missing}${result(r.row,r.hasRow,n)}</div>
    <div>${tag(T('Mihrap','Mihrab'),'violet')} ${yes?`${T('Soldan %','From left · ')}${Math.round(100*r.x)}${T('','%')}${offset==null?'':' · '+signed(offset)}`:missing}${result(r.front,r.hasFront,yes)}</div>
+   ${r.cue14==='abstain'?'<small>'+T('İncele · V13 adayı mor çizgiyle gösteriliyor. V14 bu konumu desteklemiyor.','Review · V13 candidate in purple. V14 abstained.')+'</small>':r.cue14==='symmetry'?'<small>'+T('İncele · Merkez tahmini saf ve simetriye dayanıyor. Nişi fotoğrafta kontrol et.','Review · Centre inferred from rows and symmetry. Check the niche visually.')+'</small>':''}
    ${r.method13==='strip'?'<small>'+T('Dar zemin şeridi algılandı. Duvar ve halı sınırını kontrol et.','Narrow floor strip. Check the wall and carpet boundary.')+'</small>':''}
    ${context11(r,w.p)}${yaw(w,r)}<small>${T('Açılar fotoğraftaki çizgi eğimini ve varsa kamera merkezinden mihraba yatay bakışı gösterir. Mihrap ekseni, ön duvar varsayımına dayanır. ± değeri çizgi ve odak duyarlılığıdır. Coğrafi yön için referansları doğrula.','Angles show image slope and, with lens data, horizontal sight offset to the niche. Axis assumes the front wall. ± shows sensitivity to line and lens errors. Verify references for a compass bearing.')}</small>
    ${w.autoWall10&&w.autoWall10===w.lines[2]?'<b>'+T('Mavi çizgi tahminidir. Duvarı seçip iki noktayı yeniden işaretle.','The blue line is provisional. Select Wall and mark both endpoints.')+'</b>':''}
@@ -180,14 +182,14 @@ function compareRows13(current){
   const rows=filtered(),demo=list(page).find(a=>a.id===featured(page)),get=o=>results.items.find(a=>a.hash===o.hash);
   const [a,b]=results[page];
   dlg.innerHTML=`<div class="view10">
-   <div class="row"><h2>${label()} <small>V13</small></h2>${ib('close','x',T('Kapat','Close'))}</div>
+   <div class="row"><h2>${label()} <small>V14</small></h2>${ib('close','x',T('Kapat','Close'))}</div>
    <div class="tabs10">${['ist','par'].map(c=>btn('bench:'+c,title(c)+' · '+list(c).length,page===c?'sel':'')).join('')}</div>
    <div class="hero10"><div><button class="lens10" data-a="v10:photo:${demo.id}"><img src="${demo.img}" alt="${esc(demo.title)}"><svg viewBox="0 0 480 340" preserveAspectRatio="none">${overlay(get(demo),480,340)}</svg><span>${ic('scan',18)} ${T('İncele','Inspect')}</span></button>
     <small>${link(demo.url,esc(demo.by))} · ${link(demo.link,esc(demo.license))}</small></div>
     <div class="scores10">${metric(a,T('Halı çizgisi','Carpet line'),'gold')}${metric(b,T('Mihrap merkezi','Mihrab centre'),'violet')}</div></div>
     <p>${page==='ist'?T('7 cami · Her cami, diğer altı camiyle eğitilen modelle sınandı.','7 mosques · Each tested on a model trained on the other six.'):T('Paris Büyük Camii · İstanbul ağırlıklarıyla yeniden test.','Grand Mosque of Paris · Retested with Istanbul weights.')} ${T('Bu test, çizgi ve nişin karedeki konumunu ölçer. Kıble yönü için saha ölçümü gerekir.','This evaluates image position. Compass accuracy requires field measurements.')}</p>
     ${compareRows13(a)}<details><summary>${T('Nasıl ölçtük?','Method')}</summary><p>${T('Elle işaretlenmiş örneklerle karşılaştırmada ilk halı çizgisi ±3° eğim ve orta noktada ±%4 kare yüksekliği içinde olmalı. Ana mihrapta tolerans kare genişliğinin ±%12’si. Çizgi veya mihrap yokken yapılan öneriler de hatalara dahil. İstanbul verisi yöntemi geliştirmek için kullanıldı.','One visual annotation pass, reviewed. Top line must match within 3° and 4% of image height at centre. Niche tolerance is 12% of image width. Errors include proposals on negatives. Istanbul was used for development.')}</p></details>
-    ${comparison11(a,b)}${controls11()}<div class="top10"><strong>${rows.length} / ${list(page).length} ${T('fotoğraf','photos')}</strong>${btn('csv',ic('save8',16)+' CSV')}</div>
+    ${comparison11(a,b)}${trial14(results.trial)}${controls11()}<div class="top10"><strong>${rows.length} / ${list(page).length} ${T('fotoğraf','photos')}</strong>${btn('csv',ic('save8',16)+' CSV')}</div>
     <div class="table10"><header><span>${T('Kaynak','Source')}</span>${legend()}<i></i></header>${rows.map(o=>{
      const r=get(o),p=places[idx5.get(o.key)];
      return btn('photo:'+o.id,`<span>${esc(p?.n||title(page))}<small>#${o.id} · ${o.date||'—'}</small></span><span>${verdict(r.row,r.hasRow,r.rows.length)}</span><span>${verdict(r.front,r.hasFront,r.x!=null)}</span>${ic('next',15)}`)
@@ -215,8 +217,8 @@ function compareRows13(current){
   pickPhoto(k)
  }
  function csv(){
-  csv8('qible-v13-'+page,[['id','osm','photo','source','author','license','sha1','slope_deg','niche_x_fraction','row_visible','row_match','niche_visible','niche_match','structure_candidates','row_detector','previous_row_match'],...filtered().map(o=>{
-   const r=photoData(o);return [o.id,o.key,o.title,o.url,o.by,o.license,o.hash,r.angle,r.x,r.hasRow,r.row,r.hasFront,r.front,r.features11.map(a=>name11(a.type)).join(' / '),r.method13,baseline13.items.find(a=>a.hash===o.hash)?.row]
+  csv8('qible-v14-'+page,[['id','osm','photo','source','author','license','sha1','slope_deg','niche_x_fraction','row_visible','row_match','niche_visible','niche_match','structure_candidates','row_detector','previous_row_match','x13','cue14'],...filtered().map(o=>{
+   const r=photoData(o);return [o.id,o.key,o.title,o.url,o.by,o.license,o.hash,r.angle,r.x,r.hasRow,r.row,r.hasFront,r.front,r.features11.map(a=>name11(a.type)).join(' / '),r.method13,baseline13.items.find(a=>a.hash===o.hash)?.row,r.x13,r.cue14]
   })])
  }
  document.addEventListener('click',e=>{
@@ -238,3 +240,13 @@ function compareRows13(current){
  }});
  return {show,start,marks,render,paris,read,cancel}
 })();
+function trial14({total,x13:a,x14:b,rows:r,categories}){
+ return `<details class="more11 compare13"><summary>${T('Yeni test','New test')} · ${total} ${T('fotoğraf','photos')}</summary>
+ <p>${categories} ${T('Commons kategorisi. Küçük önizlemelerde tek görsel inceleme. Belirsiz kareler ölçüm dışında.','Commons categories. One visual pass on thumbnails. Ambiguous frames excluded.')}</p>
+ <div class="compare11"><span>${T('Mihrap','Niche')} · ${total-b.unscored}</span><b>V13</b><b>V14</b>
+ <span>${T('Eşleşti','Matched')} / ${b.visible}</span><b>${a.match}</b><b>${b.match}</b>
+ <span>${T('Mihrap yokken öneri','False positives on negatives')}</span><b>${a.falseOnEmpty}</b><b>${b.falseOnEmpty}</b>
+ <span>${T('Toplam öneri','Proposed')}</span><b>${a.proposed}</b><b>${b.proposed}</b></div>
+ <p>${T('V14 daha az yanlış alarm verdi, daha çok mihrap kaçırdı. Önceki adaylar incelemeye açık.','V14 reduced false alarms but missed more niches. Previous candidates remain available for review.')}</p>
+ <p>${T('Saf görünen karelerde öneri','Proposals on frames with visible rows')} · ${r.match}/${r.visible} · ${T('Saf görünmezken öneri','On negative frames')} · ${r.falseOnEmpty}/${total-r.unscored-r.visible}. ${T('Bu sette çizginin açısı ve konumu puanlanmadı.','Line angle and position were not scored in this set.')}</p></details>`
+}

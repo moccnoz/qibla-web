@@ -2,7 +2,6 @@
    Keep overlays, explicit night mode and satellite imagery separate. */
 body:not(.dark) #map:not(.sat5){--map:#f6f6f6}
 body:not(.dark) #map:not(.sat5) #grid{filter:grayscale(1)}
-body:not(.dark) #map:not(.sat5) #grid img.osm5{filter:contrast(.82) brightness(1.13)}
 body:not(.dark) #map:not(.sat5) #backup5{background:#f6f6f6}
 
 

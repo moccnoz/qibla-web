@@ -41,8 +41,8 @@ function classify(buf){
  const rgb=execFileSync('magick',['-limit','memory','96MiB','-limit','disk','0','-limit','width','2048','-limit','height','2048','jpeg:-','-auto-orient','-resize','480x480>','-colorspace','sRGB','-depth','8','ppm:-'],{input:buf,timeout:10000,stdio:['pipe','pipe','ignore']});
  const [head,w,h]=rgb.subarray(0,64).toString('latin1').match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
  const im=V.frame(rgb.subarray(head.length),+w,+h),scene=A.infer(im,V.predict(im,w10??=readJs('weights10')),w11??=readJs('weights11'));
- const r=R.predict(V,im,w10,scene);
- return Number(r.rows.length>0)+2*Number(r.x!=null)
+ const r=require('./niche14.js').refine(A,im,R.predict(V,im,w10,scene));
+ return Number(r.rows.length>0)+2*Number(r.x!=null||r.x13!=null)
 }
 async function screen(o){
  if(!D.safe(o)||!/\.jpe?g$/i.test(o.img))return null;
@@ -58,12 +58,12 @@ async function batch(old,limit,all=catalogue(),get=download,infer=screen,log=con
  for(const m of queue){
   const prev=records.get(m.key),attempted=new Date().toISOString();
   const {rows,success,failed}=await D.search(m,get,S.dateOf);
-  const prior=(prev?.rows||[]).map(o=>o.detector===13?o:{...o,pixels:null});
-  for(const o of rows){o.pixels=prior.find(a=>a.hash===o.hash)?.pixels??null;if(o.pixels!=null)o.detector=13}
+  const prior=(prev?.rows||[]).map(o=>o.detector===14?o:{...o,pixels:null});
+  for(const o of rows){o.pixels=prior.find(a=>a.hash===o.hash)?.pixels??null;if(o.pixels!=null)o.detector=14}
   const picked=D.select([...rows,...prior]);
   let missed=0;
   for(const o of picked.filter(o=>o.pixels==null&&/\.jpe?g$/i.test(o.img)).slice(0,3)){
-   try{o.pixels=await infer(o);if(o.pixels!=null)o.detector=13}catch(e){if(e.message==='rate')throw e;missed++}
+   try{o.pixels=await infer(o);if(o.pixels!=null)o.detector=14}catch(e){if(e.message==='rate')throw e;missed++}
   }
   good+=success;
   records.set(m.key,{key:m.key,attempted,checked:success?attempted:prev?.checked||null,success,failed,missed,rows:D.select(picked)});

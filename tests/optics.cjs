@@ -15,6 +15,12 @@ function synth(theta,tilt,roll,f){
 let count=0;
 for(const theta of [-36,-20,-9,0,8,22,35])for(const tilt of [0,3,7,11])for(const roll of [-9,0,6])for(const f of [17,23,26]){
  const o=synth(theta,tilt,roll,f);
+ const {segments,back}=engine.plan(o);
+ for(const [i,segment] of segments.entries())for(const [j,p] of segment.entries()){
+  const [x,y]=back(...p);
+  assert.ok(Math.hypot(x-o.lines[i+2][2*j],y-o.lines[i+2][2*j+1])<1e-6)
+ }
+ for(const [[x,y],[u,v]] of segments.slice(1))assert.ok(Math.abs(Math.atan2(v-y,u-x)/R-theta)<1e-6);
  const tiltWall=project({...o,lines:[...o.lines.slice(0,2),o.lines[3],o.lines[2]]});assert.ok(Math.abs(tiltWall.wallYaw-theta)<1e-6);
  const r=project(o);assert.ok(Math.abs(r.delta-theta)<1e-6);count++;
 }

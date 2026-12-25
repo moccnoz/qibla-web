@@ -27,7 +27,7 @@ const ic=(name,size=20,fill=false)=>`<svg width="${size}" height="${size}" viewB
 const el=(id,body,cls='',title='')=>`<button data-a="${id}" class="${cls}" ${title?`aria-label="${title}" title="${title}"`:''}>${body}</button>`;
 const ib=(a,i,t,cls='icon',sz=20,fill=false)=>el(a,ic(i,sz,fill),cls,t);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('qible-'+k))??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem('qible-'+k,JSON.stringify(v))}catch{}};
-let english=read('en',false),dark=read('dark',false),saved=read('saved',[]),tol=read('tol',15),places=[],selected=0,cardOpen=true,menu='',layers={labels:true,pins:true,ray:true,mono:false,all:false},compare=1,manualZoom=1;
+let english=read('en',false),dark=read('dark',false),saved=read('saved',[]),tol=read('tol',15),places=[],selected=0,cardOpen=true,menu='',layers={ferry:read('ferry14',false),labels:true,pins:true,ray:true,mono:false,all:false},compare=1,manualZoom=1;
 const T=(a,b)=>english?b:a,format=n=>n.toFixed(1).replace('.',T(',','.'))+'°',small=()=>innerWidth<=760;
 let W,H,S,cx,cy,fx,fy,screenX,screenY,frame,locked=true;
 const map=$('#map'),card=$('#card'),grid=$('#grid'),points=$('#points'),focusEl=$('#focus'),names=$('#names'),box=$('#popover'),dlg=$('#dialog'),results=$('#results');
@@ -66,7 +66,7 @@ function size(){
 function centerOn(p){cx=p.x-(fx-screenX)/S;cy=p.y-(fy-screenY)/S}
 function clampCenter(){cx=Math.max(-9506+screenX/S,Math.min(6878-screenX/S,cx));cy=Math.max(-6138+screenY/S,Math.min(10246-screenY/S,cy))}
 function paint(){
- orbitUI.sync();clampCenter();areaButton6();tiles5();heat5();
+ orbitUI.sync();clampCenter();areaButton6();tiles5();map14.routes();heat5();
  const p=selectedPlace(),[a,b]=position(p.x,p.y),mobile=small(),wide=landscape(),r=wide?Math.min(74,H*.205,W*.11):mobile?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
  const beam=wide?Math.min(H*.442,157):mobile?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
  const spots=[],texts=[];
@@ -83,9 +83,9 @@ function paint(){
   spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?47:74]);
   overlays9.pin(i,item,x,y)
  });
- if(layers.labels&&S>120)labels.forEach(([lng,lat,name,kind='',angle=0])=>{
+ if(layers.labels)(S>120?labels:[]).concat(map14.names()).forEach(([lng,lat,name,kind='',angle=0])=>{
   const [x,y]=position(lng,lat);if(x<12||x>W-12||y<13||y>H-17||x>W-178&&y<91||!mobile&&cardOpen&&x<fx*2-W+109&&y<590)return;
-  const width=name.length*(kind?5:3.55);
+  const width=name.length*(kind?5:3.9);
   if(cardOpen&&Math.hypot(x-a,y-b)<r+width*.65&&layers.ray||spots.slice(cardOpen?(layers.ray?2:1):0).some(([u,v])=>Math.abs(x-u)<width+13&&Math.abs(y-v)<24)||texts.some(([u,v,w])=>Math.abs(x-u)<w+width+13&&Math.abs(y-v)<35))return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<width+15&&y>b||Math.abs(x-a-qx*beam)<width+80&&Math.abs(y-b-qy*beam)<35))return;
   if(cardOpen&&layers.ray&&Math.hypot(x-a,y-b)<r+width+16)return;
@@ -200,7 +200,7 @@ function showMenu(id){
  const last=menu;hideMenus();if(id===last)return;menu=id;
  box.className='surface '+({tol:'tol',lang:'langpick'}[id]||'');box.hidden=false;
  const sub=t=>'<div class="row"><h3>'+t+'</h3>'+ib('hide','x',T('Kapat','Close'),'icon',18)+'</div>';
- if(id==='layers')box.innerHTML=sub(T('Harita katmanları','Map layers'))+[['pins',T('Camiler','Mosques')],['all',T('Arşiv kayıtları','Archive records')],['ray',T('Kıble çizgisi','Qibla line')],['labels',T('Yer adları','Place names')],['mono',T('Siyah beyaz','Monochrome')]].map(([k,t])=>`<button class="choice" data-a="layer:${k}" aria-pressed="${layers[k]}">${t}<em></em></button>`).join('')+el('about',ic('help',18)+T('Harita hakkında','About this map'),'choice');
+ if(id==='layers')box.innerHTML=sub(T('Harita katmanları','Map layers'))+[['pins',T('Camiler','Mosques')],['all',T('Arşiv kayıtları','Archive records')],['ray',T('Kıble çizgisi','Qibla line')],['labels',T('Yer adları','Place names')],['ferry',T('Deniz ulaşım hatları','Ferry routes')],['mono',T('Siyah beyaz','Monochrome')]].map(([k,t])=>`<button class="choice" data-a="layer:${k}" aria-pressed="${layers[k]}">${t}<em></em></button>`).join('')+el('about',ic('help',18)+T('Harita hakkında','About this map'),'choice');
  if(id==='lang')box.innerHTML=['Türkçe','English'].map((n,i)=>el('lang:'+i,'<span>'+n+'</span>'+(i===Number(english)?ic('check',18):''),'choice')).join('');
  if(id==='tol'){
  box.innerHTML=sub(T('Sapma toleransı','Angle tolerance'))+`<div class="row" style="margin-top:12px"><span class="muted">${T('Eşik','Threshold')}</span><strong id="tv">±${tol}°</strong></div><input type="range" min="1" max="45" value="${tol}" aria-label="${T('Tolerans','Tolerance')}"><div class="split muted"><span>1°</span><span>45°</span></div><div class="muted" id="tolinfo"></div>`;
@@ -246,7 +246,7 @@ document.addEventListener('click',async e=>{
   if(b!==undefined){english=!!+b;write('en',english);hideMenus();topUI();cardUI();paint()}
   else showMenu(a)
  }
- if(a==='layer'){layers[b]=!layers[b];if(b==='all'&&layers.all){layers.pins=true;$('#popover [data-a="layer:pins"]').setAttribute('aria-pressed',true)}btn.setAttribute('aria-pressed',layers[b]);map.classList.toggle('mono',layers.mono);paint()}
+ if(a==='layer'){layers[b]=!layers[b];if(b==='ferry')write('ferry14',layers.ferry);if(b==='all'&&layers.all){layers.pins=true;$('#popover [data-a="layer:pins"]').setAttribute('aria-pressed',true)}btn.setAttribute('aria-pressed',layers[b]);map.classList.toggle('mono',layers.mono);paint()}
  if(['about','share','detail','bookmarks','compare'].includes(a))openModal(a);
  if(a==='hide')hideMenus();if(a==='close')dlg.close();
  if(a==='copy'){const input=$('.copy');input.select();try{await navigator.clipboard.writeText(input.value);btn.textContent=T('Kopyalandı','Copied')}catch{btn.textContent=document.execCommand('copy')?T('Kopyalandı','Copied'):T('Seçili bağlantıyı kopyala','Copy the selected text')}}

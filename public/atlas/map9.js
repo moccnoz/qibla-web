@@ -39,6 +39,7 @@ function trim9(){
  }
 }
 function detach9(k,img){
+ map14.detach(img);
  clearTimeout(img.wait5);clearTimeout(img.kick5);img.onload=img.onerror=null;img.remove();
  if(!img.complete||!img.naturalWidth||img.dataset.fail||memory9.has(k))return;
  img.used9=Date.now();img.size9=img.naturalWidth*img.naturalHeight*4;bytes9+=img.size9;
@@ -72,7 +73,7 @@ function tiles5(){
  if(!$('#esri5'))$('#attribution').insertAdjacentHTML('afterbegin','<span id="esri5">Esri World Imagery · </span>');
  const sat=featureState.satellite;
  if($('#esri5').hidden===sat)$('#esri5').hidden=!sat;
- const z=Math.min(18,Math.max(2,Math.round(14+Math.log2(S/256))));
+ const z=Math.min(sat?18:14,Math.max(2,Math.round(14+Math.log2(S/(sat?256:440)))));
  const local=!sat&&S>140&&cx-screenX/S>=0&&cx+screenX/S<=10&&cy-screenY/S>=-2&&cy+screenY/S<=8;
  const layer=local?(dark?'night':'atlas'):(sat?'sat':dark?'night-osm':'osm')+z;
  if(layer!==layer9){
@@ -101,7 +102,7 @@ function tiles5(){
  const live=new Set();
  for(let x=Math.floor(startX-screenX/w);x<startX+screenX/w;x++)for(let y=Math.floor(startY-screenY/w);y<startY+screenY/w;y++){
   if(!local&&(y<0||y>=2**z||x<0||x>=2**z))continue;
-  const k=sat?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x:local?layer+'/'+x+y+'.webp':`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  const k=sat?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x:local?layer+'/'+x+y+'.webp':`vector:${layer}/${x}/${y}`;
   live.add(k);let img=cache.get(k);
   if(!img){
    img=memory9.get(k)||prior9?.tiles.get(k);
@@ -109,12 +110,12 @@ function tiles5(){
     if(memory9.delete(k))bytes9-=img.size9;
     prior9?.tiles.delete(k)
    }else{
-    img=new Image();img.alt='';img.decoding='async';img.draggable=false;img.className=local?'':'osm5';img.style.opacity='0';
+    img=new Image();img.alt='';img.decoding='async';img.draggable=false;img.className=sat?'osm5':'';img.style.opacity='0';
     img.fetchPriority=Math.abs(x+.5-startX)<1.25&&Math.abs(y+.5-startY)<1.25?'high':'auto';
-    img.onload=()=>{if(cache.get(k)!==img)return;img.style.opacity='1';delete img.dataset.fail;clearTimeout(img.wait5);state9()};
-    img.onerror=()=>{if(cache.get(k)!==img)return;clearTimeout(img.wait5);img.dataset.fail='1';backup5();state9()};
-    img.wait5=setTimeout(()=>{if(!img.complete)img.onerror?.()},9000);
-    if(local)img.src=k;else img.kick5=setTimeout(()=>{if(img.isConnected)img.src=k},95)
+    img.onload=()=>{map14.release(img);if(cache.get(k)!==img)return;img.style.opacity='1';delete img.dataset.fail;clearTimeout(img.wait5);state9();if(img.info14)queuePaint()};
+    img.onerror=()=>{map14.release(img);if(cache.get(k)!==img)return;clearTimeout(img.wait5);img.dataset.fail='1';backup5();state9()};
+    img.wait5=setTimeout(()=>{if(!img.job14&&img.style.opacity!=='1')img.onerror?.()},9000);
+    if(local)img.src=k;else img.kick5=setTimeout(()=>{if(img.isConnected){if(sat)img.src=k;else map14.load(img,z,x,y)}},95)
    }
    img.geo9=[x/n-ox,y/n-oy,n];cache.set(k,img);grid.append(img)
   }
