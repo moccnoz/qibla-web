@@ -1,0 +1,241 @@
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const coords=p=>p.lat.toFixed(6)+', '+p.lng.toFixed(6);
+const auxMessage=()=>selectedPlace().unknown?T('Yapı izi olmadan bina ekseni hesaplanamaz.','No footprint to estimate a building axis.'):T('Minare kaydı. Bu yapı için ibadet yönü hesaplanmaz.','Minaret record. Prayer orientation is unavailable.');
+const statusColor=p=>p.aux?'#777b81':valid(p)?'var(--good)':'var(--bad)';
+const sign=p=>((p.axis-p.q+450)%180)-90;
+const where=p=>p.foreign?loc5(p):[p.d,p.tags['addr:neighbourhood'],'İstanbul'].filter(Boolean).join(', ');
+const direction=p=>p.delta<.05?T('Aynı yönde','Aligned'):sign(p)<0?T('sola','left'):T('sağa','right');
+const dbKey=p=>p.type+':'+p.id;
+const statusName=p=>valid(p)?inTol():outTol();
+const linePoint=(a,r)=>[r*Math.sin(a*rad),-r*Math.cos(a*rad)];
+const svgPoint=([x,y])=>x.toFixed(3)+' '+y.toFixed(3);
+function sector(p,r,detail=false){
+ if(p.aux)return "";
+ const angle=sign(p),sweep=angle<0?0:1;
+ const q=p.q,axis=q+angle,mid=q+angle/2,c=statusColor(p);
+ const pt=(a,d)=>svgPoint(linePoint(a,d)),l=r*(detail?.92:1.08);
+ const wedge=(rr)=>`M0 0 L${pt(q,rr)} A${rr} ${rr} 0 0 ${sweep} ${pt(axis,rr)}Z`;
+ let result=`<g class="sector" style="color:${c}"><path d="${wedge(l)}" fill="currentColor" opacity=".36"/>
+ <path d="M${pt(q,l*.88)} A${l*.88} ${l*.88} 0 0 ${sweep} ${pt(axis,l*.88)}" fill="none" stroke="currentColor" stroke-width="${detail?2:3.5}"/>
+ <path d="M0 0L${pt(axis,l)}" stroke="white" stroke-opacity=".8" stroke-width="${detail?3.4:5}"/>
+ <path d="M0 0L${pt(axis,l)}" stroke="currentColor" stroke-dasharray="${detail?'4 2':'7 4'}" stroke-width="${detail?2:3}" stroke-linecap="round"/>
+ <circle cx="${linePoint(axis,l)[0]}" cy="${linePoint(axis,l)[1]}" r="${detail?3:5}" fill="currentColor" stroke="#fff" stroke-width="1.6"/></g>`;
+ return result
+}
+function labelAngle(p,r){
+ if(p.aux)return "";
+ const turn=sign(p)<0?-1:1,angle=p.q+sign(p),compact=small()||W<940;
+ let [x,y]=linePoint(angle,r*1.10);
+ const dx=Math.cos(angle*rad)*turn,dy=Math.sin(angle*rad)*turn;
+ x+=dx*(compact?24:33);y+=dy*(compact?23:30);
+ x=Math.min(x,W*.5-54);y=Math.max(y,-r-14);
+ return `<div class="angleBadge ${valid(p)?'':'out'}" style="left:${x}px;top:${y}px">${format(p.delta)}</div>`
+}
+function inputModel(p){
+ p.aux=p.tags['tower:type']==='minaret';p.baseAxis=p.axis;p.baseMethod='edge-analysis';p.osmType=p.type;p.qibla=p.q;
+ p.legacy=p.poly?buildingQiblaEdge(p.poly,p.q)?.angle:null;
+ p.geomComplexity=p.poly?computeGeometryComplexity(p.poly):null;
+ p.name=p.n;p.wiki??={};p.photos??=[];p.interior??=[];
+ p.words=norm([p.n,p.d,p.foreign?p.cc:'İstanbul',p.id,p.tags['name:ar'],p.tags['name:en'],p.tags['name'],p.tags['alt_name'],p.tags['addr:neighbourhood'],p.tags['addr:street'],p.wiki.tr,p.wiki.en].join(' '));
+ revise(p)
+}
+function revise(p){
+ applyAxisFusion(p);p.delta=p.diff;
+ p.liveLabel=getManualAxisRecord(p)?.moderation.status==='accepted';
+}
+const validUrl=s=>{try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+function link(h,t,c=''){return validUrl(h)?`<a href="${esc(validUrl(h))}" class="${c}" target="_blank" rel="noopener noreferrer">${t}</a>`:''}
+function credits(o){return `<figcaption>${link(o.url,'Wikimedia Commons')} · ${esc(o.by)} · ${o.link?link(o.link,esc(o.license)):esc(o.license)}</figcaption>`}
+function shot(o,p){return `<figure>${link(o.url,`<img alt="${esc(p.n)}" loading="lazy" src="${o.img}">`)}${credits(o)}</figure>`}
+function imageFor(p){
+ if(selected===0)return '<img src="suleymaniye.webp" alt="Süleymaniye Camii">';
+ if(p.photos.length)return `<img src="${p.photos[0].img}" alt="${esc(p.n)}">`;
+ return diagram(p)
+}
+function drawing(p){
+ return `<div class="plan"><svg viewBox="-170 -88 340 176" role="img" aria-label="${esc(p.n)}"><g fill="none" stroke="currentColor"><circle r="73" stroke-opacity=".18"/><circle r="68" stroke-dasharray="1 5" stroke-width="3" stroke-opacity=".32"/><path d="M-88 0h176M0 -83V82" opacity=".17"/><path d="${p.outline}" fill="currentColor" fill-opacity=".11" stroke-width="1.15"/><path d="M0 0V-70" transform="rotate(${p.q+sign(p)+180})" stroke-dasharray="3 3" opacity=".45"/></g>${sector(p,74,true)}<g transform="rotate(${p.q})"><path stroke="currentColor" stroke-width="2.2" d="M0 0V-78"/><path fill="currentColor" d="M0 -84L-4 -74H4Z"/></g><circle r="3.8" fill="currentColor" stroke="var(--paper)" stroke-width="1.6"/><text x="0" y="-77" text-anchor="middle" fill="currentColor" font-size="10">${T('K','N')}</text></svg></div>`
+}
+function dataRows(rows){
+ return `<dl class="facts">${rows.filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
+}
+function action(name,i,t){return el(name,ic(i,17)+t,'subaction')}
+function wikiLink(p){
+ const w=p.wiki,tag=p.tags.wikipedia||'',lang=english&&w.en?'en':w.tr?'tr':w.en?'en':tag.split(':')[0];
+ const title=w[lang]||tag.slice(tag.indexOf(':')+1);
+ return /^[a-z-]{2,10}$/.test(lang)&&title?`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ','_'))}`:''
+}
+function recordLinks(p){
+ const t=p.tags,osm=`https://www.openstreetmap.org/${p.type}/${p.id}`;
+ const topic=p.wiki.commons||(t.wikimedia_commons||'').replace('Category:','');
+ const wiki=wikiLink(p);
+ const external=[link(osm,'OpenStreetMap'),link(`https://www.openstreetmap.org/edit?${p.type}=${p.id}`,T('OSM’de düzenle','Edit in OSM')),link(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,'Google Maps'),wiki?link(wiki,'Wikipedia'):'',t.wikidata?link('https://www.wikidata.org/wiki/'+t.wikidata,'Wikidata'):'',topic?link('https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(topic),'Wikimedia Commons'):'',link(t.website||t['contact:website'],T('Web sitesi','Website')),link(t.image,T('Görsel kaynağı','Image source'))];
+ return '<div class="sources">'+external.join('')+'</div>'
+}
+function facts(p){
+ let t=p.tags,w=p.wiki,dates=time7(p),year=dates.label,yr=dates.year,c=yr&&yr<2027?Math.ceil(yr/100):null;
+ const patron=w.patron||t.patron||t.builder||t.founder||t.sponsor;
+ const rows=[
+ [T('Diğer ad','Other name'),t['alt_name']||t['name:en']||w.en],
+ [T('Yapım / kuruluş','Construction / inception'),year],
+ [T('Tarih kaynağı','Date source'),dates.ref],[T('Açılış','Opening'),dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']],
+ [T('Banisi','Patron'),patron],
+ [T('Dönem','Period'),t['historic:period']||t.period||(c?T(c+'. yüzyıl','Century '+c):'')],
+ [T('Hükümdar dönemi','Reign'),t.ruler||t.dynasty||(!p.foreign&&yr>=1453&&yr<=1922?deriveOttomanRulerByYear(yr):'')],
+ [T('Mimari üslup','Architectural style'),w.style||t.architectural_style||t['building:style']||t.style],
+ [T('Din / mezhep','Religion / denomination'),[t.religion==='muslim'?T('İslam','Islam'):t.religion,t.denomination==='sunni'?T('Sünni','Sunni'):t.denomination].filter(Boolean).join(' · ')],
+ [T('İşletici / vakıf','Operator'),w.operator||t.operator||t.owner],
+ [T('Restorasyon','Restoration'),t.renovated||t.restoration_date||t['ref:restoration']],
+ [T('Önceki kullanım','Former use'),p.convertedFrom?.previous],
+ [T('Adres','Address'),[t['addr:neighbourhood'],t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')],
+ [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
+ ['OSM',dbKey(p)],['Wikidata',t.wikidata]];
+ const wurl=wikiLink(p);
+ return `${p.photos[0]?shot(p.photos[0],p):drawing(p)}
+ ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
+ ${dataRows(rows)}<p class="muted">${T('Künye, mevcut OSM ve Wikidata alanlarını gösterir. Tarihler farklı yapım evrelerine ait olabilir.','Available OSM and Wikidata fields are shown. Dates can refer to different phases of construction.')}</p>
+ ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
+ ${action('lookup','search',T('Ad ve kaynak ara','Look up name and sources'))}<div id="resolve"></div>`
+}
+async function wikiRead(p){
+ const target=$('#excerpt'),url=wikiLink(p);if(!target||!url)return;
+ try{
+ const r=await fetch(url.replace('/wiki/','/api/rest_v1/page/summary/'),{signal:AbortSignal.timeout(4200)});
+ if(!r.ok)return;let j=await r.json();
+ if(!target.isConnected||!j.extract||j.type==='disambiguation'||p.tags.wikidata&&j.wikibase_item&&p.tags.wikidata!==j.wikibase_item)return;
+ target.innerHTML='<p>'+esc(j.extract.split(/(?<=\.)\s+/).slice(0,2).join(' '))+'</p><p class="muted">'+link(url,'Wikipedia')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</p>'
+ }catch{}
+}
+async function lookup(p){
+ const target=$('#resolve'),url='https://www.openstreetmap.org/'+p.type+'/'+p.id;
+ target.innerHTML='<p class="muted">'+T('OSM kaydı okunuyor…','Reading OSM record…')+'</p>';
+ try{
+ const r=await fetch(`https://api.openstreetmap.org/api/0.6/${p.type}/${p.id}.json`,{signal:AbortSignal.timeout(6500)});
+ const t=(await r.json()).elements[0].tags;
+ target.innerHTML=dataRows([['OSM',t.name||t['name:tr']||T('Ad alanı boş','Unnamed')],['Wikidata',t.wikidata],['Wikipedia',t.wikipedia]])+link(url,T('Güncel kaydı incele','Inspect current record'),'subaction')
+ }catch{target.innerHTML=link(url,T('Adı OpenStreetMap’te kontrol et','Check name on OpenStreetMap'),'subaction')}
+}
+function explain(p){
+ const m=getManualAxisRecord(p),inside=getInteriorAxis(p),p2=n=>n==null?null:n.toFixed(2).replace('.',T(',','.'))+'°';
+ return `<details class="explain"><summary>${T('Hesaplama ve veri kalitesi','Method and data quality')}</summary>${dataRows([
+ [T('Yöntem','Method'),p.liveLabel?T('Ağırlıklı eksen ortalaması','Weighted axial mean'):T('Yapı geometrisi','Footprint estimate')],
+ [qLabel(),p2(p.q)],[T('Ham bina ekseni','Raw building axis'),p2(p.baseAxis)],[T('Eski model · 5°','Previous model · 5°'),p2(p.legacy)],[T('Önceki iç ölçüm','Legacy reading'),p2(inside)],[T('Elle çizilen eksen','Drawn axis'),p2(m?.axis)],[T('Son eksen','Combined axis'),p2(p.axis)],[diffLabel(),p2(p.delta)],
+ [T('Kanıt sayısı','Evidence count'),p.fusion.candidates],[T('Saf ölçümleri','Row measurements'),archiveFor(p).length],[T('Kaynak uyumu','Axis agreement'),p.fusion.candidates>1?Math.round(100*p.fusion.reliability)+'%':T('Tek kaynak','Single source')],
+ [T('Model puanı','Model score'),p.confidence+'/100'],
+ [T('Geometri karmaşıklığı','Shape complexity'),p.geomComplexity==null?'—':Math.round(p.geomComplexity*100)+'%'],
+ [T('Dönüşüm ipucu','Former use clue'),p.convertedFrom?.evidence],
+ [T('Çizim kontrolü','Drawing check'),m?moderationLabel(m):null],
+ [T('Kontrol notları','Check notes'),m?.moderation?.reasons?.join(' · ')]
+ ])}<p class="muted">${method()} ${T('Eski model, kenarları 5° aralıklarla gruplar. Model puanı veri kalitesi için sezgisel bir göstergedir. Saha doğrulaması gerekir.','The former algorithm grouped edges into 5° bins. The heuristic model score indicates data quality. Field verification is necessary.')}</p></details>`
+}
+const axisFacing=p=>p.q+sign(p);
+function analysisView(p){
+ if(p.aux)return drawing(p)+'<p>'+auxMessage()+'</p>'+sourcesView(p);
+ return `${drawing(p)}<div class="planlegend"><span><i></i>${qLabel()}</span><span style="color:${statusColor(p)}"><i></i>${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</span></div>
+ <div class="detailgrid">${[[qLabel(),p.q],[p.liveLabel?T('Son eksen','Combined axis'):bLabel(),p.axis],[diffLabel(),p.delta]].map(([t,v],i)=>'<div><span>'+t+'</span><strong style="color:'+(i===2?statusColor(p):'inherit')+'">'+format(v)+'</strong></div>').join('')}</div>
+ ${p.axis<90&&axisFacing(p)>180?`<p class="muted">${T('Çift yönlü eksenin kıbleye yakın ucu','End of the axis facing the qibla')} · ${format(axisFacing(p))}</p>`:''}
+ <div class="split"><span class="inside ${valid(p)?'':'out'}">${statusName(p)} · ±${tol}°</span><span class="muted">${T('Kabe’ye','To Kaaba')} ${p.km.toLocaleString(T('tr','en'))} km</span></div>
+ <p class="muted"><b>${p.delta<.05?T('Eksenler örtüşüyor.','The axes align.'):T('Kesikli eksen kıblanın '+format(p.delta)+' '+(sign(p)<0?'solunda.':'sağında.'),'The dashed axis is '+format(p.delta)+' to the '+direction(p)+' of the qibla.')}</b> ${caveat()}</p>
+ ${p.aux?"":labAction()+summaryLine(p)}<div class="twins">${orbitUI.supported(selected)?action('cut5','layers',T('Çatıyı aç','Open roof')):action('three','layers',T('3B görünüm','3D view'))}${action('compare','compare',T('Karşılaştır','Compare'))}</div>
+ ${explain(p)}`
+}
+function sourcesView(p){
+ return `<p class="muted">${p.foreign?'OpenStreetMap':p.snapshot?T('16 Kasım 2026 · İstanbul OSM arşivi','16 Nov 2026 · Istanbul OSM archive'):T('İstanbul pilotu · OSM ve OpenFreeMap','Istanbul pilot · OSM and OpenFreeMap')}</p>
+ ${dataRows([['OSM',dbKey(p)],[T('Koordinatlar','Coordinates'),coords(p)]])}
+ <div class="twins">${action('recenter','center',T('Haritada göster','Show on map'))}${action('copycoords','copy',T('Koordinatları al','Copy location'))}</div>
+ ${recordLinks(p)}
+ <details class="explain"><summary>${T('OSM etiketleri','OSM tags')} · ${Object.keys(p.tags).length}</summary>${dataRows(Object.entries(p.tags))}</details>
+ ${action('export-one','share',T('Kaydı indir · JSON','Download record · JSON'))}
+ <a class="subaction" download href="data/istanbul-mosques-20261116.json">${T('İstanbul arşivi · 487 kayıt','Istanbul archive · 487 records')}</a>
+ <p class="muted">${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')} · ${link('https://www.wikidata.org/','Wikidata · CC0')}</p>`
+}
+
+
+let section=0,guidePoints=[];
+const moderationLabel=m=>({accepted:T('Hesaba katıldı','Included'),pending:T('İnceleme bekliyor','Pending'),rejected:T('Hesap dışında','Excluded')})[m.moderation.status];
+function evidenceView(p){
+ const list=getInteriorEvidenceList(p),m=getManualAxisRecord(p);
+ return `${labAction()}${summaryLine(p)}<div class="gallery">${p.interior.map(o=>shot(o,p)).join('')}</div>
+ ${link('https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+encodeURIComponent((p.wiki.en||p.n)+' interior Istanbul'),T('Commons’ta iç mekan görselleri','Find interior photos on Commons'),'subaction')}
+ ${list.length?'<h3>'+T('Önceki gözlemler','Legacy observations')+'</h3><p class="muted">'+T('Eski modelin kayıtları yeni saf ölçümünden ayrı tutulur.','Legacy observations are kept separately.')+'</p>':''}
+ ${list.map((e,i)=>`<div class="savedobs"><div><b>${format(e.axis)} · ${Math.round(100*e.confidence)}%</b> ${link(e.sourceUrl,T('Kaynak','Source'))}<p>${esc(e.note)}</p></div>${ib('removeobs:'+i,'x',T('Kaydı sil','Delete entry'))}</div>`).join('')}
+ <h3>${T('Elle eksen belirleme','Manual axis')}</h3>
+ ${m?`<div class="savedobs"><div>${format(m.axis)} · ${moderationLabel(m)}</div>${ib('removeman','x',T('Çizimi sil','Delete axis'))}</div>`:''}
+ ${action('draw','angle',T('Planda eksen çiz','Draw axis on plan'))}`
+}
+function threeView(p){
+ return `<div id="three"></div><div class="planlegend"><span><i></i>${qLabel()}</span><span style="color:${statusColor(p)}"><i></i>${bLabel()}</span></div>
+ <label for="yaw">${T('Yapıyı döndür','Rotate model')}</label><input id="yaw" type="range" min="-180" max="180" value="0">
+ <label for="pitch">${T('Bakış açısı','View angle')}</label><input id="pitch" type="range" min="15" max="86" value="37">
+ <p class="muted">${T('Yapı izi üzerinden üretilen şematik hacim. Yükseklik temsilidir.','A schematic volume based on the footprint. Height is illustrative.')}</p>
+ ${action('tab:0','compass',T('Analize dön','Back to analysis'))}`
+}
+function renderThree(p){
+ const yaw=+$('#yaw').value*rad,pitch=+$('#pitch').value*rad;
+ const project=([x,y,z=0])=>[x*Math.cos(yaw)-y*Math.sin(yaw),(y*Math.cos(yaw)+x*Math.sin(yaw))*Math.sin(pitch)-z*Math.cos(pitch)+9];
+ const pt=v=>svgPoint(project(v)),shape=p.outline.slice(1,-1).trim().split(' ').map(a=>a.split(',').map(Number));
+ if(shape.at(-1).join()!==shape[0].join())shape.push(shape[0]);
+ let walls=shape.slice(1).map((v,i)=>{const u=shape[i],z=(project(v)[1]+project(u)[1])/2;
+ return [z,`<path d="M${pt(v)}L${pt(u)}L${pt([...u,26])}L${pt([...v,26])}Z" fill="hsl(218,8%,${Math.round(62+16*Math.cos(Math.atan2(v[1]-u[1],v[0]-u[0])+yaw))}%)" stroke="#737887" stroke-width=".35"/>`]});
+ $('#three').innerHTML=`<svg viewBox="-127 -104 254 208" role="img" aria-label="3D">
+ <g transform="translate(0 9) scale(1 ${Math.sin(pitch)}) rotate(${+$('#yaw').value})"><circle r="91" fill="none" stroke="#979daa" stroke-width=".7"/><path d="M-90 0H90M0 -90V90" stroke="#9196a1" stroke-dasharray="3 3" stroke-width=".6"/></g>
+ ${walls.sort((a,b)=>a[0]-b[0]).map(w=>w[1]).join('')}
+ <path d="M${shape.map(v=>pt([...v,26])).join('L')}Z" fill="#f6f7f9" stroke="#777e8b" stroke-width=".85"/>
+ <g transform="translate(0 ${9-26*Math.cos(pitch)}) scale(1 ${Math.sin(pitch)}) rotate(${+$('#yaw').value})">${sector(p,84,true)}<path d="M0 0V-93" transform="rotate(${p.q})" stroke="currentColor" stroke-width="2.4"/></g>
+ <text x="${project([0,-99])[0]}" y="${project([0,-99])[1]}" text-anchor="middle" fill="currentColor" font-weight="700" font-size="9">${T('K','N')}</text></svg>`
+}
+function drawView(p){
+ return `<h3>${T('Yapı izinde iki nokta seç','Select two points on the footprint')}</h3>
+ <p id="guide" class="muted">${T('Kuzey yukarıda. Yapının baktığı eksen boyunca iki noktaya dokun.','North is up. Tap two points along the building axis.')}</p>
+ <div class="drawmap"><svg id="trace" viewBox="-80 -80 160 160"><path d="${p.outline}" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1"/><text x="0" y="-70" text-anchor="middle" font-size="8" fill="currentColor">${T('K','N')}</text><g id="tracepts"></g></svg></div>
+ <div class="twins">${action('draw','x',T('Sıfırla','Reset'))}${action('acceptdraw','check',T('Çizimi kaydet','Save axis'))}</div><p class="muted">${T('Çizim mevcut eksen ve iç mekan kanıtlarıyla karşılaştırılır. Sonuç yalnızca bu cihazda saklanır.','The axis is checked against existing data and saved on this device only.')}</p>`
+}
+function pickedAngle(){let [[a,b],[x,y]]=guidePoints;return toAxis180(Math.atan2(x-a,b-y)/rad)}
+function traceInput(e){
+ let svg=$('#trace'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;pt=pt.matrixTransform(svg.getScreenCTM().inverse());
+ if(guidePoints.length===2)guidePoints=[];
+ if(guidePoints.length&&Math.hypot(pt.x-guidePoints[0][0],pt.y-guidePoints[0][1])<4)return;
+ guidePoints.push([pt.x,pt.y]);
+ $('#tracepts').innerHTML=`<path d="M${guidePoints.map(svgPoint).join(' L')}" stroke="#ff5541" stroke-width="1.8"/>`+guidePoints.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#ff5541" stroke="white" stroke-width="1.2"/>`).join('');
+ $('#guide').textContent=guidePoints.length===1?T('İkinci noktayı seç.','Select the second point.'):T('Çizilen eksen ','Drawn axis ')+format(pickedAngle());
+ $('[data-a=acceptdraw]').disabled=guidePoints.length!==2
+}
+function showDetail(n=0){
+ section=n;const p=selectedPlace();modal='detail';hideMenus();
+ dlg.classList.add('review');
+ const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
+ dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(p.n)}</h2><nav>${tabs.map((t,i)=>el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
+ <div class="rev-main">${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ if(n===1)wikiRead(p);
+ if(n===2&&p.aux){$('.rev-main').textContent=auxMessage();return}
+ if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}
+ if(n===5){guidePoints=[];$('#trace').onclick=traceInput;$('[data-a=acceptdraw]').disabled=true}
+}
+function commitEvidence(p){
+ write('interior-v1',interiorDB);write('manual-axis-v1',manualAxisDB);revise(p);cardUI();paint();showDetail(2);
+ const m=$('.rev-main');m.scrollTop=m.scrollHeight;
+}
+function exportRecord(p){
+ const out={name:p.n,osm:dbKey(p),lat:p.lat,lng:p.lng,source:'OpenStreetMap contributors, ODbL',tags:p.tags,geometry:p.poly,outline:p.outline,atlasAxis:p.baseAxis,legacyAxis:p.legacy,combinedAxis:p.aux?null:p.axis,qibla:p.q,deviation:p.aux?null:p.delta,tolerance:tol,interior:getInteriorEvidenceList(p),rows:archiveFor(p),rowResult:resultFor(p),manual:getManualAxisRecord(p),quality:p.confidence};
+ const anchor=document.createElement('a');anchor.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));anchor.download='qible-'+p.id+'.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),5000)
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const [a,id]=b.dataset.a.split(':'),p=selectedPlace(),k=dbKey(p);
+ if(a==='tab')showDetail(+id);
+ if(a==='three')showDetail(4);
+ if(a==='lookup')lookup(p);
+ if(a==='draw')showDetail(5);
+ if(a==='acceptdraw'&&guidePoints.length===2){
+ const axis=pickedAngle();manualAxisDB[k]={axis,source:'map-2point',ts:Date.now(),moderation:aiModerateManualAxis(p,axis)};commitEvidence(p)
+ }
+ if(a==='removeobs'){interiorDB[k].splice(+id,1);commitEvidence(p)}
+ if(a==='removeman'){delete manualAxisDB[k];commitEvidence(p)}
+ if(a==='export-one')exportRecord(p);
+ if(a==='recenter'){moveTo(selected);manualZoom=2.8;size();paint()}
+ if(a==='copycoords'){
+ try{await navigator.clipboard.writeText(coords(p));b.textContent=T('Kopyalandı','Copied')}catch{b.outerHTML='<input readonly class="copy" value="'+coords(p)+'">';$('.copy').select()}
+ }
+});
+dlg.addEventListener('close',()=>{if(!dlg.open)dlg.classList.remove('review')});

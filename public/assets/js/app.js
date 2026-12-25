@@ -767,7 +767,7 @@ function initMap() {
 
   // Always start from clean home state on refresh/load (no hash restore, empty search).
   _hashUpdating = true;
-  history.replaceState(null, '', location.pathname);
+  if (!location.pathname.includes('/tools/')) history.replaceState(null, '', location.pathname);
   _hashUpdating = false;
   currentCity = '';
   document.getElementById('city-input').value = '';
@@ -3394,6 +3394,7 @@ function syncIntroCardCopy() {
 }
 
 function syncLangUrlPath() {
+  if (location.pathname.includes('/tools/')) return;
   try {
     const targetPath = currentLang === 'en' ? '/en/' : '/tr/';
     const url = new URL(window.location.href);
@@ -6646,7 +6647,7 @@ async function resetToHome() {
     if(heatLayer){ try{map.removeLayer(heatLayer);}catch{} heatLayer=null; }
     updateCacheUI();
     _hashUpdating = true;
-    history.replaceState(null, '', location.pathname);
+    if (!location.pathname.includes('/tools/')) history.replaceState(null, '', location.pathname);
     map.setView([41.015, 28.979], 13, { animate:false });
     _hashUpdating = false;
     clearTimeout(vpDebounceTimer);

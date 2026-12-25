@@ -1,0 +1,87 @@
+#dialog.insights7{width:min(936px,97vw);max-height:94dvh;overscroll-behavior:contain}
+.insights7 .shell6,.compass7 .shell6{background:var(--paper)}
+.tools7,.tools7 label,.title7,.act7,.point7,.manual7{display:flex;align-items:center;gap:10px}
+.tools7{margin:18px 0;flex-wrap:wrap}
+.tools7 select{font-size:14px;padding:9px 12px;border-radius:11px;background:var(--light);min-height:42px}
+.tools7 label{margin-left:auto;gap:2px;font-size:14px;font-weight:565}
+.tools7 output{min-width:32px}
+.tools7 input,.manual7 input{width:126px;height:34px;accent-color:var(--ink);cursor:pointer;background:none;padding:0}
+.figures7,.read7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:17px}
+.figures7 div,.read7 div{padding:15px 17px;border-radius:16px;background:var(--light)}
+.figures7 small,.bars7 small,.read7 div,.manual7,.point7,.status7{font-size:13px;color:var(--soft)}
+.figures7 strong,.read7 b{display:block;font-weight:530;letter-spacing:-.055em;font-size:30px;color:var(--ink)}
+.figures7 em{font-style:normal;font-size:14px;letter-spacing:-.02em;color:var(--soft)}
+.body7{display:grid;grid-template-columns:1.13fr 1fr;gap:25px}
+.body7 section{min-width:0}
+.body7 .title7{background:none;padding:0 0 8px;margin:0 0 6px;justify-content:space-between;font-size:17px;font-weight:600;letter-spacing:-.04em;min-height:40px;height:auto;border-bottom:1px solid var(--line);position:static}
+.title7 button{font-size:12px;background:var(--light);border-radius:9px;padding:9px 12px;min-height:34px;gap:5px}
+.bars7>button{width:100%;display:grid;grid-template-columns:110px 1fr 32px;min-height:39px;text-align:left;font-size:13px;padding:0 7px;margin:1px 0;border-radius:10px}
+.bars7>button[aria-pressed=true],.item7:hover,.bars7>button:hover{background:var(--light)}
+.bars7 button:disabled{opacity:.5;cursor:default}
+.bars7 i{display:flex;background:var(--line);border-radius:4px;height:10px;overflow:hidden}
+.bars7 u{display:block;height:100%;background:var(--good);animation:grow7 .32s ease-out;transform-origin:left}
+.bars7 u:nth-child(2){background:var(--bad)}
+.bars7 u:last-child{background:var(--soft)}
+.bars7 b,.item7 b{text-align:right;font-size:13px;font-weight:590;font-variant-numeric:tabular-nums}
+.bars7 .keys6{font-size:11px;margin:12px 5px 0;gap:9px;flex-wrap:wrap}
+.bars7 p,.items7 p,.compass7 .note7{font-size:12px;line-height:1.55;color:var(--soft);margin:10px 2px 0}
+.bars7 small{display:block;font-size:11px;margin:6px 2px}
+.items7{overflow:auto;max-height:min(44dvh,400px);overscroll-behavior:contain}
+.item7{display:flex;width:100%;min-height:55px;padding:9px 6px;justify-content:space-between;gap:7px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;line-height:1.35}
+.item7 span{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.item7 svg,.item7 b{flex:none}
+.item7 small{display:block;color:var(--soft);font-size:12px;font-weight:420;margin-top:3px}
+.item7 .fit7{color:var(--good)}.item7 .off7{color:var(--bad)}
+.list7 .find6{margin:10px 0 3px;min-height:43px}
+#dialog.compass7{width:min(450px,96vw);max-height:94dvh}
+.point7{margin:6px 0 0;gap:5px}.point7 svg{flex:none}.point7 span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dialWrap7{position:relative;width:min(100%,37dvh,336px);margin:12px auto}
+.face7{display:block;width:100%;overflow:visible}
+.wheel7,.needle7{transition:transform .16s ease-out;transform-origin:0 0}
+.aim7{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;pointer-events:none;line-height:1.22}
+.aim7 small{font-size:10px;letter-spacing:.09em;color:var(--soft);font-weight:600}
+.aim7 strong{font-size:clamp(25px,4.4dvh,41px);font-weight:530;letter-spacing:-.068em}
+.aim7 span{font-size:13px;font-weight:530}
+.read7{grid-template-columns:repeat(3,1fr);margin:6px 0;gap:5px}
+.read7 div{font-size:12px;padding:11px 10px;border-radius:13px}
+.read7 b{font-size:18px;letter-spacing:-.04em;margin-top:2px}
+.manual7{justify-content:space-between;min-height:42px;margin:5px 0}
+.manual7 input{width:56%}
+.act7 button{flex:1;min-height:46px;padding:8px 6px;font-size:13px;background:var(--light);border-radius:13px}
+.act7 button:first-child{background:var(--ink);color:var(--paper)}
+.status7:not(:empty){margin-top:11px;color:var(--ink)}
+@keyframes grow7{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:760px){
+ .tools7{gap:7px;margin:10px 0}
+ .tools7 .switch6{width:100%}
+ .tools7 .switch6 button{flex:1;font-size:13px}
+ .tools7 select{font-size:13px;min-height:38px}
+ .figures7{grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}
+ .figures7 div{padding:8px 12px;border-radius:13px}
+ .figures7 strong{font-size:23px}.figures7 small{font-size:12px}
+ .body7{grid-template-columns:1fr;gap:12px}
+ .bars7>button{min-height:35px;font-size:12px;grid-template-columns:99px 1fr 30px}
+ .bars7 .keys6{margin:6px 0 0}
+ .shell6 .body7 .title7{margin:0;padding-bottom:4px;font-size:15px}
+ .items7{max-height:48dvh}
+ .insights7 .heading6{position:sticky;top:-13px;background:var(--paper);z-index:2}
+ .dialWrap7{min-width:233px;margin-block:8px}
+}
+@media(max-width:405px){
+ .tools7 input{width:94px}.tools7 select{max-width:45%;padding-inline:5px}
+ .read7 div{padding:8px}.read7 b{font-size:16px}
+ .act7{gap:6px}.act7 button{font-size:12px;gap:4px}
+ .bars7 .keys6{font-size:10px}
+}
+@media(max-height:530px){.dialWrap7{min-width:238px}}
+
+.batch7{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.batch7 .item7{min-height:38px;font-size:13px}
+.batch7 .item7 b{font-size:12px;color:var(--soft);font-weight:480}
+.batch7 .run7{width:100%;background:var(--ink);color:var(--paper);min-height:44px;margin-top:10px;border-radius:13px}
+.tools7 select{appearance:auto;width:auto;max-width:46%;border:0}
+.tools7 input[type=range],.manual7 input[type=range]{margin:0}
+.compass7 .read7 b{white-space:nowrap;font-size:clamp(14px,4.3vw,18px)}
+.insights7 .heading6 .icon:focus:not(:focus-visible){outline:0}
+.bars7 i{height:9px}
+@media(max-width:375px){.compass7 .read7 div{padding-inline:6px}.act7 button{font-size:11.5px}.tools7 label{font-size:12px}}

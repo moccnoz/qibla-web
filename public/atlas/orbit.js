@@ -1,0 +1,140 @@
+
+const orbitUI=(()=>{
+ const ids=[0,1,2,6],holder=$('#orbit'),switcher=$('#modelSwitch');
+ const initial=.69;
+ let cut=false,t=0,tween=0,angles=null,hidden=new Set();
+ function data(){
+  const p=selectedPlace(),base=baseBearing(p),rec=resultFor(p);
+  let axis=null,note=T('Temsili halı · örnek dönüş +7°','Simulated rows · example +7°'),measured=false;
+  if(rec.kind==='unknown')note=T('Doğrulama gerekli · saf yönü gizlendi','Verification required · rows hidden');
+  else if(rec.kind==='conflict')note=T('Ölçümler çelişkili · saf yönü gizlendi','Conflicting records · rows hidden');
+  else if(rec.axis!=null&&rec.kind!=='unknown'){
+   axis=rec.axis;measured=true;note=T('Kayıtlı saf · sapma ','Saved rows · gap ')+format(rec.low)+' – '+format(rec.high)
+  }else if(selected===6){
+   const estimate=historic6(p);
+   if(estimate){axis=estimate.axis;note=T('2008 arşiv tahmini','2008 archive estimate')+' ±'+format(estimate.uncertainty)}
+  }
+  if(axis==null&&rec.kind==='empty')axis=Optics.wrap(base+7);
+  return {base,q:p.q,axis,note,measured,offset:axis==null?null:Optics.diff(axis,base)}
+ }
+ function legend(){
+  const {base,q,axis,note}=angles;
+  return `<div class="triad surface" hidden><div>${[[q,T('Kıble','Qibla')],[base,T('Bina','Building')],[axis,T('Saf yönü','Facing')]].map(([v,name],i)=>`<button data-a="orbit:ray:${i}" aria-pressed="${!hidden.has(i)}" ${v==null?'disabled':''}><i></i><span>${name}<b>${v==null?'—':format(v)}</b></span></button>`).join('')}</div><button data-a="lab">${note} ${ic('next',14)}</button></div>`
+ }
+ function trace(v,a){
+  const g=$('#lines5');if(!g)return;
+  const {base,q,axis}=angles;
+  const c=Math.cos(a),s=Math.sin(a),sin=Math.sin(.579+.71*v),cos=Math.cos(.579+.71*v),mid=(selected===2?0:4)*(1-.56*v);
+  const project=(x,y)=>[220+10*(x*c+y*s),440*(.678-.121*v)+10*((x*s-y*c)*sin-.77*cos)];
+  const [x,y]=project(0,mid);
+  g.style.opacity=Math.max(0,(v-.68)/.32);
+  if(v<.68)return;
+  g.innerHTML=[q,base,axis].map((bearing,i)=>{
+   if(bearing==null||hidden.has(i))return '';
+   const d=(bearing-base)*rad,r=[16.2,13,9.9][i],p=project(r*Math.sin(d),mid+r*Math.cos(d));
+   const deg=Math.atan2(p[1]-y,p[0]-x)/rad,L=Math.hypot(p[1]-y,p[0]-x);
+   return `<g transform="translate(${x} ${y}) rotate(${deg})" class="ray${i}"><path d="M0 0H${L}" stroke="#ffffffb0" stroke-width="5.5"/><path d="M0 0H${L}" stroke="currentColor" stroke-width="3.3" stroke-dasharray="${['none','7 4','2 4'][i]}" stroke-linecap="round"/><path d="M${L+6} 0l-14 6 2-6-2-6Z" fill="currentColor" stroke="white" stroke-width="1.3"/></g>`
+  }).join('')+`<circle cx="${x}" cy="${y}" r="5.3" fill="#191b21" stroke="white" stroke-width="2.1"/>`;
+ }
+ function reveal(want){
+  if(!open)return;
+  cut=want;run(false);cancelAnimationFrame(tween);
+  holder.classList.toggle('cut',cut);$('.triad').hidden=!cut;
+  const toggle=$('[data-a="orbit:cut"]');
+  toggle.setAttribute('aria-pressed',String(cut));toggle.textContent=cut?T('Çatıyı kapat','Close roof'):T('Çatıyı aç','Open roof');
+  const from=t,old=yaw,goal=cut?old-Optics.diff(old/rad,0)*rad:old+.56;
+  const start=performance.now(),step=now=>{
+   const f=reduced.matches?1:Math.min(1,(now-start)/980),k=f*f*(3-2*f);
+   t=from+((cut?1:0)-from)*k;yaw=old+(goal-old)*k;draw();
+   if(f<1)tween=requestAnimationFrame(step)
+  };
+  step(start);history.replaceState({},'','#'+(selected+1)+'-'+tol+(cut?'-ic':'-3d'))
+ }
+
+
+ let open=false,key='',yaw=initial,playing=true,job=0,last=0,dragging=null,turn=0,worker=null,painting=false,dirty=false,offline=null,N=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const boxIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7 12 2 21 7V17L12 22 3 17ZM3 7 12 12 21 7M12 12V22"/></svg>';
+ const btn=(cmd,label,html=label)=>el('orbit:'+cmd,html,'',label);
+ const renderButton=()=>{let b=$('#orbit [data-a="orbit:play"]');if(b){b.title=b.ariaLabel=playing?T('Duraklat','Pause'):T('Döndür','Play');b.innerHTML=playing?'<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><rect x="4" y="2" width="3.6" height="14" rx="1.4"/><rect x="10.5" y="2" width="3.6" height="14" rx="1.4"/></svg>':'<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><path d="M3 2L16 9 3 16Z"/></svg>'}};
+ function dispose(){cancelAnimationFrame(tween);cancelAnimationFrame(job);worker?.terminate();worker=null;offline=null;dirty=false;playing=false;painting=false;dragging=null;holder.replaceChildren()}
+ function flip(b,interior=false){
+  cut=interior;
+  open=b&&cardOpen&&ids.includes(selected);key='';locked=true;stopFly();size();paint();history.replaceState({},'','#'+(selected+1)+'-'+tol+(open?(cut?'-ic':'-3d'):''))
+ }
+ function run(v){
+  playing=v;last=0;turn=0;cancelAnimationFrame(job);renderButton();
+  if(v&&!document.hidden&&!dlg.open&&!labNode.open)job=requestAnimationFrame(loop)
+ }
+ function loop(t){
+  if(!open||!playing||document.hidden||dlg.open||labNode.open)return;
+  const dt=last?t-last:0;
+  if(!last||dt>=42){
+   const step=Math.min(90,dt)*.00032;
+   yaw+=step;turn+=step;last=t;
+   if(!painting)draw();
+   if(turn>=2*Math.PI){run(false);return}
+  }
+  job=requestAnimationFrame(loop)
+ }
+ function draw(){
+  if(painting){dirty=true;return}
+  if(worker){painting=true;worker.postMessage({yaw,t})}
+  else if(offline)put({pixels:offline(yaw,t),t,yaw})
+ }
+ function put(frame){const {pixels}=frame;trace(frame.t,frame.yaw);
+  const canvas=$('#maquette');if(!canvas)return;
+  canvas.getContext('2d').putImageData(new ImageData(pixels,N,N),0,0);
+  canvas.classList.add('loaded');painting=false;
+  if(dirty){dirty=false;draw()}
+ }
+ function begin(){
+  const canvas=$('#maquette'),id=selected;
+  t=0;yaw=initial;angles=data();N=small()?610:820;canvas.width=N;canvas.height=N;
+  let boot=()=>{if(!canvas.isConnected)return;worker?.terminate();worker=null;painting=false;
+   const start=()=>{if(canvas.isConnected){offline=atelier(maquette(id,angles.offset),N);draw()}};
+   if(typeof maquette==='function')start();else{const js=document.createElement('script');js.src='maquette.js';js.onload=start;document.head.append(js)}};
+  try{worker=new Worker('maquette.js');worker.onmessage=e=>{if(canvas.isConnected)put(e.data)};worker.onerror=boot;painting=true;worker.postMessage({id,n:N,yaw,t,offset:angles.offset})}catch{boot()}
+  canvas.onpointerdown=e=>{e.stopPropagation();cancelAnimationFrame(tween);t=cut?1:0;draw();run(false);dragging=[e.pointerId,e.clientX,yaw];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(dragging&&dragging[0]===e.pointerId){yaw=dragging[2]+(e.clientX-dragging[1])*5/canvas.clientWidth;draw()}};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>dragging=null;
+  canvas.onkeydown=e=>{if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.stopPropagation();e.preventDefault();if(e.key===' ')run(!playing);else{run(false);yaw+=(e.key==='ArrowRight'?1:-1)*.2;draw()}}};
+  if(cut)reveal(true);else run(!reduced.matches)
+ }
+ function sync(){
+  let allowed=ids.includes(selected)&&cardOpen;
+  if(!allowed){open=false;cut=false}
+  const changed=[selected,allowed,open,english,archiveFor(selectedPlace()).map(a=>a.ts)].join('/');
+  const port=small()&&!landscape(),compact=landscape();
+  const right=compact?58:port?0:75,left=compact?240:port?0:card.offsetWidth+38;
+  const center=(left+W-right)/2,top=compact?7:port?70:21;
+  switcher.style.cssText=`left:${center}px;top:${top}px`;
+  holder.style.setProperty('--mid',center+'px');
+  const bot=compact?30:port?Math.max(186,H-card.offsetTop+8):92;
+  const y0=top+(compact?34:46),end=H-bot;
+  const span=Math.max(100,Math.min(end-y0-(compact?18:44),W-right-left-14,587));
+  holder.style.setProperty('--span',span+'px');holder.style.setProperty('--cy',((end+y0-(compact?18:41))/2)+'px');
+  if(changed===key)return;
+  key=changed;dispose();holder.hidden=!open;switcher.hidden=!allowed;document.body.classList.toggle('model-view',open);
+  switcher.innerHTML=allowed?btn('flat',T('Pusula','Compass'),ic('compass',16)+T('Pusula','Compass'))+btn('show',T('3B yapı','3D model'),boxIcon+T('3B yapı','3D model')):'';
+  if(!allowed)return;
+  [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===open)));
+  if(!open)return;
+  angles=data();hidden.clear();switcher.insertAdjacentHTML('beforeend',btn('cut',T('Çatıyı aç','Open roof')));switcher.lastChild.removeAttribute('aria-label');switcher.lastChild.removeAttribute('title');
+  holder.innerHTML=`<div class="plinth"><canvas id="maquette" tabindex="0" aria-label="${esc(selectedPlace().n)} · ${T('Temsili model. Döndürmek için sürükle veya ok tuşlarını kullan.','Illustration. Drag or use arrow keys to rotate.')}"></canvas><svg id="lines5" viewBox="0 0 440 440" aria-hidden="true"></svg></div>${legend()}
+  <div class="orbit-bar surface">${btn('prev',T('Önceki model','Previous model'),ic('back',16))}${btn('play',T('Döndür','Play'))}${btn('home',T('Açıyı sıfırla','Reset angle'),ic('center',17))}<span>${T('Temsili 3B','Illustrative 3D')}</span>${btn('next',T('Sonraki model','Next model'),ic('next',16))}</div>`;
+  begin()
+ }
+ document.addEventListener('click',e=>{
+  const [a,b,i]=e.target.closest('button[data-a]')?.dataset.a.split(':')||[];if(a!=='orbit')return;
+  if(b==='cut'){reveal(!cut);return}if(b==='ray'){if(hidden.has(+i))hidden.delete(+i);else hidden.add(+i);e.target.closest('button').setAttribute('aria-pressed',String(!hidden.has(+i)));draw();return}if(b==='show'&&open&&cut){reveal(false);return}
+  if(b==='flat'||b==='show'){flip(b==='show');return}
+  if(b==='play')run(!playing);
+  if(b==='home'){run(false);yaw=cut?0:initial;draw()}
+  if(b==='next'||b==='prev'){moveTo(ids[(ids.indexOf(selected)+(b==='next'?1:ids.length-1))%ids.length]);history.replaceState({},'','#'+(selected+1)+'-'+tol+(cut?'-ic':'-3d'))}
+ });
+ function wake(){if(open&&playing)run(true)}
+ document.addEventListener('visibilitychange',wake);dlg.addEventListener('close',wake);labNode.addEventListener('close',wake);
+ reduced.addEventListener?.('change',()=>{if(open&&reduced.matches)run(false)});
+ return {sync,flip,get interior(){return open&&cut},get active(){return open},supported:i=>ids.includes(i)};
+})();

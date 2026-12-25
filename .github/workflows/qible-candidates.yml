@@ -1,0 +1,39 @@
+name: Qible source candidates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: qible-evidence
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.event_name == 'workflow_dispatch' || vars.QIBLE_SCAN_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect links for review
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          YELP_API_KEY: ${{ secrets.YELP_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          PROVIDERS: ${{ vars.QIBLE_PROVIDERS || 'commons,nearby' }}
+          IDS: ${{ vars.QIBLE_IDS || '1,2,3,7' }}
+        run: node public/atlas/scan.cjs --ids "$IDS" --providers "$PROVIDERS" --max-requests 48 --limit 8 --out adaylar.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qible-candidates
+          path: adaylar.json
+          retention-days: 7
+      - name: Flag partial results
+        run: |
+          node -e "const a = require('./adaylar.json'); if(a.status.some(s => !['ok','empty'].includes(s.status))) process.exit(1)"

@@ -1,0 +1,272 @@
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const paths={
+map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17M15 5v17',
+compare:'M4 18V9M10 18V4M16 18v-6M22 18V7',
+bookmark:'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.7L5 21z',
+moon:'M20.6 14.2A9 9 0 0 1 9.8 3.4 9 9 0 1 0 20.6 14.2Z',
+sun:'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.5-1.5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.6 2.55Q12 12.5 12 14M12 17h.01',
+world:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2q-9 10 0 20 9-10 0-20z',
+down:'M6 9l6 6 6-6', search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+location:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+x:'M6 6l12 12M6 18L18 6',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+layers:'M2 7l10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5',
+center:'M12 2v3m0 14v3M2 12h3m14 0h3M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+share:'M8.5 13.5l7 4m-7-7 7-4M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+check:'M4.5 12l5 5 10-10',ok:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6',
+compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.5 7.5L14 14l-6.5 2.5L10 10Z',
+building:'M3 21h18M5 20V4q0-1 1-1h8q1 0 1 1v16M15 9h4q1 0 1 1v10M8.5 7h.1M11.5 7h.1M8.5 11h.1M11.5 11h.1M8.5 15h.1M11.5 15h.1',
+angle:'M21 19H3L15 3M14 19a11 11 0 0 0-4.4-8.8',
+analysis:'M3 20V4M3 20h18M7 15l4-5 4 2 6-8',
+copy:'M9 9h12v12H9ZM15 5V3H3v12h2',
+kaaba:'M2.5 6l9.5-3 9.5 3v12l-9.5 3-9.5-3zM2.5 6l9.5 3 9.5-3M12 9v12M2.5 9.5l9.5 3 9.5-3',
+};
+const mosque='<path fill="currentColor" fill-rule="evenodd" d="M2 9h3v11H2zM1.5 8C1.5 6.4 3 5.2 3.5 3.7 4 5.2 5.5 6.4 5.5 8ZM19 9h3v11h-3zM18.5 8c0-1.6 1.5-2.8 2-4.3.5 1.5 2 2.7 2 4.3zM6 13C6 8.4 10.5 8 12 4.8 13.5 8 18 8.4 18 13ZM6 14h12v6h-4v-2.5a2 2 0 0 0-4 0V20H6Z"/>';
+const ic=(name,size=20,fill=false)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${name==='mosque'?mosque:`<path stroke="currentColor" fill="${fill?'currentColor':'none'}" d="${paths[name]}"/>`}</svg>`;
+const el=(id,body,cls='',title='')=>`<button data-a="${id}" class="${cls}" ${title?`aria-label="${title}" title="${title}"`:''}>${body}</button>`;
+const ib=(a,i,t,cls='icon',sz=20,fill=false)=>el(a,ic(i,sz,fill),cls,t);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('qible-'+k))??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem('qible-'+k,JSON.stringify(v))}catch{}};
+let english=read('en',false),dark=read('dark',false),saved=read('saved',[]),tol=read('tol',15),places=[],selected=0,cardOpen=true,menu='',layers={labels:true,pins:true,ray:true,mono:false,all:false},compare=1,manualZoom=1;
+const T=(a,b)=>english?b:a,format=n=>n.toFixed(1).replace('.',T(',','.'))+'°',small=()=>innerWidth<=760;
+let W,H,S,cx,cy,fx,fy,screenX,screenY,frame,locked=true;
+const map=$('#map'),card=$('#card'),grid=$('#grid'),points=$('#points'),focusEl=$('#focus'),names=$('#names'),box=$('#popover'),dlg=$('#dialog'),results=$('#results');
+const rad=Math.PI/180, position=(x,y)=>[screenX+(x-cx)*S,screenY+(y-cy)*S];
+function calc(p){
+ const a=p.lat*rad,b=21.4225*rad,l=(39.8262-p.lng)*rad;
+ p.q=(Math.atan2(Math.sin(l)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(l))/rad+360)%360;
+ p.delta=Math.abs((p.q-p.axis+270)%180-90);
+ p.km=Math.round(6371*Math.acos(Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos(l)));
+}
+const valid=p=>!p.aux&&p.delta<=tol, title=p=>p.n, selectedPlace=()=>places[selected],inTol=()=>T('Tolerans içinde','In tolerance'),outTol=()=>T('Tolerans dışında','Out of tolerance');
+function topUI(){
+ document.documentElement.lang=T('tr','en');document.body.classList.toggle('dark',dark);
+ $('#top').innerHTML=el('home','<img alt="" src="qible.svg">Qible','brand')+'<nav class="navi">'+[['home','map',T('Harita','Map')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'active',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('about','help',T('Hakkında','About'),'icon info')+'<div class="bar"></div>'+el('lang',ic('world',18)+T('TR','EN')+ic('down',15),'lang',T('Dil','Language'))+'</div>';
+ $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
+ const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
+ $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('center','center',T('Seçili camiye dön','Recenter on selected mosque'),'floater loc',22);
+ legendUI()
+}
+function legendUI(){
+ $('#legend').innerHTML='<div class="key"><i class="dot"></i>'+inTol()+'</div><div class="key"><i class="dot warn"></i>'+outTol()+'</div><div class="bar"></div>'+el('tol',ic('sliders',17)+'±'+tol+'°','',T('Tolerans ayarları','Tolerance settings'))
+}
+const labels=[
+ [4.95,2.62,'BEYOĞLU','major'],[4.63,3.09,'Galata'],[4.79,3.38,'Karaköy'],[4.67,3.83,'Eminönü'],[5.21,3.91,'Sarayburnu'],[4.998,4.054,'Gülhane Parkı','park'],[4.95,4.54,'Sultanahmet'],[4.19,4.25,'Beyazıt'],[3.68,4.04,'Aksaray'],[3.42,3.77,'FATİH','major'],[3.57,3.04,'Fener'],[3.31,2.87,'Balat'],[3.81,4.57,'Yenikapı'],[4.09,4.64,'Kumkapı'],[4.38,2.67,'Kasımpaşa'],[5.16,2.79,'Cihangir'],[5.43,2.6,'Kabataş'],[3.95,2.45,'Hasköy'],[4.68,2.46,'Tarlabaşı'],[3.06,4.04,'Haseki'],[3.46,4.46,'Cerrahpaşa'],[2.9,4.72,'Samatya'],[3.03,3.54,'Edirnekapı'],[3.8,3.55,'Zeyrek'],[4.1,3.19,'Haliç','water',50],[5.373,3.61,'İstanbul Boğazı','water',-63],[4.11,5.13,'Marmara Denizi','water',-5],[6.59,3.37,'ÜSKÜDAR','major'],[6.27,3.8,'Salacak'],[6.32,4.57,'Haydarpaşa'],[6.65,5.35,'KADIKÖY','major'],[6.26,2.15,'BEŞİKTAŞ','major'],[5.47,1.7,'Nişantaşı'],[4.12,2.06,'Okmeydanı'],[2.37,2.67,'Bayrampaşa'],[2.57,4.08,'Topkapı'],[1.66,5.15,'Zeytinburnu'],[3.03,1.71,'EYÜPSULTAN','major'],[2.67,3.29,'Karagümrük'],[6.27,4.16,'Harem'],[3.8,2.79,'Rahmi M. Koç Müzesi','park'],[4.81,4.02,'Sirkeci'],[5.13,3.22,'Tophane']
+];
+const cache=new Map(), landscape=()=>innerHeight<=530&&innerWidth>innerHeight;
+function size(){
+ W=map.clientWidth;H=map.clientHeight;screenX=W*.5;screenY=H*.5;
+ S=Math.max((small()?305:Math.min(512,Math.max(320,W*.267)))*manualZoom,W/16384,H/16384);
+ fx=small()?W*.5:(W+card.offsetWidth+parseFloat(getComputedStyle(card).left)-80)/2;
+ if(landscape())fx=(W+160)/2;
+ if(!cardOpen)fx=W/2;
+ fy=landscape()?H*.414:small()?(cardOpen?Math.max(144,(H-150)*.40):H*.45):H*.425;
+ if(locked)centerOn(selectedPlace());
+}
+function centerOn(p){cx=p.x-(fx-screenX)/S;cy=p.y-(fy-screenY)/S}
+function clampCenter(){cx=Math.max(-9506+screenX/S,Math.min(6878-screenX/S,cx));cy=Math.max(-6138+screenY/S,Math.min(10246-screenY/S,cy))}
+function paint(){
+ orbitUI.sync();clampCenter();areaButton6();tiles5();heat5();
+ const p=selectedPlace(),[a,b]=position(p.x,p.y),r=landscape()?Math.min(74,H*.205,W*.11):small()?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
+ const beam=landscape()?Math.min(H*.442,157):small()?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
+ const spots=[],texts=[];
+ if(cardOpen&&layers.ray&&!p.aux){let [bx,by]=linePoint(p.q+sign(p),r*1.18);spots.push([a+bx,b+by,small()?52:75])}
+ if(cardOpen)spots.push([a,b,layers.ray?r+21:40]);
+ const conflicts=(x,y,pad=0)=>spots.some(([u,v,s])=>Math.hypot(u-x,v-y)<s+pad);
+ let mark='';
+ if(layers.pins)places.forEach((item,i)=>{
+  if(item.city||cardOpen&&selected===i)return;
+  if(!item.featured&&!layers.all&&manualZoom<1.28&&!(selected===i&&!cardOpen))return;
+  let [x,y]=position(item.x,item.y);if(small()&&cardOpen&&!landscape()&&y>H-186||landscape()&&cardOpen&&y>H-163&&x<264)return;if(x<18||x>W-18||y<19||y>H-20||conflicts(x,y))return;
+  if(x>W-174&&y<99||x>W-94&&y>H-245&&!small()||!small()&&cardOpen&&x<fx*2-W+102&&y<630||small()&&y<80)return;
+  if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<24&&y>b||Math.abs(x-a-qx*beam)<94&&Math.abs(y-b-qy*beam)<41))return;
+  spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?47:74]);
+  mark+=`<button class="pin ${item.aux?'aux':valid(item)?'':'out'}" data-a="pick:${i}" aria-label="${esc(item.n)}" style="left:${x}px;top:${y}px">${ic('mosque')}</button>`
+ });
+ if(mark!==points.lastLayout){points.innerHTML=mark;points.lastLayout=mark}
+ if(layers.labels&&S>120)labels.forEach(([lng,lat,name,kind='',angle=0])=>{
+  const [x,y]=position(lng,lat);if(x<12||x>W-12||y<13||y>H-17||x>W-178&&y<91||!small()&&cardOpen&&x<fx*2-W+109&&y<590)return;
+  const width=name.length*(kind?5:3.55);
+  if(cardOpen&&Math.hypot(x-a,y-b)<r+width*.65&&layers.ray||spots.slice(cardOpen?(layers.ray?2:1):0).some(([u,v])=>Math.abs(x-u)<width+13&&Math.abs(y-v)<24)||texts.some(([u,v,w])=>Math.abs(x-u)<w+width+13&&Math.abs(y-v)<35))return;
+  if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<width+15&&y>b||Math.abs(x-a-qx*beam)<width+80&&Math.abs(y-b-qy*beam)<35))return;
+  if(cardOpen&&layers.ray&&Math.hypot(x-a,y-b)<r+width+16)return;
+  if(!small()&&cardOpen&&x<fx*2-W+width+98&&y<595||!small()&&y>H-85&&Math.abs(x-W*.5-90)<210+width||x>W-width-80&&y>H-220)return;
+  if(x<width||x>W-width||small()&&y<78&&x<W-55||small()&&cardOpen&&!landscape()&&y>H-180||landscape()&&cardOpen&&y>H-163&&x<258+width)return;
+  texts.push([x,y,width,`<span class="label ${kind}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${angle}deg)">${name}</span>`])
+ });
+ names.innerHTML=texts.map(v=>v[3]).join('');
+ focusEl.hidden=!cardOpen;
+ if(cardOpen){
+  focusEl.style.transform=`translate(${a}px,${b}px)`;
+  const stamp=[selected,archiveFor(p).length,p.axis,tol,r,beam,layers.ray,english,dark,W,H].join('_');
+  if(stamp!==focusEl.dataset.stamp){focusEl.dataset.stamp=stamp;focusEl.innerHTML=heading(p,r,beam,qx,qy)}
+ }
+ $('[data-a=plus]').disabled=manualZoom>=9;$('[data-a=minus]').disabled=manualZoom<=.00055;
+}
+function heading(p,r,beam,qx,qy){
+ const line=2*Math.hypot(W,H),cap=r<76?10:small()?11:13;
+ let d='';
+ if(layers.ray){
+  let ticks='';
+  for(let i=0;i<360;i+=r<70?6:3){let big=i%30===0,medium=i%15===0;
+   ticks+=`<path transform="rotate(${i})" d="M0 ${-r+4} v${big?12:medium?8:4}" stroke="currentColor" opacity="${big?.82:medium?.56:.36}" stroke-width="${big?1.8:1}"/>`
+  }
+  let coords=[T('K','N'),T('D','E'),T('G','S'),T('B','W')].map((n,i)=>`<text x="${Math.sin(i*Math.PI/2)*(r-(r<85?17:28))}" y="${-Math.cos(i*Math.PI/2)*(r-(r<85?17:28))+4.6}" fill="currentColor" font-size="${cap}" font-weight="680" text-anchor="middle">${n}</text>`).join('');
+  d=`<svg class="dial" width="${2*r}" height="${2*r}" viewBox="${-r} ${-r} ${2*r} ${2*r}">
+  <circle r="${r}" fill="${dark?'#34363e':'#ffffff'}" fill-opacity=".39" stroke="currentColor" stroke-width="1.2" stroke-opacity=".65"/>
+  <circle r="${r-1}" fill="none" stroke="#ffffff" stroke-opacity=".72" stroke-width="1.3"/>
+  ${ticks}${r<80?'':coords}${sector(p,r)}
+  <path d="M-5 ${-r+3}L0 ${-r-9}L5 ${-r+3}Z" fill="currentColor"/>
+  <g transform="rotate(${p.q-180})">
+  <path d="M0 0V${line}" stroke="white" stroke-width="5" opacity=".58"/><path d="M0 0V${line}" stroke="currentColor" stroke-width="2.6"/>
+  <path d="M-8 ${r-11}l8 22 8-22-8 4z" fill="currentColor" stroke="white" stroke-width="1.4"/></g>
+  ${interiorMark(p,r)}<circle r="7" stroke="white" stroke-width="2.5" fill="currentColor"/></svg>
+  ${labelAngle(p,r)}<div class="beamtag" style="left:${qx*beam}px;top:${qy*beam}px">${ic('kaaba',18)}${T('Kıble','Qibla')}<span>${format(p.q)}</span></div>`
+ }
+ return '<div class="origin">'+d+`<div class="headpin" style="--scale:${Math.min(1,r/(small()?77:91))}">`+'<svg viewBox="0 0 60 60"><path fill="'+statusColor(p)+'" stroke="white" stroke-width="3.3" d="M30 57C25 51 6 42 6 25a24 23 0 1 1 48 0C54 42 35 51 30 57Z"/></svg>'+ic('mosque',32)+'</div></div>'
+}
+const qLabel=()=>T('Kıble yönü','Qibla bearing'),bLabel=()=>T('Bina ekseni','Building axis'),diffLabel=()=>T('Sapma','Deviation');
+function diagram(p){return drawing(p)}
+function cardUI(){
+ document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
+ if(!cardOpen)return;
+ card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());return}
+ const p=selectedPlace(),ok=valid(p),s=saved.includes(selected);
+ const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
+ const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${p.aux?'':el('lab',ic('scan',18)+'<span>'+labName()+'</span>','secondary openLab',labName())}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
+ card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
+ <div class="panel"><div class="row cardtitle"><div><h1>${esc(p.n)}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
+ <div class="rule"></div>${p.aux?'<div class="muted">'+auxMessage()+'</div>':`<div class="stats">
+ <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
+ <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}</strong></div>
+ <div class="metric"><div class="statname">${ic('angle',19)}${diffLabel()}</div><div class="tags"><span class="inside ${ok?'':'out'}">${ok?ic('ok',14):''}${ok?inTol():outTol()}</span><strong class="delta ${ok?'':'out'}">${format(p.delta)}</strong></div></div></div>
+ <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${diffLabel()} ${format(p.delta)}</strong></div>`}${summaryLine(p)}${small()?'':actions}</div>${small()?actions:''}`;
+}
+let flyFrame=0;
+function stopFly(){cancelAnimationFrame(flyFrame);flyFrame=0}
+function moveTo(i,zoom=true){
+ stopFly();const fromX=cx,fromY=cy,fromScale=S,was=selected;
+
+ selected=i;cardOpen=true;locked=true;hideMenus();if(dlg.open)dlg.close();
+ if(zoom)manualZoom=selectedPlace().city?.48:1;
+ cardUI();size();clampCenter();
+ const x=cx,y=cy,scale=S,dist=Math.hypot(fromX-x,fromY-y)*S;
+ if(!orbitUI.active&&was!==i&&dist>10&&dist<Math.hypot(W,H)*1.6&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const start=performance.now(),duration=Math.min(475,235+dist*.23);
+  const step=now=>{
+   const t=Math.min(1,Math.max(0,(now-start)/duration)),k=(1-t)**3;
+   cx=x+(fromX-x)*k;cy=y+(fromY-y)*k;S=Math.round(scale+(fromScale-scale)*k);paint();
+   flyFrame=t<1?requestAnimationFrame(step):0
+  };step(start);
+ }else paint();
+ remember5();history.replaceState({},'',(selectedPlace().type==='point'&&selectedPlace().id===0?'#location':hash5(selectedPlace()))+(orbitUI.interior?'-ic':orbitUI.active?'-3d':''))
+}
+function zoomBy(z,x=screenX,y=screenY,dx=0,dy=0){
+ stopFly();let origX=cx+(x-screenX)/S,origY=cy+(y-screenY)/S;
+ manualZoom=Math.max(.00055,Math.min(9,manualZoom*z));locked=false;size();cx=origX-(x+dx-screenX)/S;cy=origY-(y+dy-screenY)/S;queuePaint()
+}
+let drag=new Map();
+function queuePaint(){cancelAnimationFrame(frame);frame=requestAnimationFrame(paint)}
+map.onpointerdown=e=>{
+ hideMenus();if(e.target.closest('button'))return;
+ stopFly();map.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);map.classList.add('dragging');
+};
+map.onpointermove=e=>{
+ if(!drag.has(e.pointerId))return;
+ let [x,y]=drag.get(e.pointerId);locked=false;
+ if(drag.size===1){cx-=(e.clientX-x)/S;cy-=(e.clientY-y)/S;queuePaint()}
+ else if(drag.size===2){let [a,b]=Array.from(drag).find(k=>k[0]!==e.pointerId)[1];const bounds=map.getBoundingClientRect(),len=Math.hypot(a-x,b-y);if(len>8)zoomBy(Math.hypot(a-e.clientX,b-e.clientY)/len,(a+x)/2-bounds.left,(b+y)/2-bounds.top,(e.clientX-x)/2,(e.clientY-y)/2)}
+ drag.set(e.pointerId,[e.clientX,e.clientY]);
+};
+map.onpointercancel=map.onlostpointercapture=map.onpointerup=e=>{drag.delete(e.pointerId);if(!drag.size)map.classList.remove('dragging')};
+map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-Math.min(110,Math.max(-110,e.deltaY))*.0024),e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)},{passive:false});
+map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)};
+const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const entry=i=>{let p=places[i];return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(p.n)+'<small>'+esc(loc5(p))+'</small></span>','searchrow')};
+let cursor=-1,hits=[];
+function showResults(){
+ near6=null;
+ $('#area6').hidden=true;box.hidden=true;menu='';cursor=-1;let q=norm($('#query').value.trim());
+ stop5();if(q){results.hidden=false;results.innerHTML=local5(q);results.scrollTop=0;return}
+ const terms=q.split(/\s+/);hits=places.map((p,i)=>i).filter(i=>terms.every(t=>places[i].words.includes(t)));if(!q)hits=hits.slice(0,7);
+ results.hidden=false;results.innerHTML='<div class="sectiontitle">'+(q?(hits.length+' '+T('sonuç','results')):T('İstanbul · Öne çıkan camiler','Istanbul · Featured mosques'))+'</div>'+hits.slice(0,q?hits.length:7).map(entry).join('')+(!hits.length?'<p class="muted" style="padding:8px">'+T('İstanbul pilotundaki 504 kayıtta eşleşme bulunamadı.','No matches in this 504-record Istanbul pilot.')+'</p>':'');
+}
+function searchKeys(e){
+ const rows=$$('#results button');if(!rows.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cursor=(cursor<0&&e.key==='ArrowUp')?rows.length-1:(cursor+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle('focused',cursor===i));rows[cursor].scrollIntoView({block:'nearest'})}
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();rows[Math.max(0,cursor)].click()}
+}
+function hideMenus(){near6=null;stop5();menu='';box.hidden=true;results.hidden=true;const q=$('#query');if(q){q.value='';q.blur()}areaButton6()}
+function showMenu(id){
+ const last=menu;hideMenus();if(id===last)return;menu=id;
+ box.className='surface '+({tol:'tol',lang:'langpick'}[id]||'');box.hidden=false;
+ const sub=t=>'<div class="row"><h3>'+t+'</h3>'+ib('hide','x',T('Kapat','Close'),'icon',18)+'</div>';
+ if(id==='layers')box.innerHTML=sub(T('Harita katmanları','Map layers'))+[['pins',T('Camiler','Mosques')],['all',T('Arşiv kayıtları','Archive records')],['ray',T('Kıble çizgisi','Qibla line')],['labels',T('Yer adları','Place names')],['mono',T('Siyah beyaz','Monochrome')]].map(([k,t])=>`<button class="choice" data-a="layer:${k}" aria-pressed="${layers[k]}">${t}<em></em></button>`).join('')+el('about',ic('help',18)+T('Harita hakkında','About this map'),'choice');
+ if(id==='lang')box.innerHTML=['Türkçe','English'].map((n,i)=>el('lang:'+i,'<span>'+n+'</span>'+(i===Number(english)?ic('check',18):''),'choice')).join('');
+ if(id==='tol'){
+ box.innerHTML=sub(T('Sapma toleransı','Angle tolerance'))+`<div class="row" style="margin-top:12px"><span class="muted">${T('Eşik','Threshold')}</span><strong id="tv">±${tol}°</strong></div><input type="range" min="1" max="45" value="${tol}" aria-label="${T('Tolerans','Tolerance')}"><div class="split muted"><span>1°</span><span>45°</span></div><div class="muted" id="tolinfo"></div>`;
+ const output=()=>{$('#tolinfo').innerHTML='<p style="margin-top:10px"><i class="dot"></i> '+inTol()+' · '+places.filter(p=>!p.aux&&valid(p)).length+'</p><p><i class="dot warn"></i> '+outTol()+' · '+places.filter(p=>!p.aux&&!valid(p)).length+'</p>'};output();
+ $('#popover input').oninput=e=>{tol=+e.target.value;write('tol',tol);$('#tv').textContent='±'+tol+'°';legendUI();cardUI();paint();output();remember5();history.replaceState({},'',(selectedPlace().type==='point'&&selectedPlace().id===0?'#location':hash5(selectedPlace()))+(orbitUI.interior?'-ic':orbitUI.active?'-3d':''))}
+ }
+}
+const method=()=>T('Kıble yönü, gerçek kuzeyden saat yönünde Kabe’ye uzanan büyük dairenin başlangıç açısıdır. Bina ekseni için haritadaki yapı izini çevreleyen en küçük alanlı dikdörtgenin kıbleye yakın ekseni kullanılır.','The qibla bearing is the initial great-circle bearing toward the Kaaba, clockwise from true north. The building axis is the nearer axis of the minimum-area rectangle around the mapped footprint.');
+const caveat=()=>T('Geometrik tahmin, mihrap ve iç mekan yönünden farklı olabilir. Tolerans yalnızca bu haritanın görsel sınıflandırmasını belirler.','This geometric estimate may differ from the mihrab or interior orientation. Tolerance controls the map classification only.');
+let modal='';
+function openModal(id){
+ hideMenus();modal=id;if(id==='detail'){showDetail();return}dlg.classList.remove('review');
+ let p=selectedPlace(),h='',s='';
+ if(id==='bookmarks'){h=T('Kaydedilenler','Saved');s=saved.length?saved.map(entry).join(''):'<p>'+T('Cami kartındaki yer imi simgesine dokunarak favorilerini bu cihazda saklayabilirsin.','Use the bookmark on a mosque card to save it to this device.')+'</p>'}
+ if(id==='compare')return compare6();
+ if(id==='about'){
+ h=T('Qible hakkında','About Qible');s='<p>'+T('Kıble Atlası, şehir ve cami aramasını yapı izleri ve saf ölçümleriyle birleştirir.','The atlas combines worldwide search with mapped buildings and interior measurements.')+'</p><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 20 Aralık 2026 veri paketleri. Tüm kayıtları Katmanlar menüsünden açabilirsin. Süleymaniye görseli yapay zeka ile üretilmiştir.','November 16 and December 20, 2026 datasets. Use Layers to show additional records. The image of Süleymaniye is AI-generated.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · Qible · <a href="https://www.guzingoksu.com" target="_blank">Güzin Göksu</a></p>'
+ }
+ if(id==='share'){h=T('Haritayı paylaş','Share map');s='<p>'+esc(p.n)+' · '+T('Tolerans','Tolerance')+' ±'+tol+'°</p><input readonly class="copy" aria-label="URL"><p class="muted">'+T('Bağlantı, pilota erişimi olan kişiler için bu camiyi ve seçili toleransı açar.','Anyone with access to the pilot can open this mosque with the current tolerance.')+'</p>'+el('copy',ic('copy',17)+T('Bağlantıyı kopyala','Copy link'),'primary')}
+ dlg.innerHTML='<div class="dialogbody"><div class="row"><h2>'+h+'</h2>'+ib('close','x',T('Kapat','Close'))+'</div>'+s+'</div>';
+ if(id==='share')$('.copy').value=location.origin+location.pathname+hash5(p)+(orbitUI.interior?'-ic':orbitUI.active?'-3d':'');
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+let toastTimer;
+function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',2000)}
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#searchbar')&&!results.hidden)hideMenus();
+ if(!e.target.closest('#popover,.layer,.lang,#legend')&&!box.hidden)hideMenus();
+});
+document.addEventListener('click',async e=>{
+ if(e.target===dlg){dlg.close();return}
+ const btn=e.target.closest('button[data-a]');if(!btn)return;
+ const [a,b]=btn.dataset.a.split(':');
+ if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
+ if(a==='home'){if(orbitUI.active)orbitUI.flip(false);moveTo(0)}
+ if(a==='center')moveTo(selected);
+ if(a==='closecard'){stopFly();cardOpen=false;locked=false;cardUI();size();paint()}
+ if(a==='plus'||a==='minus'){const stay=locked;zoomBy(a==='plus'?1.28:1/1.28,...(locked&&cardOpen?[fx,fy]:[screenX,screenY]));locked=stay}
+ if(a==='save'){
+ const was=saved.includes(selected);saved=was?saved.filter(v=>v!==selected):[selected,...saved];write('saved',saved.filter(i=>i<atlasN));write('savedWorld5',saved.filter(i=>i>=atlasN).map(i=>dbKey(places[i])));remember5();cardUI();toast(was?T('Kaydedilenlerden kaldırıldı','Removed from saved'):T('Cami kaydedildi','Mosque saved'))
+ }
+ if(a==='theme'){dark=!dark;write('dark',dark);topUI();paint()}
+ if(['tol','lang','layers'].includes(a)){
+  if(b!==undefined){english=!!+b;write('en',english);hideMenus();topUI();cardUI();paint()}
+  else showMenu(a)
+ }
+ if(a==='layer'){layers[b]=!layers[b];if(b==='all'&&layers.all){layers.pins=true;$('#popover [data-a="layer:pins"]').setAttribute('aria-pressed',true)}btn.setAttribute('aria-pressed',layers[b]);map.classList.toggle('mono',layers.mono);paint()}
+ if(['about','share','detail','bookmarks','compare'].includes(a))openModal(a);
+ if(a==='hide')hideMenus();if(a==='close')dlg.close();
+ if(a==='copy'){const input=$('.copy');input.select();try{await navigator.clipboard.writeText(input.value);btn.textContent=T('Kopyalandı','Copied')}catch{btn.textContent=document.execCommand('copy')?T('Kopyalandı','Copied'):T('Seçili bağlantıyı kopyala','Copy the selected text')}}
+});
+window.addEventListener('keydown',e=>{
+ if(dlg.open||labNode.open)return;
+ if(e.key==='Escape'){hideMenus();return}
+ if(e.target.matches('input,select'))return;
+ if(e.key==='/'){e.preventDefault();$('#query').focus()}
+ if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();locked=false;cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*75/S;cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*75/S;paint()}
+ if(e.key==='+'||e.key==='-')zoomBy(e.key==='+'?1.2:1/1.2)
+});
+function readLink(){if(link5())return;
+ const m=location.hash.replace(/-(?:saf|3d|kaynak|ic|sehir|kiyas|tarih|pusula|analiz|kanit)$/,"").match(/^#(\d+)-(\d+)$/);if(m&&+m[1]<=places.length&&+m[1]>0&&+m[2]<=45&&+m[2]>=1){selected=+m[1]-1;tol=+m[2]}
+}
+async function init(){
+ places=atlasData;places.forEach(p=>{calc(p);inputModel(p)});init5();readLink();
+ topUI();cardUI();size();paint();
+ window.addEventListener('resize',()=>{stopFly();cardUI();size();paint()});
+ window.addEventListener('hashchange',()=>{const deep=location.hash.split("-").at(-1);if(labNode.open)labNode.close();readLink();legendUI();moveTo(selected);applyDeep(deep);if(['kiyas','sehir','tarih','pusula','analiz','kanit'].includes(deep))history.replaceState({},'',hash5(selectedPlace())+'-'+deep)})
+}
