@@ -59,6 +59,13 @@ function remember5(){
  const list=read('world5',[]).filter(o=>dbKey(o)!==dbKey(p)),keys=read('savedWorld5',[]);
  write('world5',[p,...list].filter((o,k)=>o.type==='point'&&o.id===0?keys.includes(dbKey(o)):k<30||keys.includes(dbKey(o))))
 }
+const bundled8=new Set(atlasData.map(dbKey));
+function importGlobal8(list){
+ for(const [city,cc,o] of list){
+  const i=add5(parse5(o,city,cc));
+  if(i>=0)bundled8.add(dbKey(places[i]))
+ }
+}
 function init5(){
  places.forEach((p,i)=>idx5.set(dbKey(p),i));
  for(const o of read('world5',[]))add5(o);
@@ -71,12 +78,12 @@ function init5(){
    cities.push(...list.slice(i,i+1500).map(row=>city6(row,codes)));
    if(i+1500<list.length)await (globalThis.scheduler?.yield?.()??new Promise(done=>setTimeout(done,0)))
   }
-  cities5=cities;
+  cities5=cities;ready8();
   refresh6();
   if(!results.hidden&&!querying5&&$('#query').value)showResults();queuePaint()
- }).catch(()=>{refresh6(true)});
+ }).catch(()=>{refresh6(true);ready8()});
  json('land').then(a=>{land5=a.map(([l,t,r,b,d])=>[l,t,r,b,new Path2D(d)]);queuePaint()}).catch(()=>{});
- json('global').then(list=>{for(const [city,cc,o] of list)add5(parse5(o,city,cc))}).catch(()=>{}).then(()=>{restore6();refresh6();updateInfo7();if(!results.hidden&&!querying5&&$('#query').value)showResults();else if(!results.hidden&&near6&&!querying5)nearList5(near6);cardUI();queuePaint()}).catch(()=>{});
+ json('global').then(importGlobal8).catch(()=>{globalError8=true}).then(()=>{restore6();globalReady8=true;ready8();refresh6();updateInfo7();if(!results.hidden&&!querying5&&$('#query').value)showResults();else if(!results.hidden&&near6&&!querying5)nearList5(near6);cardUI();queuePaint()}).catch(()=>{});
 }
 
 

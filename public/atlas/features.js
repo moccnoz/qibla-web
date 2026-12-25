@@ -8,7 +8,7 @@ function tools5(){
  hideMenus();modal='tools5';dlg.classList.remove('review');
  const entries=[
   ['geo','center','Konumum','My location'],['satellite','layers','Uydu görünümü','Satellite view'],['heat','angle','Sapma yoğunluğu','Deviation map'],['compass','compass','Canlı pusula','Live compass'],
-  ['compare','compare','Şehir karşılaştır','Compare cities'],['history','building','Tarihsel analiz','History'],['leader','bookmark','Şehir sıralaması','City rankings'],['lab','scan','İstatistikler','Insights'],
+  ['compare','compare','Şehir karşılaştır','Compare cities'],['history','building','Tarihsel analiz','History'],['leader','analysis','Şehir sıralaması','City rankings'],['lab','scan','İstatistikler','Insights'],
   ['classic','map','Tüm araçlar','All tools'],['export','share','Rapor ve paylaşım','Reports & sharing']
  ];
  dlg.innerHTML=`<div class="dialogbody"><div class="row"><h2>${T('Araçlar','Tools')}</h2>${ib('close','x',T('Kapat','Close'))}</div><div class="toolset5">${entries.map(([key,img,t,e])=>el('feature:'+key,ic(img,20)+T(t,e)+(featureState[key]?' ✓':''),'')).join('')}</div><div class="toolfoot5">${T('Görünür alandaki kayıtlar','In view')} · ${inFrame().length}</div><div class="toolset5">${['CSV','GeoJSON'].map(ext=>el('feature:'+ext,ic('share',17)+ext,'')).join('')}</div></div>`;
@@ -38,6 +38,8 @@ document.addEventListener('click',e=>{
  if(a==='tools5')return tools5();
  if(a==='cut5'){dlg.close();orbitUI.flip(true,true);return}
  if(a!=='feature')return;
+ if(k==='leader')return showBoard8();
+ if(k==='export')return showReport8();
  if(k==='compass')return compass7();
  if(['history','lab','proof'].includes(k))return openInfo7(k);
  if(k==='compare')return openModal('compare');

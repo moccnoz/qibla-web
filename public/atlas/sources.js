@@ -166,6 +166,8 @@ document.addEventListener('click',async e=>{
 });
 function applyDeep(target){
  if(target!=='3d'&&orbitUI.active)orbitUI.flip(false);
+ if(target==='siralama')return showBoard8();
+ if(target==='rapor')return showReport8();
  if(target==='pusula')return compass7();
  if(['analiz','tarih','kanit'].includes(target))return openInfo7(({analiz:'lab',tarih:'history',kanit:'proof'})[target]);
  if(target==='kiyas'){hideMenus();modal='compare';dlg.classList.remove('review');return compare6(false)}

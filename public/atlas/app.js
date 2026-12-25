@@ -220,9 +220,8 @@ function openModal(id){
  if(id==='about'){
  h=T('Qible hakkında','About Qible');s='<p>'+T('Kıble Atlası, şehir ve cami aramasını yapı izleri ve saf ölçümleriyle birleştirir.','The atlas combines worldwide search with mapped buildings and interior measurements.')+'</p><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 20 Aralık 2026 veri paketleri. Tüm kayıtları Katmanlar menüsünden açabilirsin. Süleymaniye görseli yapay zeka ile üretilmiştir.','November 16 and December 20, 2026 datasets. Use Layers to show additional records. The image of Süleymaniye is AI-generated.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · Qible · <a href="https://www.guzingoksu.com" target="_blank">Güzin Göksu</a></p>'
  }
- if(id==='share'){h=T('Haritayı paylaş','Share map');s='<p>'+esc(p.n)+' · '+T('Tolerans','Tolerance')+' ±'+tol+'°</p><input readonly class="copy" aria-label="URL"><p class="muted">'+T('Bağlantı, pilota erişimi olan kişiler için bu camiyi ve seçili toleransı açar.','Anyone with access to the pilot can open this mosque with the current tolerance.')+'</p>'+el('copy',ic('copy',17)+T('Bağlantıyı kopyala','Copy link'),'primary')}
+ if(id==='share')return showReport8();
  dlg.innerHTML='<div class="dialogbody"><div class="row"><h2>'+h+'</h2>'+ib('close','x',T('Kapat','Close'))+'</div>'+s+'</div>';
- if(id==='share')$('.copy').value=location.origin+location.pathname+hash5(p)+(orbitUI.interior?'-ic':orbitUI.active?'-3d':'');
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 let toastTimer;
@@ -262,11 +261,11 @@ window.addEventListener('keydown',e=>{
  if(e.key==='+'||e.key==='-')zoomBy(e.key==='+'?1.2:1/1.2)
 });
 function readLink(){if(link5())return;
- const m=location.hash.replace(/-(?:saf|3d|kaynak|ic|sehir|kiyas|tarih|pusula|analiz|kanit)$/,"").match(/^#(\d+)-(\d+)$/);if(m&&+m[1]<=places.length&&+m[1]>0&&+m[2]<=45&&+m[2]>=1){selected=+m[1]-1;tol=+m[2]}
+ const m=location.hash.replace(/-(?:saf|3d|kaynak|ic|sehir|kiyas|tarih|pusula|analiz|kanit|siralama|rapor)$/,"").match(/^#(\d+)-(\d+)$/);if(m&&+m[1]<=places.length&&+m[1]>0&&+m[2]<=45&&+m[2]>=1){selected=+m[1]-1;tol=+m[2]}
 }
 async function init(){
  places=atlasData;places.forEach(p=>{calc(p);inputModel(p)});init5();readLink();
  topUI();cardUI();size();paint();
  window.addEventListener('resize',()=>{stopFly();cardUI();size();paint()});
- window.addEventListener('hashchange',()=>{const deep=location.hash.split("-").at(-1);if(labNode.open)labNode.close();readLink();legendUI();moveTo(selected);applyDeep(deep);if(['kiyas','sehir','tarih','pusula','analiz','kanit'].includes(deep))history.replaceState({},'',hash5(selectedPlace())+'-'+deep)})
+ window.addEventListener('hashchange',()=>{const deep=location.hash.split("-").at(-1);if(board8)exitBoard8();if(report8)exitReport8();if(labNode.open)labNode.close();readLink();legendUI();moveTo(selected);applyDeep(deep);if(['kiyas','sehir','tarih','pusula','analiz','kanit','siralama','rapor'].includes(deep))history.replaceState({},'',hash5(selectedPlace())+'-'+deep)})
 }

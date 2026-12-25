@@ -3,11 +3,11 @@ const storage6=new Map(),localStorage={getItem:key=>storage6.get(key)??null,setI
 const mock={},el5=()=>({style:{},classList:{toggle(){}},addEventListener(){},value:0,prepend(){},after(){}});
 const orbitUI={supported:i=>[0,1,2,6].includes(i)};
 const document={querySelector:s=>mock[s]??=el5(),createElement:el5,body:el5(),addEventListener(){}},innerWidth=1300,innerHeight=850,window=el5();
-eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','features','explore','compare','years','insights','compass'].map(load).join(';\n')+`
+eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','features','explore','compare','years','insights','compass','rank','report'].map(load).join(';\n')+`
 W=1200;H=740;places=atlasData;
 places.forEach((p,i)=>{calc(p);inputModel(p);idx5.set(dbKey(p),i)});
 const globalRecords=JSON.parse(fs.readFileSync('public/atlas/global.json'));
-for(const [city,cc,o]of globalRecords)add5(parse5(o,city,cc));
+importGlobal8(globalRecords);
 console.log('records',places.length,'old',places.filter(a=>a.legacy!=null&&!a.foreign).length,'global footprints',places.filter(a=>a.foreign&&!a.unknown).length);
 for(const [i,p] of places.entries()){
  selected=i;cardUI();
@@ -62,6 +62,34 @@ assert.equal(heading7({alpha:15,absolute:true,beta:40}).error,'tilt');
 assert.equal(heading7({alpha:30,absolute:true},90).angle,60);
 assert.equal(smooth7(359,1,.5),360);
 assert.equal(smooth7(1,359,.5),0);
+const ranked8=rankings8(core8.map(id=>ids6.get(id)),5000,15,10,'rate');
+assert.equal(ranked8.ranked.length+ranked8.small.length,14);
+assert(ranked8.ranked.length&&ranked8.small.length);
+assert(ranked8.ranked.every((x,i)=>x.n>=10&&(!i||ranked8.ranked[i-1].rate>=x.rate)));
+assert(ranked8.small.every(x=>x.n<10&&!x.rank));
+assert.equal(summary8([],15).avg,null);
+const req8={scope:'one',t:15,when:'2026-12-25T11:00:00Z'};
+selected=6;
+const one8=buildReport8(req8);
+assert.equal(one8.rows.length,1);assert.equal(one8.summary.n,1);
+assert.equal(one8.rows[0].axis.toFixed(1),baseBearing(places[6]).toFixed(1));
+const all8=buildReport8({...req8,scope:'all'});
+assert.equal(all8.rows.length,742);
+assert.equal(all8.summary.packaged,742);assert.equal(all8.summary.extra,0);
+const extra8=reportRow8({n:'Test',lat:0,lng:0,type:'way',id:-10,aux:true,q:100},15);
+assert.equal(extra8.within,null);assert.equal(extra8.deg,null);
+const mix8=summary8([...all8.rows,extra8],15);
+assert.equal(mix8.extra,1);assert.equal(mix8.unknown,1);assert.equal(mix8.rate,all8.summary.rate);
+const probe8=places.length;
+add5({type:'point',id:0,n:'GPS',lat:40,lng:29});
+assert.equal(buildReport8({...req8,scope:'all'}).rows.length,742);
+idx5.delete('point:0');places.length=probe8;
+assert.equal(all8.summary.n+all8.summary.unknown,742);
+assert(!all8.rows.some(r=>r.id.startsWith('point:')));
+assert.equal(buildReport8({...req8,scope:'city',r:5000,center:ranked8.ranked[0].city}).summary.n,ranked8.ranked[0].n);
+assert.equal(csvCell8(' =2+3')[1],"'");
+assert.match(htmlReport8({...one8,title:'<script>'},''),/&lt;script&gt;/);
+console.log('Ranked',ranked8.ranked.length,'below threshold',ranked8.small.length,'report',all8.summary);
 const records6=globalRecords.filter(x=>x[0]==='Ankara').map(x=>x[2]),center6=ids6.get(323786);
 keep6({...center6,type:'point'},3000,records6);
 assert.equal(snapshot6().length,0);

@@ -104,8 +104,8 @@ function restore6(){
  }
  write(archiveKey6,data)
 }
-function cacheNote6(p,r){
- const c=p.type==='city'&&snapshot6().find(x=>x.id===p.id&&x.r===r);
+function cacheNote6(p,r,cache=snapshot6()){
+ const c=p.type==='city'&&cache.find(x=>x.id===p.id&&x.r===r);
  if(!c)return '';
  return (c.partial?T('Kısmi kayıt','Partial cache'):T('Son tarama','Last scan'))+' · '+new Date(c.at).toLocaleString(T('tr-TR','en-GB'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
 }

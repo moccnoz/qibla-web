@@ -1,4 +1,4 @@
-# Qible Atlas 7
+# Qible Atlas 8
 
 Yeni arayüz public/atlas altında çalışır. Kök sayfa, Türkçe ve İngilizce girişler ile 487 kayıtlık özgün veri paketi korunur. Giriş kartında yeni atlasa geçiş bağlantısı bulunur.
 
@@ -14,6 +14,15 @@ python3 -m http.server 8080 --directory public --bind 127.0.0.1
 ```
 
 [Atlas](http://127.0.0.1:8080/atlas/) · [Şehzade kesiti](http://127.0.0.1:8080/atlas/#7-15-ic) · [Kaynaklar](http://127.0.0.1:8080/atlas/#7-15-kaynak)
+
+## Atlas 8
+
+[Şehir sıralaması](http://127.0.0.1:8080/atlas/#1-15-siralama) · [Şehzade raporu](http://127.0.0.1:8080/atlas/#7-10-rapor)
+
+- Araçlar menüsünden 14 örnek şehir ve dizinden eklediğiniz şehirler aynı yarıçap ve tolerans ile hesaplanır. Başlangıç yarıçapı 5 km. Şehir sıralamasında varsayılan alt sınır 10 ölçümdür. 5, 10, 20 veya 50 seçilebilir. Sınır bir görüntüleme tercihidir, istatistiksel güven garantisi vermez. Eşit puanlar aynı sırayı paylaşır. Eşik altındaki şehirler ayrı listelenir.
+- Şehre tıklayarak tarama başlatabilir, iki şehri karşılaştırabilir veya sonuçları indirebilirsiniz. Sıralama CSV dosyası seçilen filtreleri ve eşik altındaki satırları içerir. Örnekler şehir sınırlarının tamamını kapsamaz. Yapı ekseni geometrik tahmindir. Harita izinin yönü, içeride namaz kılınan yönü doğrulamaz.
+- Raporlar seçili cami, şehir çevresi, harita alanı veya yüklenmiş atlas için hazırlanır. 1080 × 1080 PNG, çevrimdışı HTML (yazdırma ile PDF), JSON ve CSV çıktıları tarayıcıda oluşur. Harita bağlantısı konumu ve toleransı açar, tarayıcıya özgü verileri taşımaz.
+- Paket kimlikleri ve ilave OSM kayıtları ayrı sayılır. Temiz pakette bağımsız minareler hariç 742 kayıt vardır. Sonraki taramalar, kayıtlı nesneler ve kısmi yanıtlar sayıyı değiştirebilir. Yeni rapora GPS noktası, elle girilen eksenler ve kişisel saf kanıtları eklenmez. Laboratuvarın kendi arşiv çıktısı ayrı bir işlemdir.
 
 ## Atlas 7
 
@@ -38,7 +47,7 @@ python3 -m http.server 8080 --directory public --bind 127.0.0.1
 
 - 504 İstanbul kaydı, ek 240 OSM kaydı, şehir araması, koordinat, yer imi, paylaşım, harita, uydu, sapma yoğunluğu, CSV ve GeoJSON dışa aktarma, bina ve saf ölçümleri yeni arayüzde çalışır.
 - Eski qibla-interior-v1 ve qibla-manual-axis-v1 alanları aynı tarayıcı ve alan adından okunur. Yeni ölçümler qible-saf-3 alanında tutulur. Özel önizleme farklı bir alan adıdır.
-- Şehir sıralaması ve rapor ekranları tools yolunda korunmuş uygulama kodunu çalıştırır. Dinamik şehir özetleri harita servisine bağlıdır. Her eski ekrana özgü yenileme ve tüm etkileşimlerin cihaz testi devam ediyor.
+- Şehir sıralaması ve paylaşım yeni arayüzde açılır. Eski araçlar ve idari bölgelere ait ek göstergeler tools yolunda korunur. Dinamik taramalar harita servisine bağlıdır.
 - Üretime geçmeden cihaz yön sensörü, konum izinleri, harita sağlayıcı kotası, erişilebilirlik, eski ekranlarda dil değişimi ve mobil yatay görünüm sınanmalı. Arama ve harita hizmetleri için yüksek trafikte yönetilen servis veya kendi sunucunuzu kullanın. Nominatim sorguları yalnızca açık arama eylemiyle gönderilir.
 - Çatı ve halılar temsili mimari geometridir. Mavi büyük daire başlangıç yönü, turuncu yapı ekseni, mor safın dik yönüdür. Şehzade için 2008 fotoğrafındaki varsayılan çizgiler kullanılır. Ölçüm yoksa +7° temsili örnek gösterilir. Bu örnekler kayda veya harita sınıflandırmasına eklenmez.
 
