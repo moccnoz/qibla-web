@@ -78,7 +78,7 @@ function init5(){
    cities.push(...list.slice(i,i+1500).map(row=>city6(row,codes)));
    if(i+1500<list.length)await (globalThis.scheduler?.yield?.()??new Promise(done=>setTimeout(done,0)))
   }
-  cities5=cities;ready8();
+  cities5=cities;indexCities9(cities);ready8();
   refresh6();
   if(!results.hidden&&!querying5&&$('#query').value)showResults();queuePaint()
  }).catch(()=>{refresh6(true);ready8()});
@@ -161,7 +161,7 @@ background5.id='backup5';map.prepend(background5);retry5.id='retry5';retry5.hidd
 let delay5=0,save5='';
 function backup5(){
  const k=[W,H,cx,cy,S,dark,english,cities5.length,land5.length,layers.labels].join('|');if(k===save5)return;
- save5=k;
+ save5=k;background5.x9=cx;background5.y9=cy;background5.s9=S;background5.style.transform='none';
  background5.width=W;background5.height=H;
  const ctx=background5.getContext('2d');
  ctx.fillStyle=dark?'#303844':'#d8e5ec';ctx.fillRect(0,0,W,H);
@@ -174,40 +174,11 @@ function backup5(){
  ctx.stroke();
  if(layers.labels){
   ctx.fillStyle=dark?'#dedee1':'#64636b';ctx.font='500 13px Inter';const drawn=[];
-  for(const p of cities5){
+  for(const p of visibleCities9(cx,cy,screenX/S,screenY/S)){
    if(Math.abs(p.x-cx)*S>screenX||Math.abs(p.y-cy)*S>screenY)continue;
    const [x,y]=position(p.x,p.y);
    if(drawn.every(([a,b])=>Math.abs(x-a)>113||Math.abs(y-b)>30)){ctx.fillText(name6(p),x,y);drawn.push([x,y])}if(drawn.length>70)break
   }
  }
-}
-function tiles5(){
- if(!$('#esri5'))$('#attribution').insertAdjacentHTML('afterbegin','<span id="esri5">Esri World Imagery · </span>');
- $('#esri5').hidden=!featureState.satellite;
- const z=Math.min(18,Math.max(2,Math.round(14+Math.log2(S/256)))),factor=2**(z-14),step=S/factor;
- let live=new Set();
- const local=!featureState.satellite&&S>140&&cx-screenX/S>=0&&cx+screenX/S<=10&&cy-screenY/S>=-2&&cy+screenY/S<=8;
- const n=local?1:factor,w=local?S:step,startX=(cx+(local?0:9506))*n,startY=(cy+(local?0:6138))*n;
- if(!local){clearTimeout(delay5);delay5=setTimeout(backup5,65);if(!save5||Math.hypot(cx-(background5.center5??cx),cy-(background5.y5??cy))*S>W/2||!background5.width)backup5();background5.center5=cx;background5.y5=cy}
- function update(){
-  retry5.hidden=![...cache.values()].some(i=>i.dataset.fail);
-  retry5.textContent=T('Kısmi harita · Yenile','Partial map · Retry')
- }
- for(let x=Math.floor(startX-screenX/w);x<startX+screenX/w;x++)for(let y=Math.floor(startY-screenY/w);y<startY+screenY/w;y++){
-  if(!local&&(y<0||y>=2**z))continue;
-  const k=featureState.satellite?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+((x+2**z)%2**z):local?(dark?'night/':'atlas/')+x+y+'.webp':`https://tile.openstreetmap.org/${z}/${(x+2**z)%2**z}/${y}.png`;
-  live.add(k);let img=cache.get(k);
-  if(!img){
-   img=new Image();img.alt='';img.decoding='async';img.draggable=false;img.className=local?'':'osm5';img.style.opacity='0';
-   img.fetchPriority=Math.abs(x+.5-startX)<1.25&&Math.abs(y+.5-startY)<1.25?'high':'auto';
-   img.onload=()=>{img.style.opacity='1';delete img.dataset.fail;clearTimeout(img.wait5);update()};
-   img.onerror=()=>{if(!img.isConnected)return;img.dataset.fail='1';backup5();update()};
-   img.wait5=setTimeout(()=>{if(img.isConnected&&!img.complete)img.onerror()},9000);
-   if(local)img.src=k;else img.kick5=setTimeout(()=>{if(img.isConnected)img.src=k},100);cache.set(k,img);grid.append(img)
-  }
-  const l=screenX+(x-startX)*w,t=screenY+(y-startY)*w;
-  Object.assign(img.style,{left:Math.round(l)+'px',top:Math.round(t)+'px',width:Math.round(l+w)-Math.round(l)+'px',height:Math.round(t+w)-Math.round(t)+'px'})
- }
- cache.forEach((img,k)=>{if(!live.has(k)){clearTimeout(img.wait5);clearTimeout(img.kick5);img.remove();cache.delete(k)}});update()
 }
 retry5.onclick=()=>{cache.forEach((im,k)=>{if(im.dataset.fail){im.remove();cache.delete(k)}});paint()};

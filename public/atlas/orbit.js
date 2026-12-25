@@ -2,6 +2,8 @@
 const orbitUI=(()=>{
  const ids=[0,1,2,6],holder=$('#orbit'),switcher=$('#modelSwitch');
  const initial=.69;
+ let detail=true,idle9=0;
+ paths.detail9='M17 17l4 4M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M7 10h6M10 7v6';
  let cut=false,t=0,tween=0,angles=null,hidden=new Set();
  function data(){
   const p=selectedPlace(),base=baseBearing(p),rec=resultFor(p);
@@ -21,17 +23,18 @@ const orbitUI=(()=>{
   const {base,q,axis,note}=angles;
   return `<div class="triad surface" hidden><div>${[[q,T('Kıble','Qibla')],[base,T('Bina','Building')],[axis,T('Saf yönü','Facing')]].map(([v,name],i)=>`<button data-a="orbit:ray:${i}" aria-pressed="${!hidden.has(i)}" ${v==null?'disabled':''}><i></i><span>${name}<b>${v==null?'—':format(v)}</b></span></button>`).join('')}</div><button data-a="lab">${note} ${ic('next',14)}</button></div>`
  }
- function trace(v,a){
+ function trace(v,a,close){
   const g=$('#lines5');if(!g)return;
   const {base,q,axis}=angles;
-  const c=Math.cos(a),s=Math.sin(a),sin=Math.sin(.579+.71*v),cos=Math.cos(.579+.71*v),mid=(selected===2?0:4)*(1-.56*v);
-  const project=(x,y)=>[220+10*(x*c+y*s),440*(.678-.121*v)+10*((x*s-y*c)*sin-.77*cos)];
+  const cam=camera9(v,close),k=10*cam.zoom;
+  const c=Math.cos(a),s=Math.sin(a),sin=Math.sin(cam.tilt),cos=Math.cos(cam.tilt),mid=(selected===2?0:4)*(1-cam.shift);
+  const project=(x,y)=>[220+k*(x*c+y*s),440*cam.cy+k*((x*s-y*c)*sin-.77*cos)];
   const [x,y]=project(0,mid);
   g.style.opacity=Math.max(0,(v-.68)/.32);
   if(v<.68)return;
   g.innerHTML=[q,base,axis].map((bearing,i)=>{
    if(bearing==null||hidden.has(i))return '';
-   const d=(bearing-base)*rad,r=[16.2,13,9.9][i],p=project(r*Math.sin(d),mid+r*Math.cos(d));
+   const d=(bearing-base)*rad,r=[17.9,14.5,11.25][i]/cam.zoom,p=project(r*Math.sin(d),mid+r*Math.cos(d));
    const deg=Math.atan2(p[1]-y,p[0]-x)/rad,L=Math.hypot(p[1]-y,p[0]-x);
    return `<g transform="translate(${x} ${y}) rotate(${deg})" class="ray${i}"><path d="M0 0H${L}" stroke="#ffffffb0" stroke-width="5.5"/><path d="M0 0H${L}" stroke="currentColor" stroke-width="3.3" stroke-dasharray="${['none','7 4','2 4'][i]}" stroke-linecap="round"/><path d="M${L+6} 0l-14 6 2-6-2-6Z" fill="currentColor" stroke="white" stroke-width="1.3"/></g>`
   }).join('')+`<circle cx="${x}" cy="${y}" r="5.3" fill="#191b21" stroke="white" stroke-width="2.1"/>`;
@@ -39,12 +42,13 @@ const orbitUI=(()=>{
  function reveal(want){
   if(!open)return;
   cut=want;run(false);cancelAnimationFrame(tween);
-  holder.classList.toggle('cut',cut);$('.triad').hidden=!cut;
+  holder.classList.toggle('cut',cut);
+  const lens=$('[data-a="orbit:detail"]');lens.hidden=!cut;lens.setAttribute('aria-pressed',String(detail));$('.triad').hidden=!cut;
   const toggle=$('[data-a="orbit:cut"]');
   toggle.setAttribute('aria-pressed',String(cut));toggle.textContent=cut?T('Çatıyı kapat','Close roof'):T('Çatıyı aç','Open roof');
   const from=t,old=yaw,goal=cut?old-Optics.diff(old/rad,0)*rad:old+.56;
   const start=performance.now(),step=now=>{
-   const f=reduced.matches?1:Math.min(1,(now-start)/980),k=f*f*(3-2*f);
+   const f=reduced.matches?1:Math.min(1,(now-start)/1230),k=f*f*f*(10+f*(6*f-15));
    t=from+((cut?1:0)-from)*k;yaw=old+(goal-old)*k;draw();
    if(f<1)tween=requestAnimationFrame(step)
   };
@@ -52,24 +56,24 @@ const orbitUI=(()=>{
  }
 
 
- let open=false,key='',yaw=initial,playing=true,job=0,last=0,dragging=null,turn=0,worker=null,painting=false,dirty=false,offline=null,N=0;
+ let layout9='',open=false,key='',yaw=initial,playing=true,job=0,last=0,dragging=null,turn=0,worker=null,painting=false,dirty=false,offline=null,N=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const boxIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7 12 2 21 7V17L12 22 3 17ZM3 7 12 12 21 7M12 12V22"/></svg>';
  const btn=(cmd,label,html=label)=>el('orbit:'+cmd,html,'',label);
  const renderButton=()=>{let b=$('#orbit [data-a="orbit:play"]');if(b){b.title=b.ariaLabel=playing?T('Duraklat','Pause'):T('Döndür','Play');b.innerHTML=playing?'<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><rect x="4" y="2" width="3.6" height="14" rx="1.4"/><rect x="10.5" y="2" width="3.6" height="14" rx="1.4"/></svg>':'<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><path d="M3 2L16 9 3 16Z"/></svg>'}};
- function dispose(){cancelAnimationFrame(tween);cancelAnimationFrame(job);worker?.terminate();worker=null;offline=null;dirty=false;playing=false;painting=false;dragging=null;holder.replaceChildren()}
+ function dispose(){clearTimeout(idle9);cancelAnimationFrame(tween);cancelAnimationFrame(job);worker?.terminate();worker=null;offline=null;dirty=false;playing=false;painting=false;dragging=null;holder.replaceChildren()}
  function flip(b,interior=false){
   cut=interior;
   open=b&&cardOpen&&ids.includes(selected);key='';locked=true;stopFly();size();paint();history.replaceState({},'','#'+(selected+1)+'-'+tol+(open?(cut?'-ic':'-3d'):''))
  }
  function run(v){
-  playing=v;last=0;turn=0;cancelAnimationFrame(job);renderButton();
+  playing=v;last=0;turn=0;cancelAnimationFrame(job);renderButton();if(!v)settle9();
   if(v&&!document.hidden&&!dlg.open&&!labNode.open)job=requestAnimationFrame(loop)
  }
  function loop(t){
   if(!open||!playing||document.hidden||dlg.open||labNode.open)return;
   const dt=last?t-last:0;
-  if(!last||dt>=42){
+  if(!last||dt>=30){
    const step=Math.min(90,dt)*.00032;
    yaw+=step;turn+=step;last=t;
    if(!painting)draw();
@@ -77,27 +81,41 @@ const orbitUI=(()=>{
   }
   job=requestAnimationFrame(loop)
  }
- function draw(){
-  if(painting){dirty=true;return}
-  if(worker){painting=true;worker.postMessage({yaw,t})}
-  else if(offline)put({pixels:offline(yaw,t),t,yaw})
+ function settle9(){
+  clearTimeout(idle9);
+  if(!playing&&worker&&!dragging)idle9=setTimeout(()=>{
+   if(playing||dragging||!worker)return;
+   if(painting){settle9();return}
+   painting=true;worker.postMessage({yaw,t,detail,high:small()?940:1250})
+  },170)
  }
- function put(frame){const {pixels}=frame;trace(frame.t,frame.yaw);
+ function draw(){
+  settle9();
+  if(painting){dirty=true;return}
+  if(worker){painting=true;worker.postMessage({yaw,t,detail})}
+  else if(offline)put({pixels:offline(yaw,t,detail),t,yaw,detail})
+ }
+ function put(frame){
+  const {pixels}=frame;
   const canvas=$('#maquette');if(!canvas)return;
-  canvas.getContext('2d').putImageData(new ImageData(pixels,N,N),0,0);
+  const res=Math.sqrt(pixels.length/4);
+  if(canvas.width!==res){canvas.width=res;canvas.height=res}
+  canvas.getContext('2d').putImageData(new ImageData(pixels,res,res),0,0);
+  canvas.style.clipPath='circle('+(72-25.4*camera9(frame.t,frame.detail).shift)+'% at 50% 50%)';
+  trace(frame.t,frame.yaw,frame.detail);
   canvas.classList.add('loaded');painting=false;
   if(dirty){dirty=false;draw()}
  }
  function begin(){
   const canvas=$('#maquette'),id=selected;
-  t=0;yaw=initial;angles=data();N=small()?610:820;canvas.width=N;canvas.height=N;
+  t=0;yaw=initial;angles=data();N=small()?440:548;canvas.width=N;canvas.height=N;
   let boot=()=>{if(!canvas.isConnected)return;worker?.terminate();worker=null;painting=false;
    const start=()=>{if(canvas.isConnected){offline=atelier(maquette(id,angles.offset),N);draw()}};
    if(typeof maquette==='function')start();else{const js=document.createElement('script');js.src='maquette.js';js.onload=start;document.head.append(js)}};
-  try{worker=new Worker('maquette.js');worker.onmessage=e=>{if(canvas.isConnected)put(e.data)};worker.onerror=boot;painting=true;worker.postMessage({id,n:N,yaw,t,offset:angles.offset})}catch{boot()}
+  try{worker=new Worker('maquette.js');worker.onmessage=e=>{if(canvas.isConnected)put(e.data)};worker.onerror=boot;painting=true;worker.postMessage({id,n:N,yaw,t,detail,offset:angles.offset})}catch{boot()}
   canvas.onpointerdown=e=>{e.stopPropagation();cancelAnimationFrame(tween);t=cut?1:0;draw();run(false);dragging=[e.pointerId,e.clientX,yaw];canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{if(dragging&&dragging[0]===e.pointerId){yaw=dragging[2]+(e.clientX-dragging[1])*5/canvas.clientWidth;draw()}};
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>dragging=null;
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{dragging=null;settle9()};
   canvas.onkeydown=e=>{if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.stopPropagation();e.preventDefault();if(e.key===' ')run(!playing);else{run(false);yaw+=(e.key==='ArrowRight'?1:-1)*.2;draw()}}};
   if(cut)reveal(true);else run(!reduced.matches)
  }
@@ -106,6 +124,9 @@ const orbitUI=(()=>{
   if(!allowed){open=false;cut=false}
   const changed=[selected,allowed,open,english,archiveFor(selectedPlace()).map(a=>a.ts)].join('/');
   const port=small()&&!landscape(),compact=landscape();
+  const layout=[W,H,open,cardOpen,selected,english,card.offsetWidth,port?card.offsetTop:0].join('/');
+  if(layout===layout9&&changed===key)return;
+  layout9=layout;
   const right=compact?58:port?0:75,left=compact?240:port?0:card.offsetWidth+38;
   const center=(left+W-right)/2,top=compact?7:port?70:21;
   switcher.style.cssText=`left:${center}px;top:${top}px`;
@@ -122,13 +143,14 @@ const orbitUI=(()=>{
   if(!open)return;
   angles=data();hidden.clear();switcher.insertAdjacentHTML('beforeend',btn('cut',T('Çatıyı aç','Open roof')));switcher.lastChild.removeAttribute('aria-label');switcher.lastChild.removeAttribute('title');
   holder.innerHTML=`<div class="plinth"><canvas id="maquette" tabindex="0" aria-label="${esc(selectedPlace().n)} · ${T('Temsili model. Döndürmek için sürükle veya ok tuşlarını kullan.','Illustration. Drag or use arrow keys to rotate.')}"></canvas><svg id="lines5" viewBox="0 0 440 440" aria-hidden="true"></svg></div>${legend()}
-  <div class="orbit-bar surface">${btn('prev',T('Önceki model','Previous model'),ic('back',16))}${btn('play',T('Döndür','Play'))}${btn('home',T('Açıyı sıfırla','Reset angle'),ic('center',17))}<span>${T('Temsili 3B','Illustrative 3D')}</span>${btn('next',T('Sonraki model','Next model'),ic('next',16))}</div>`;
+  <div class="orbit-bar surface">${btn('prev',T('Önceki model','Previous model'),ic('back',16))}${btn('play',T('Döndür','Play'))}${btn('home',T('Açıyı sıfırla','Reset angle'),ic('center',17))}<button data-a="orbit:detail" aria-label="${T('Halıya yakınlaş','Carpet close-up')}" aria-pressed="${detail}" hidden>${ic('detail9',17)}</button><span>${T('Temsili 3B','Illustrative 3D')}</span>${btn('next',T('Sonraki model','Next model'),ic('next',16))}</div>`;
   begin()
  }
  document.addEventListener('click',e=>{
   const [a,b,i]=e.target.closest('button[data-a]')?.dataset.a.split(':')||[];if(a!=='orbit')return;
   if(b==='cut'){reveal(!cut);return}if(b==='ray'){if(hidden.has(+i))hidden.delete(+i);else hidden.add(+i);e.target.closest('button').setAttribute('aria-pressed',String(!hidden.has(+i)));draw();return}if(b==='show'&&open&&cut){reveal(false);return}
   if(b==='flat'||b==='show'){flip(b==='show');return}
+  if(b==='detail'){detail=!detail;e.target.closest('button').setAttribute('aria-pressed',String(detail));draw();return}
   if(b==='play')run(!playing);
   if(b==='home'){run(false);yaw=cut?0:initial;draw()}
   if(b==='next'||b==='prev'){moveTo(ids[(ids.indexOf(selected)+(b==='next'?1:ids.length-1))%ids.length]);history.replaceState({},'','#'+(selected+1)+'-'+tol+(cut?'-ic':'-3d'))}

@@ -1,0 +1,141 @@
+const overlays9=(()=>{
+ const pins=new Map(),names9=new Map(),icon=ic('mosque');
+ let tick=0;
+ function place(group,key,x,y,make){
+  let n=group.get(key);
+  if(!n){n=make();group.set(key,n);(group===pins?points:names).append(n)}
+  n.tick9=tick;
+  const pos=x.toFixed(2)+'px '+y.toFixed(2)+'px';
+  if(n.pos9!==pos){n.style.translate=pos;n.pos9=pos}
+  return n
+ }
+ function pin(i,p,x,y){
+  const n=place(pins,i,x,y,()=>{
+   const b=document.createElement('button');b.dataset.a='pick:'+i;b.innerHTML=icon;return b
+  });
+  if(n.name9!==p.n){n.name9=p.n;n.setAttribute('aria-label',p.n)}
+  const cls=p.aux?'pin aux':valid(p)?'pin':'pin out';
+  if(n.className!==cls)n.className=cls
+ }
+ function label(name,x,y,kind,angle){
+  place(names9,name,x,y,()=>{
+   const n=document.createElement('span');n.className='label '+kind;n.textContent=name;
+   n.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;return n
+  })
+ }
+ function sweep(){
+  for(const pool of [pins,names9])for(const [id,n] of pool)if(n.tick9!==tick){n.remove();pool.delete(id)}
+  tick++
+ }
+ return {pin,label,sweep}
+})();
+const memory9=new Map();
+let bytes9=0,expire9,prior9=null,fade9,layer9='';
+function trim9(){
+ const limit=(small()?12:24)*1024**2;
+ for(const [key,img] of memory9){
+  if(bytes9<=limit&&Date.now()-img.used9<45000)break;
+  bytes9-=img.size9;memory9.delete(key)
+ }
+}
+function detach9(k,img){
+ clearTimeout(img.wait5);clearTimeout(img.kick5);img.onload=img.onerror=null;img.remove();
+ if(!img.complete||!img.naturalWidth||img.dataset.fail||memory9.has(k))return;
+ img.used9=Date.now();img.size9=img.naturalWidth*img.naturalHeight*4;bytes9+=img.size9;
+ memory9.set(k,img);trim9();clearTimeout(expire9);expire9=setTimeout(trim9,46000)
+}
+function oldLayer9(){
+ clearTimeout(fade9);
+ if(prior9)for(const [k,img] of prior9.tiles)detach9(k,img);
+ prior9=null
+}
+function state9(){
+ let failed=false,pending=false;
+ for(const img of cache.values()){
+  if(img.dataset.fail)failed=true;
+  else if(img.style.opacity!=='1')pending=true
+ }
+ if(prior9&&!pending&&!failed){clearTimeout(fade9);fade9=setTimeout(oldLayer9,205)}
+ if(retry5.hidden===failed)retry5.hidden=!failed;
+ const txt=T('Kısmi harita · Yenile','Partial map · Retry');
+ if(retry5.textContent!==txt)retry5.textContent=txt
+}
+function positionTile9(img){
+ const [x,y,res]=img.geo9,w=S/res;
+ const a=Math.round(screenX+(x-cx)*S),b=Math.round(screenY+(y-cy)*S);
+ const width=Math.round(screenX+(x-cx)*S+w)-a,height=Math.round(screenY+(y-cy)*S+w)-b;
+ img.style.transform=`translate3d(${a}px,${b}px,0)`;
+ if(img.w9!==width){img.style.width=width+'px';img.w9=width}
+ if(img.h9!==height){img.style.height=height+'px';img.h9=height}
+}
+function tiles5(){
+ if(!$('#esri5'))$('#attribution').insertAdjacentHTML('afterbegin','<span id="esri5">Esri World Imagery · </span>');
+ const sat=featureState.satellite;
+ if($('#esri5').hidden===sat)$('#esri5').hidden=!sat;
+ const z=Math.min(18,Math.max(2,Math.round(14+Math.log2(S/256))));
+ const local=!sat&&S>140&&cx-screenX/S>=0&&cx+screenX/S<=10&&cy-screenY/S>=-2&&cy+screenY/S<=8;
+ const layer=local?(dark?'night':'atlas'):(sat?'sat':'osm')+z;
+ if(layer!==layer9){
+  const loaded=new Map([...cache].filter(([,img])=>img.style.opacity==='1'));
+  if(loaded.size||layer9.startsWith('sat')!==sat){
+   oldLayer9();
+   if(layer9.startsWith('sat')===sat&&loaded.size){
+    prior9={tiles:loaded};
+    fade9=setTimeout(oldLayer9,2200)
+   }
+  }
+  for(const [k,img] of cache)if(!prior9?.tiles.has(k))detach9(k,img);
+  cache.clear();layer9=layer
+ }
+ if(prior9)for(const img of prior9.tiles.values())positionTile9(img);
+ const n=local?1:2**(z-14),w=S/n,ox=local?0:9506,oy=local?0:6138,startX=(cx+ox)*n,startY=(cy+oy)*n;
+ clearTimeout(delay5);
+ if(!local){
+  if(!save5||Math.abs(cx-background5.x9)*S>W/3||Math.abs(cy-background5.y9)*S>H/3||Math.abs(Math.log2(S/background5.s9))>.6)backup5();
+  else{
+   background5.style.transform=`translate(${(background5.x9-cx)*S}px,${(background5.y9-cy)*S}px) scale(${S/background5.s9})`;
+   delay5=setTimeout(backup5,85)
+  }
+ }
+ const live=new Set();
+ for(let x=Math.floor(startX-screenX/w);x<startX+screenX/w;x++)for(let y=Math.floor(startY-screenY/w);y<startY+screenY/w;y++){
+  if(!local&&(y<0||y>=2**z||x<0||x>=2**z))continue;
+  const k=sat?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x:local?layer+'/'+x+y+'.webp':`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  live.add(k);let img=cache.get(k);
+  if(!img){
+   img=memory9.get(k)||prior9?.tiles.get(k);
+   if(img){
+    if(memory9.delete(k))bytes9-=img.size9;
+    prior9?.tiles.delete(k)
+   }else{
+    img=new Image();img.alt='';img.decoding='async';img.draggable=false;img.className=local?'':'osm5';img.style.opacity='0';
+    img.fetchPriority=Math.abs(x+.5-startX)<1.25&&Math.abs(y+.5-startY)<1.25?'high':'auto';
+    img.onload=()=>{if(cache.get(k)!==img)return;img.style.opacity='1';delete img.dataset.fail;clearTimeout(img.wait5);state9()};
+    img.onerror=()=>{if(cache.get(k)!==img)return;clearTimeout(img.wait5);img.dataset.fail='1';backup5();state9()};
+    img.wait5=setTimeout(()=>{if(!img.complete)img.onerror?.()},9000);
+    if(local)img.src=k;else img.kick5=setTimeout(()=>{if(img.isConnected)img.src=k},95)
+   }
+   img.geo9=[x/n-ox,y/n-oy,n];cache.set(k,img);grid.append(img)
+  }
+  positionTile9(img)
+ }
+ for(const [k,img] of cache)if(!live.has(k)){detach9(k,img);cache.delete(k)}
+ state9()
+}
+const cityGrid9=new Map();
+function indexCities9(cities){
+ cityGrid9.clear();
+ cities.forEach((p,i)=>{
+  const k=Math.floor(p.x/64)*1024+Math.floor(p.y/64);
+  if(!cityGrid9.has(k))cityGrid9.set(k,[]);
+  cityGrid9.get(k).push(i)
+ })
+}
+function visibleCities9(x,y,w,h){
+ if(!cityGrid9.size||w>870||h>870)return cities5;
+ const rows=[];
+ for(let i=Math.floor((x-w)/64);i<=Math.floor((x+w)/64);i++)for(let j=Math.floor((y-h)/64);j<=Math.floor((y+h)/64);j++){
+  const bucket=cityGrid9.get(i*1024+j);if(bucket)rows.push(...bucket)
+ }
+ return rows.sort((a,b)=>a-b).map(i=>cities5[i])
+}

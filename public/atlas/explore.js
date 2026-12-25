@@ -128,7 +128,7 @@ function areaButton6(){
  const b=$('#area6');if(!b)return;
  b.hidden=locked||orbitUI.active||!results.hidden||H<360||S<30;
  if(!b.hidden){
-  b.textContent=T('Bu alanda ara','Search this area');
+  const title=T('Bu alanda ara','Search this area');if(b.textContent!==title)b.textContent=title;
   b.classList.toggle('shift6',orbitUI.supported(selected)&&cardOpen)
  }
 }

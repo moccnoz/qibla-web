@@ -65,13 +65,13 @@ function updateInfo7(){
  <section class="list7"><header class="title7">${v.group===-1?T('Kayıtlar','Records'):groups[v.group]}${el('ins:export',ic('share',15)+' CSV')}</header>
  <label class="find6">${ic('search',18)}<input aria-label="${T('Kayıtlarda ara','Search records')}" value="${esc(v.query)}" placeholder="${T('Cami veya şehir ara','Search mosques or cities')}"></label><div class="items7"></div></section></div>`;
  const search=$('.list7 input');search.oninput=()=>{v.query=search.value;v.limit=12;list7();$('.items7').scrollTop=0};
- list7();if(queue)batchUI7()
+ list7();if(queue){batchUI7();feed9.start()}
 }
 function list7(){
  const v=info7,k=normalize6(v.query);
  v.shown=v.items.filter(r=>!k||normalize6(r.p.n+' '+loc5(r.p)+' '+r.date.label).includes(k));
  $('.items7').innerHTML=v.shown.slice(0,v.limit).map(({p,i,deg,date,proof})=>{
-  const text=v.mode==='history'?[date.label,date.ref].filter(Boolean).join(' · '):v.mode==='proof'?stateLabel(proof):loc5(p);
+  const text=v.mode==='history'?[date.label,date.ref].filter(Boolean).join(' · '):v.mode==='proof'?(feed9.rows(p).length?feed9.rows(p).length+T(' aday · ',' candidates · '):'')+stateLabel(proof):loc5(p);
   return el('ins:item:'+i,`<span>${esc(p.n)}<small>${esc(text||loc5(p))}</small></span><b class="${deg===null?'':deg<=v.t?'fit7':'off7'}">${deg===null?'—':format(deg)}</b>${ic('next',14)}`,'item7')
  }).join('')+(!v.shown.length?`<p>${T('Bu seçimde kayıt bulunamadı.','No records here.')}</p>`:v.shown.length>v.limit?el('ins:more',T('Daha fazla','Show more')+' · '+(v.shown.length-v.limit),'more6'):'')
 }
@@ -93,6 +93,7 @@ function export7(){
 document.addEventListener('click',e=>{
  const [a,k,n]=e.target.closest('[data-a]')?.dataset.a.split(':')||[],v=info7;if(a!=='ins'||!v)return;
  if(k==='scan')return batch7();
+ if(k==='sync')return feed9.start(true);
  if(k==='mode'){v.job?.abort();v.mode=n;v.group=-1;v.query='';v.limit=12;drawInfo7()}
  if(k==='group'){v.group=v.group===+n?-1:+n;v.limit=12;v.query='';updateInfo7()}
  if(k==='more'){v.limit+=24;list7()}
@@ -108,16 +109,21 @@ dlg.addEventListener('close',()=>{
  info7?.job?.abort();info7=null;dlg.classList.remove('insights7');
  if(/-(tarih|analiz|kanit|pusula)$/.test(location.hash))history.replaceState({},'',location.hash.replace(/-(tarih|analiz|kanit|pusula)$/,''))
 });
-const pilots7=[0,1,2,6];
+const pilots7=Evidence9.sites.map(m=>m[0]-1);
 function batchUI7(){
  const pane=$('.batch7'),v=info7;if(!pane||!v)return;
  const memo=read('commons5',{});
- pane.innerHTML=`<div class="title7">Wikimedia Commons</div>${pilots7.map(i=>{
+ const data=feed9.data;
+ pane.innerHTML=`<div class="title7">${T('Otomatik tarama','Automatic scan')}${ib('ins:sync','sync9',T('Raporu yenile','Refresh feed'))}</div>
+ <div class="summary9"><strong>${data?.count??'–'}</strong><span>${T('görsel adayı · 8 cami','image candidates · 8 mosques')}<small>${feed9.summary()}</small></span></div>
+ <div class="eight9">${pilots7.map(i=>{
   const p=places[i],cache=memo[dbKey(p)],fresh=cache&&Date.now()-cache.at<86400000;
-  const status=v.progress?.[i]||(fresh?(cache.failed?T('Kısmi','Partial'):T('Kayıtlı','Cached'))+' · '+cache.rows.length:'—');
+  const stats=data?.stats.get(dbKey(p)),imgs=feed9.rows(p);
+  const count=new Set([...imgs,...(fresh?cache.rows:[])].map(o=>o.hash||o.url)).size;
+  const status=v.progress?.[i]||(stats||fresh?(stats?.missing?T('Kısmi · ','Partial · '):!stats&&cache?.failed&&fresh?T('Yerel · ','Local · '):'')+count:'—');
   return el('ins:item:'+i,`<span>${esc(p.n)}</span><b>${esc(status)}</b>${ic('next',14)}`,'item7')
- }).join('')}${el('ins:scan',ic(v.job?'x':'scan',17)+(v.job?T('Taramayı durdur','Stop scan'):T('Dört camiyi tara','Scan four mosques')),'run7')}
- <p role="status">${v.message||T('Pilot taraması bu dört yapıyla sınırlı. Adayları açmak için camiyi seç.','Scans these four sites. Select a mosque to review candidates.')}</p>`
+ }).join('')}</div>${el('ins:scan',ic(v.job?'x':'scan',17)+(v.job?T('Taramayı durdur','Stop scan'):T('Şimdi tara','Scan now')),'run7')}
+ <p role="status">${v.message||T('Wikimedia Commons · Adayları incelemek için camiyi seç. Kısmi taramada bazı sorgular yanıtsız kaldı.','Wikimedia Commons · Select a site to review candidates. Partial scans have unanswered requests.')}</p>`
 }
 async function batch7(){
  const v=info7;
@@ -131,13 +137,13 @@ async function batch7(){
     v.progress[i]=(memo.failed?T('Kısmi','Partial'):T('Kayıtlı','Cached'))+' · '+memo.rows.length;if(memo.failed)errors++;continue
    }
    v.message=p.n;v.progress[i]=T('Taranıyor','Scanning');batchUI7();
-   const prior=[...(sourcesByIndex[i]||[]),...p.interior,...(memo?.rows||[])];
+   const prior=[...(sourcesByIndex[i]||[]),...p.interior,...feed9.rows(p),...(memo?.rows||[])];
    const {add,failed,total}=await photos7(p,i,prior,job.signal);
    if(failed)errors++;
    added+=add.length;
    v.progress[i]=failed===total?T('Erişilemedi','Unavailable'):(failed?T('Kısmi','Partial'):T('Yeni','New'))+' · '+add.length;
    batchUI7();
-   if(i!==6)await new Promise(resolve=>setTimeout(resolve,1200))
+   if(i!==pilots7.at(-1))await new Promise(resolve=>setTimeout(resolve,1200))
   }
  }catch{if(!job.signal.aborted)errors++}
  finally{

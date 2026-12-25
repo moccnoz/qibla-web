@@ -37,7 +37,7 @@ function scanLinks(p){
 }
 function collectSources(p){
  const all=curated.filter(x=>x[0]===selected+1).map(([,published,tr,en,url,captured])=>({published,url,captured,title:T(tr,en),seed:true}));
- for(const [i,o] of work.photos.entries())if(o.url&&!o.hash?.match(/^[\da-f]{64}$/))all.push({url:o.url,title:photoTitle(o),captured:o.date,index:i});
+ for(const [i,o] of work.photos.entries())if(o.url&&!o.hash?.match(/^[\da-f]{64}$/))all.push({url:o.url,title:photoTitle(o),captured:o.date,index:i,auto:o.review==='candidate',floor:o.floor,front:o.front,by:o.by,license:o.license});
  const seen=new Set();return [...all.filter(x=>x.index!=null),...all.filter(x=>x.index==null),...(discoveryDB[dbKey(p)]||[])].filter(x=>{const norm=canonical(x.url);if(!norm||seen.has(norm))return false;seen.add(norm);return true}).sort((a,b)=>(b.captured||b.published||'').localeCompare(a.captured||a.published||''))
 }
 function cards4(){
@@ -46,7 +46,7 @@ function cards4(){
  return `<div class="filter4">${['all',...new Set(list.map(v=>via(v.url)))].map(k=>lb('filter:'+encodeURIComponent(k),esc(k==='all'?T('Tümü','All')+' · '+list.length:k),k===m?'active':'')).join('')}</div>
  ${filtered.length?`<div class="rows4">${filtered.map(([o,i])=>{
  const name=via(o.url);
- return `<section class="item4"><div class="sourceLead"><div class="stamp4 ${name==='YouTube'?'youtube':''}">${o.index!=null?`<img alt="" loading="lazy" src="${esc(work.photos[o.index].img)}">`:name==='YouTube'?'<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4L21 12 7 20Z"/></svg>':ic('photo',19)}</div><div><small>${esc(name)}${o.published?' · '+T('Yayın','Published')+' '+esc(o.published):''}${o.captured?' · '+T('Çekim','Taken')+' '+esc(o.captured):''}</small><b>${esc(o.title)}</b></div></div>
+ return `<section class="item4"><div class="sourceLead"><div class="stamp4 ${name==='YouTube'?'youtube':''}">${o.index!=null?`<img alt="" loading="lazy" src="${esc(work.photos[o.index].img)}">`:name==='YouTube'?'<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4L21 12 7 20Z"/></svg>':ic('photo',19)}</div><div><small>${esc(name)}${o.published?' · '+T('Yayın','Published')+' '+esc(o.published):''}${o.captured?' · '+T('Çekim','Taken')+' '+esc(o.captured):''}</small><b>${esc(o.title)}</b>${o.auto?`<small class="meta9">${T('Aday','Candidate')} · ${o.floor?T('Halı / zemin','Carpet / floor'):o.front?T('Mihrap / minber','Mihrab / minbar'):T('İç mekan','Interior')} · ${esc(o.by)} · ${esc(o.license)}</small>`:''}</div></div>
  <div class="src-actions">${link(o.url,T('Aç','Open'),'external4')}${lb('attach:'+i,o.index!=null?T('Analize al','Measure'):T('Kaynağı seç','Select'))}</div></section>`
  }).join('')}</div>`:`<div class="empty4">${ic('photo',34)}<h3>${T('Henüz eşleşme yok','No matches yet')}</h3><p>${T('Commons’ta ara, bir bağlantı ekle veya tarama raporu yükle.','Search Commons, add a link or import scan results.')}</p></div>`}`
 }
@@ -61,7 +61,7 @@ function sourceView(p){
  return `<div class="lab-layout research"><div class="lab-left">
  <div class="source-title"><h3>${T('İç mekan adayları','Interior candidates')}</h3>${lb('scan4',ic('search',16)+T('Commons’ta tara','Search Commons'),'black4')}</div>
  <p>${T('Yayın ve çekim tarihlerini ayrı değerlendir. Bir kaydı ölçüme almak için camiyi, mihrabı ve saf çizgilerini kontrol et.','Check the location, mihrab and floor. Publication dates may differ from capture dates.')}</p>
- <label class="auto5"><input type="checkbox" id="auto5" ${read('auto5',false)?'checked':''}> ${T('Kaynaklar açıldığında Commons’ı otomatik tara','Search Commons when opening sources')}</label>
+ <div id="feednote9">${feed9.note(p)}</div><label class="auto5"><input type="checkbox" id="auto5" ${read('auto5',false)?'checked':''}> ${T('Kaynaklar açıldığında Commons’ı otomatik tara','Search Commons when opening sources')}</label>
  <div id="lab-status" role="status"></div><div id="candidates">${cards4()}</div>
  <div class="linkbox"><input id="paste4" type="url" aria-label="${T('Kaynak bağlantısı','Source link')}" placeholder="https://…">${lb('add4',ic('plus',16)+T('Ekle','Add'),'subaction')}</div>
  <div id="media4"><div class="videoActions">${lb('local4',ic('photo',17)+T('Fotoğraf seç','Choose photo'),'subaction')}${lb('video4',ic('scan',17)+T('Videodan kare al','Extract frame'),'subaction')}</div>
@@ -70,7 +70,7 @@ function sourceView(p){
  <p class="tip">${T('Kullanım iznin olan yerel dosyayı seç. Fotoğraf ve video tarayıcında kalır.','Select a local file you may use. Media stays on this device.')}</p></div></div>
  <aside class="lab-aside"><h3>${T('Platformlarda ara','Search by platform')}</h3><p>${T('Seçili caminin adıyla arama sayfası açılır.','Open a search page with this mosque’s name.')}</p>
  <div class="networks4">${scanLinks(p).map(([name,url])=>link(url,ic('search',15)+name,'ext4')).join('')}</div>
- <div class="script4"><h3>${T('Otomatik tarama','Automated scans')}</h3><p>${T('Betik yerelde çalışır. Raporu yüklediğinde adaylar ilgili camilere eklenir.','Run locally, then import the report to match candidates to mosques.')}</p>
+ <div class="script4"><h3>${T('Otomatik tarama','Automated scans')}</h3><p>${T('Sekiz caminin Commons adayları otomatik yüklenir. Başka camiler ve ek platformlar için tarama dosyası ekleyebilirsin.','Commons candidates for eight sites load automatically. Import a report for other sites or networks.')}</p>
  ${lb('import4',ic('plus',17)+T('JSON raporu yükle','Import JSON report'),'subaction')}
  <input hidden id="scanFile" type="file" accept=".json,application/json"><div id="importMsg" role="status" class="tip"></div>
  <details class="explain"><summary>${T('Betik ve kurulum','Script and setup')}</summary>

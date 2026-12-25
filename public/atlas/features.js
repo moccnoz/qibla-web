@@ -26,8 +26,8 @@ function heat5(){
  if(!pane){pane=document.createElement('canvas');pane.id='heat5';grid.after(pane)}
  pane.hidden=!featureState.heat;
  if(pane.hidden)return;
- pane.width=W;pane.height=H;
- const ctx=pane.getContext('2d');
+ if(pane.width!==W||pane.height!==H){pane.width=W;pane.height=H}
+ const ctx=pane.getContext('2d');ctx.clearRect(0,0,W,H);
  for(const p of inFrame().filter(p=>!p.aux&&p.delta>tol)){
   const [x,y]=position(p.x,p.y),r=Math.max(24,Math.min(86,S*.17));
   const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(253,75,36,${Math.min(.65,.25+p.delta/100)})`);g.addColorStop(1,'rgba(248,93,29,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)

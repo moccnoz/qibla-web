@@ -1,4 +1,4 @@
-# Qible Atlas 8
+# Qible Atlas 9
 
 Yeni arayüz public/atlas altında çalışır. Kök sayfa, Türkçe ve İngilizce girişler ile 487 kayıtlık özgün veri paketi korunur. Giriş kartında yeni atlasa geçiş bağlantısı bulunur.
 
@@ -8,12 +8,22 @@ Repo kökünde Node 22 veya üzeri ve Python 3 ile çalıştırın.
 
 ```sh
 node tests/atlas.cjs
+node tests/harvest.cjs
 node tests/optics.cjs
 node tests/sources.cjs
 python3 -m http.server 8080 --directory public --bind 127.0.0.1
 ```
 
 [Atlas](http://127.0.0.1:8080/atlas/) · [Şehzade kesiti](http://127.0.0.1:8080/atlas/#7-15-ic) · [Kaynaklar](http://127.0.0.1:8080/atlas/#7-15-kaynak)
+
+## Atlas 9
+
+[İç kanıt kuyruğu](http://127.0.0.1:8080/atlas/#1-15-kanit) · [Sultanahmet kaynakları](http://127.0.0.1:8080/atlas/#2-15-kaynak) · [Şehzade kesiti](http://127.0.0.1:8080/atlas/#7-10-ic)
+
+- Harita hareketinde işaretçi ve yazı öğeleri korunur. Dünya yedek haritası yakın şehirleri hücre dizininden okur. Ekrandan çıkan ve yüklenmiş karolar için bellek bütçesi telefonda yaklaşık 12 MiB, masaüstünde 24 MiB. Son karolar 45 saniye sonra temizlenir. Bu bütçe görüntüdeki karoları veya tarayıcının kendi önbelleğini kapsamaz. Çevrimdışı dünya sokak haritası sağlamaz.
+- Çatı açıldığında model ve üç yön ortak kamera kullanır. Yakın ve geniş görünüm düğmesi halı ayrıntısını değiştirir. Web Worker hareket sırasında düşük çözünürlükte, durduğunda yüksek çözünürlükte çizer. Modelin boyutları, halı deseni ve renkleri temsilidir.
+- İç kanıt kuyruğunda sekiz cami için Wikimedia Commons adaylarının son raporu gösterilir. Yerel taramada aynı yapılar için ek sonuçlar bulunabilir. Yeni tarama betiği public/atlas/harvest.cjs yalnızca Commons üst verisini okur. [Haftalık güncelleme adımları](COMMONS.md). Önceki scan.cjs başka kaynakları da destekler. Çalıştırma için Node 22+ gerekir.
+- Dosya adı, konum ve kategori aday üretir. Yapı, tarih, lisans ve içerik filtrelerinden geçen görseller halı ve mihrap ipuçlarına göre önceliklendirilir. Fotoğrafın kullanılabilirliği, bakış yönü ve tarihsel geçerliliği insan incelemesine tabidir. Eksik ölçümler otomatik doldurulmaz.
 
 ## Atlas 8
 

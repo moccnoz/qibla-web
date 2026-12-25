@@ -67,34 +67,33 @@ function centerOn(p){cx=p.x-(fx-screenX)/S;cy=p.y-(fy-screenY)/S}
 function clampCenter(){cx=Math.max(-9506+screenX/S,Math.min(6878-screenX/S,cx));cy=Math.max(-6138+screenY/S,Math.min(10246-screenY/S,cy))}
 function paint(){
  orbitUI.sync();clampCenter();areaButton6();tiles5();heat5();
- const p=selectedPlace(),[a,b]=position(p.x,p.y),r=landscape()?Math.min(74,H*.205,W*.11):small()?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
- const beam=landscape()?Math.min(H*.442,157):small()?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
+ const p=selectedPlace(),[a,b]=position(p.x,p.y),mobile=small(),wide=landscape(),r=wide?Math.min(74,H*.205,W*.11):mobile?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
+ const beam=wide?Math.min(H*.442,157):mobile?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
  const spots=[],texts=[];
- if(cardOpen&&layers.ray&&!p.aux){let [bx,by]=linePoint(p.q+sign(p),r*1.18);spots.push([a+bx,b+by,small()?52:75])}
+ if(cardOpen&&layers.ray&&!p.aux){let [bx,by]=linePoint(p.q+sign(p),r*1.18);spots.push([a+bx,b+by,mobile?52:75])}
  if(cardOpen)spots.push([a,b,layers.ray?r+21:40]);
- const conflicts=(x,y,pad=0)=>spots.some(([u,v,s])=>Math.hypot(u-x,v-y)<s+pad);
- let mark='';
+ const conflicts=(x,y)=>spots.some(([u,v,s])=>(u-x)**2+(v-y)**2<s*s);
+
  if(layers.pins)places.forEach((item,i)=>{
   if(item.city||cardOpen&&selected===i)return;
   if(!item.featured&&!layers.all&&manualZoom<1.28&&!(selected===i&&!cardOpen))return;
-  let [x,y]=position(item.x,item.y);if(small()&&cardOpen&&!landscape()&&y>H-186||landscape()&&cardOpen&&y>H-163&&x<264)return;if(x<18||x>W-18||y<19||y>H-20||conflicts(x,y))return;
-  if(x>W-174&&y<99||x>W-94&&y>H-245&&!small()||!small()&&cardOpen&&x<fx*2-W+102&&y<630||small()&&y<80)return;
+  let [x,y]=position(item.x,item.y);if(mobile&&cardOpen&&!wide&&y>H-186||wide&&cardOpen&&y>H-163&&x<264)return;if(x<18||x>W-18||y<19||y>H-20||conflicts(x,y))return;
+  if(x>W-174&&y<99||x>W-94&&y>H-245&&!mobile||!mobile&&cardOpen&&x<fx*2-W+102&&y<630||mobile&&y<80)return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<24&&y>b||Math.abs(x-a-qx*beam)<94&&Math.abs(y-b-qy*beam)<41))return;
   spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?47:74]);
-  mark+=`<button class="pin ${item.aux?'aux':valid(item)?'':'out'}" data-a="pick:${i}" aria-label="${esc(item.n)}" style="left:${x}px;top:${y}px">${ic('mosque')}</button>`
+  overlays9.pin(i,item,x,y)
  });
- if(mark!==points.lastLayout){points.innerHTML=mark;points.lastLayout=mark}
  if(layers.labels&&S>120)labels.forEach(([lng,lat,name,kind='',angle=0])=>{
-  const [x,y]=position(lng,lat);if(x<12||x>W-12||y<13||y>H-17||x>W-178&&y<91||!small()&&cardOpen&&x<fx*2-W+109&&y<590)return;
+  const [x,y]=position(lng,lat);if(x<12||x>W-12||y<13||y>H-17||x>W-178&&y<91||!mobile&&cardOpen&&x<fx*2-W+109&&y<590)return;
   const width=name.length*(kind?5:3.55);
   if(cardOpen&&Math.hypot(x-a,y-b)<r+width*.65&&layers.ray||spots.slice(cardOpen?(layers.ray?2:1):0).some(([u,v])=>Math.abs(x-u)<width+13&&Math.abs(y-v)<24)||texts.some(([u,v,w])=>Math.abs(x-u)<w+width+13&&Math.abs(y-v)<35))return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<width+15&&y>b||Math.abs(x-a-qx*beam)<width+80&&Math.abs(y-b-qy*beam)<35))return;
   if(cardOpen&&layers.ray&&Math.hypot(x-a,y-b)<r+width+16)return;
-  if(!small()&&cardOpen&&x<fx*2-W+width+98&&y<595||!small()&&y>H-85&&Math.abs(x-W*.5-90)<210+width||x>W-width-80&&y>H-220)return;
-  if(x<width||x>W-width||small()&&y<78&&x<W-55||small()&&cardOpen&&!landscape()&&y>H-180||landscape()&&cardOpen&&y>H-163&&x<258+width)return;
-  texts.push([x,y,width,`<span class="label ${kind}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${angle}deg)">${name}</span>`])
+  if(!mobile&&cardOpen&&x<fx*2-W+width+98&&y<595||!mobile&&y>H-85&&Math.abs(x-W*.5-90)<210+width||x>W-width-80&&y>H-220)return;
+  if(x<width||x>W-width||mobile&&y<78&&x<W-55||mobile&&cardOpen&&!wide&&y>H-180||wide&&cardOpen&&y>H-163&&x<258+width)return;
+  texts.push([x,y,width]);overlays9.label(name,x,y,kind,angle)
  });
- names.innerHTML=texts.map(v=>v[3]).join('');
+ overlays9.sweep();
  focusEl.hidden=!cardOpen;
  if(cardOpen){
   focusEl.style.transform=`translate(${a}px,${b}px)`;
@@ -166,7 +165,7 @@ function zoomBy(z,x=screenX,y=screenY,dx=0,dy=0){
  manualZoom=Math.max(.00055,Math.min(9,manualZoom*z));locked=false;size();cx=origX-(x+dx-screenX)/S;cy=origY-(y+dy-screenY)/S;queuePaint()
 }
 let drag=new Map();
-function queuePaint(){cancelAnimationFrame(frame);frame=requestAnimationFrame(paint)}
+function queuePaint(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})}
 map.onpointerdown=e=>{
  hideMenus();if(e.target.closest('button'))return;
  stopFly();map.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);map.classList.add('dragging');

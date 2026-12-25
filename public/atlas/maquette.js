@@ -1,9 +1,11 @@
+if(typeof importScripts==='function')importScripts('camera9.js');
+const cameraFor9=typeof module==='undefined'?camera9:require('./camera9.js');
 
 // Architectural miniatures. Dimensions are illustration units, not survey data.
 // World coordinates x east across facade, y towards prayer hall, z up.
 function maquette(id,offset=0){
  const C=Math.cos,S=Math.sin,pi=Math.PI,tau=2*pi;
- const stone=0xe7dfcf,edge=0xf8f4e8,roof=0x768493,lead=0x546273,gilt=0xeeb76c,glass=0x394251,gray=0xb8b6ae,red=0xb1664e;
+ const stone=0xe7dfcf,edge=0xf8f4e8,roof=0x7b8797,lead=0x45556a,gilt=0xeeb76c,glass=0x394251,gray=0xb8b6ae,red=0xb1664e;
  const verts=[],faces=[],point=(x,y,z)=>{verts.push(x,y,z);return verts.length/3-1};
  function tri(a,b,c,col){faces.push(a,b,c,col)}
  function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
@@ -28,10 +30,23 @@ function maquette(id,offset=0){
   quad(l,r,v,u,col);quad(u,v,r1,l1,col);tri(l1,r1,t,col)
  }
  function dome(x,y,z,r,h,major=0){
-  const n=major===2?44:major?24:12,k=major===2?11:major?7:4;
+  const n=major===2?56:major?28:14,k=major===2?15:major?9:5;
   const p=[[z-.16,r],[z,r,lead],[z+.1,r*1.025,edge],[z+h*.2,r,stone],[z+h*.21,r*1.045,lead],[z+h*.24,r,roof]];
   for(let i=1;i<=k;i++)p.push([z+h*(.24+.76*S(i*pi/(2*k))),Math.max(.018,r*C(i*pi/(2*k))),roof]);
   lathe(x,y,p,n);
+  // Thin lead seams follow the ellipsoidal shell.
+  if(major){
+   for(let j=0;j<n;j+=2){
+    let a,b;
+    for(let i=0;i<=k;i++){
+     const q=i*pi/(2*k),rr=r*C(q)+.014,zz=z+h*(.24+.76*S(q))+.018;
+     const side=l=>point(x+rr*C(l*tau/n),y+rr*S(l*tau/n),zz);
+     const u=side(j-.047),v=side(j+.047);
+     if(i)quad(a,b,v,u,0x667486);
+     a=u;b=v
+    }
+   }
+  }
   if(major)for(let i=0;i<n;i++){
    const a=tau*(i+.5)/n;arch(x+C(a)*r*1.005,y+S(a)*r*1.005,z+h*.035,r*(major===2?.064:.114),h*.139,a+pi/2)
   }
@@ -77,7 +92,7 @@ function maquette(id,offset=0){
  // Clipped inlaid carpet. Its crosswise borders are perpendicular to the facing bearing.
  const X=aya?8.7:8.425,D=aya?10.8:8.225,w=X-.54,h=D-.54;
  const alpha=(offset||0)*pi/180,co=C(alpha),si=S(alpha);
- const carpet=aya?0x3b858e:blue?0x9c544f:prince?0x96554f:0xa55043;
+ const carpet=aya?0x346c87:blue?0x994742:prince?0x963d41:0xaa453d;
  box(0,Y,.55,2*X,2*D,.11,stone,carpet);
  function motif(u,v,shape,z,col){
   let poly=shape.map(([x,y])=>[(x+u)*co+(y+v)*si,(y+v)*co-(x+u)*si]);
@@ -102,7 +117,17 @@ function maquette(id,offset=0){
   for(let i=-15;i<=15;i++){
    const x=i*1.04;
    motif(x,y+.33,[[-.42,0],[0,.22],[.42,0],[0,.30]],.73,0xd69d6f);
-   motif(x,y+1.11,[[-.11,0],[0,-.19],[.11,0],[0,.19]],.73,0xd79465)
+   motif(x,y+1.11,[[-.14,0],[0,-.21],[.14,0],[0,.21]],.73,0xe9ba83);
+   motif(x,y+1.11,[[-.08,0],[0,-.126],[.08,0],[0,.126]],.741,carpet);
+   for(const k of [-1,1]){
+    motif(x+k*.407,y+.44,[[-.022,0],[.022,0],[.022,.87],[-.022,.87]],.732,aya?0x234964:0x742531)
+   }
+  }
+ }
+ if(offset!=null){
+  for(const sign of [-1,1]){
+   box(sign*(X-.63),Y,.745,.12,2*D-1.03,.025,lead,0xf1c18a);
+   box(0,Y+sign*(D-.63),.745,2*X-1.03,.12,.025,lead,0xf1c18a)
   }
  }
  const wall=aya?0xd69677:stone;
@@ -122,6 +147,9 @@ function maquette(id,offset=0){
  }
  box(0,Y+D-.7,.66,2.2,.63,4.04,0xcab284,gilt);
  arch(0,Y+D-1.04,.67,1.58,3.6,0,0x645350);
+ for(const sign of [-1,1]){
+  lathe(sign*1.1,Y+D-.99,[[.69,.25],[.96,.24,gilt],[1.12,.15,edge],[3.74,.15,stone],[3.95,.24,gilt],[4.14,.14,stone],[4.65,.01,gilt]],12)
+ }
  let cutEnd;const cutStart=verts.length;
  box(0,Y,6.36,2*X+.32,2*D+.32,.31,edge,lead);
  if(aya){
@@ -198,11 +226,11 @@ function maquette(id,offset=0){
 function atelier(model,N){
  const {v,f,lifted,Y}=model,scale=N/44,screen=new Float32Array(v.length),sun=new Float32Array(v.length),colors=new Uint32Array(f.length/4*2);
  const shadow=new Float32Array(N*N),depth=new Float32Array(N*N),rgba=new Uint32Array(N*N);
- function view(out,yaw,tilt,cy,t=0){
+ function view(out,yaw,tilt,cy,t=0,zoom=1,shift=0){
   const c=Math.cos(yaw),s=Math.sin(yaw),p=Math.sin(tilt),r=Math.cos(tilt);
   for(let i=0;i<v.length;i+=3){
-   const up=lifted[i/3],x=v[i],y=v[i+1]-Y*t*.56,z=up?v[i+2]+t*19:v[i+2]*(1-.66*t)+.46*t,u=x*s-y*c;
-   out[i]=N/2+(x*c+y*s)*scale;out[i+1]=N*cy+(u*p-z*r-(up?34*t*t:0))*scale;out[i+2]=(u*r+z*p)*scale
+   const up=lifted[i/3],x=v[i],y=v[i+1]-Y*shift,z=v[i+2]+(up?t*20:0),u=x*s-y*c;
+   out[i]=N/2+(x*c+y*s)*scale*zoom;out[i+1]=N*cy+(u*p-z*r-(up?40*t*t:0))*scale*zoom;out[i+2]=(u*r+z*p)*scale*zoom
   }
  }
  const az=-.91,el=1.04,lx=Math.sin(az)*Math.cos(el),ly=-Math.cos(az)*Math.cos(el),lz=Math.sin(el);
@@ -220,23 +248,41 @@ function atelier(model,N){
  function raster(P,buf,isSun,t=0){
   buf.fill(-1e5);
   for(let i=0;i<f.length;i+=4){
-   if(t>.74&&lifted[f[i]])continue;
+   if(t>.89&&lifted[f[i]])continue;
    const a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3,ax=P[a],ay=P[a+1],bx=P[b],by=P[b+1],cx=P[c],cy=P[c+1];
    const du=bx-ax,dv=by-ay,eu=cx-ax,ev=cy-ay,det=du*ev-dv*eu;
    if(det>=-.00001)continue;
    const L=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),R=Math.min(N-1,Math.floor(Math.max(ax,bx,cx))),T=Math.max(0,Math.ceil(Math.min(ay,by,cy))),B=Math.min(N-1,Math.floor(Math.max(ay,by,cy)));
    const ux=ev/det,vx=-dv/det,uy=-eu/det,vy=du/det,az=P[a+2],bz=P[b+2]-az,cz=P[c+2]-az;
    const sx=sun[a],sy=sun[a+1],sz=sun[a+2],bu=sun[b]-sx,bv=sun[b+1]-sy,bt=sun[b+2]-sz,cu=sun[c]-sx,cv=sun[c+1]-sy,ct=sun[c+2]-sz;
+   if(T>B||L>R)continue;
+   // Intersect the three barycentric half-planes per row for long, thin triangles.
+   const scan=R-L>14,ixu=1/ux,ixg=1/vx,ixw=1/(ux+vx);
    for(let y=T;y<=B;y++){
-    let u=(L-ax)*ux+(y-ay)*uy,g=(L-ax)*vx+(y-ay)*vy,ix=y*N+L;
-    for(let x=L;x<=R;x++,ix++,u+=ux,g+=vx){
+    let left=L,right=R;
+    if(scan){
+     const d=(y-ay),pu=d*uy,pg=d*vy;
+     const x0=ax+(-.000016-pu)*ixu,x1=ax+(-.000016-pg)*ixg,x2=ax+(1.000016-pu-pg)*ixw;
+     if(ux>0)left=Math.max(left,Math.ceil(x0));else if(ux<0)right=Math.min(right,Math.floor(x0));
+     if(vx>0)left=Math.max(left,Math.ceil(x1));else if(vx<0)right=Math.min(right,Math.floor(x1));
+     if(ux+vx>0)right=Math.min(right,Math.floor(x2));else if(ux+vx<0)left=Math.max(left,Math.ceil(x2));
+     if(left>right)continue
+    }
+    let u=(left-ax)*ux+(y-ay)*uy,g=(left-ax)*vx+(y-ay)*vy,ix=y*N+left;
+    for(let x=left;x<=right;x++,ix++,u+=ux,g+=vx){
      if(u<-.000015||g<-.000015||u+g>1.000015)continue;
      const z=az+u*bz+g*cz;if(z<=buf[ix])continue;
      buf[ix]=z;
      if(!isSun){
-      const idx=Math.round(sy+u*bv+g*cv)*N+Math.round(sx+u*bu+g*cu);
-      const inShade=shadow[idx]>sz+u*bt+g*ct+1.6;
-      rgba[ix]=colors[i/2+(inShade?1:0)]
+      const iy=Math.round(sy+u*bv+g*cv),ixs=Math.round(sx+u*bu+g*cu);
+      const idx=iy*N+ixs,zs=sz+u*bt+g*ct+Math.max(1.35,N*.002);
+      const inShade=ixs>=0&&ixs<N&&shadow[idx]>zs;
+      if(N>=900&&ixs>1&&ixs<N-2){
+       const occ=+inShade+(shadow[idx-1]>zs)+(shadow[idx+1]>zs)+(shadow[idx-N]>zs)+(shadow[idx+N]>zs);
+       const bright=colors[i/2],dim=colors[i/2+1];
+       const mix=(bright&0xff00ff)*(5-occ)+(dim&0xff00ff)*occ;
+       rgba[ix]=0xff000000|(((mix&0xfff)/5)&255)|(((((mix>>>16)/5)|0)&255)<<16)|((((bright&0xff00)*(5-occ)+(dim&0xff00)*occ)/5)&0xff00)
+      }else rgba[ix]=colors[i/2+(inShade?1:0)]
      }
     }
    }
@@ -244,19 +290,21 @@ function atelier(model,N){
  }
  raster(sun,shadow,true);
  let last=0;
- return (yaw,t=0)=>{
+ return (yaw,t=0,detail=true)=>{
+  const cam=cameraFor9(t,detail);
   if(t!==last){view(sun,az,el,.64,t);raster(sun,shadow,true,t);last=t}
-  rgba.fill(0);view(screen,yaw,.579+.71*t,.678-.121*t,t);raster(screen,depth,false,t);return new Uint8ClampedArray(rgba.buffer)
+  rgba.fill(0);view(screen,yaw,cam.tilt,cam.cy,t,cam.zoom,cam.shift);raster(screen,depth,false,t);return new Uint8ClampedArray(rgba.buffer)
  }
 }
 if(typeof module!=='undefined')module.exports={maquette,atelier}
 
 
 if(typeof self!=='undefined'&&typeof document==='undefined'){
- let draw;
- self.onmessage=({data:{id,n,yaw,t,offset}})=>{
-  if(n)draw=atelier(maquette(id,offset),n);
-  const pixels=draw(yaw,t).slice();
-  self.postMessage({pixels,t,yaw},[pixels.buffer])
+ let mesh,draw,still;
+ self.onmessage=({data:{id,n,yaw,t,offset,detail,high}})=>{
+  if(n){mesh=maquette(id,offset);draw=atelier(mesh,n)}
+  if(high&&!still)still=atelier(mesh,high);
+  const pixels=(high?still:draw)(yaw,t,detail).slice();
+  self.postMessage({pixels,t,yaw,detail},[pixels.buffer])
  }
 }

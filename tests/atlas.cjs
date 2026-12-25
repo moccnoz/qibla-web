@@ -3,7 +3,7 @@ const storage6=new Map(),localStorage={getItem:key=>storage6.get(key)??null,setI
 const mock={},el5=()=>({style:{},classList:{toggle(){}},addEventListener(){},value:0,prepend(){},after(){}});
 const orbitUI={supported:i=>[0,1,2,6].includes(i)};
 const document={querySelector:s=>mock[s]??=el5(),createElement:el5,body:el5(),addEventListener(){}},innerWidth=1300,innerHeight=850,window=el5();
-eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','features','explore','compare','years','insights','compass','rank','report'].map(load).join(';\n')+`
+eval(['atlas-data','app','model','optics','interiors','review','lab','identity','world','map9','evidence9','features','explore','compare','years','insights','compass','rank','report','feed9'].map(load).join(';\n')+`
 W=1200;H=740;places=atlasData;
 places.forEach((p,i)=>{calc(p);inputModel(p);idx5.set(dbKey(p),i)});
 const globalRecords=JSON.parse(fs.readFileSync('public/atlas/global.json'));
@@ -26,6 +26,19 @@ for(const i of [0,1,2,6]){
  const closed=frame(0,0).slice(),mid=frame(0,.46).slice(),opened=frame(0,1).slice();assert.notDeepEqual(closed,mid);assert.notDeepEqual(mid,opened);assert.deepEqual(closed,frame(0,0));
 }
 const codes6={};cities5=cityData.map(r=>city6(r,codes6));
+indexCities9(cities5);
+for(const place of [cities5[0],cities5[155],cities5[23000],ids6.get(745044),ids6.get(360630)]){
+ const near=p=>Math.abs(p.x-place.x)<55&&Math.abs(p.y-place.y)<90;
+ assert.deepEqual(visibleCities9(place.x,place.y,55,90).filter(near),cities5.filter(near))
+}
+const snapshot9=JSON.parse(fs.readFileSync('public/atlas/evidence9.json'));
+assert(feed9.apply(snapshot9));assert.equal(feed9.data.count,snapshot9.items.length);
+assert.equal(feed9.apply({...snapshot9,items:[]}),false);
+for(const [id,key] of Evidence9.sites){
+ const w={p:places[id-1],photos:[]};assert.equal(dbKey(w.p),key);
+ feed9.merge(w);feed9.merge(w);assert.equal(w.photos.length,feed9.rows(w.p).length);
+ assert.equal(archiveFor(w.p).length,0)
+}
 for(const [query,id] of Object.entries({'istanbul':745044,'İSTANBUL':745044,'istanubl':745044,'Londra':2643743,'London UK':2643743,'Mecca':104515,'Medina':109223,'Mekke':104515,'مَكّة':104515,'Kahire':360630}))assert.equal(match6(query)[0]?.id,id,query);
 assert.equal(match6('Blue Mosque',false)[0],places[1]);
 assert.equal(match6('Hagia Sophia',false)[0],places[2]);

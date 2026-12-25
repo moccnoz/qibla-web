@@ -35,10 +35,10 @@ function startLab(p,initialMode=0){
  work={p,photos,index:-1,mode:0,lines:[],which:0,local:[],tmp:null,dirty:false,ref:+baseBearing(p).toFixed(2),err:3};
  const prior=read('commons5',{})[dbKey(p)];
  if(prior&&Date.now()-prior.at<86400000)for(const x of prior.rows||[]){
- if(!photos.some(o=>o.url===x.url)&&/^https:\/\/upload\.wikimedia\.org\//.test(x.img))photos.push(x)
+ if(!photos.some(o=>o.url===x.url)&&Evidence9.photo(String(x.img).split('?')[0]))photos.push(x)
  }
- if(photos.length)pickPhoto(0,false);work.mode=initialMode;
- renderLab();if(!labNode.open)labNode.showModal()
+ feed9.merge(work);if(photos.length)pickPhoto(0,false);work.mode=initialMode;
+ renderLab();if(!labNode.open)labNode.showModal();feed9.start()
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';
@@ -256,7 +256,7 @@ async function discover(btn){
  btn.disabled=true;target.textContent=T('Commons · Ad, kategori ve konum taranıyor…','Searching Commons by name, category and location…');
  const {add,failed,total}=await photos7(p,selected,w.photos);
  if(w!==work||!labNode.open)return;
- w.photos.push(...add);
+ for(const o of add)if(!w.photos.some(x=>x.url===o.url||o.hash&&x.hash===o.hash))w.photos.push(o);
  if(!target.isConnected)return;
  btn.disabled=false;if($('#strip'))$('#strip').innerHTML=sourceList();
  target.textContent=failed===total?T('Commons yanıt vermedi.','Commons unavailable.'):(failed?T('Kısmi sonuç · ','Partial · '):'')+add.length+T(' yeni aday. Yapı ve çekim tarihini doğrula.',' new candidates. Verify location and date.')
@@ -265,8 +265,9 @@ async function photos7(p,index,photos,signal){
  const topic=p.wiki.commons||p.wiki.en||p.n;
  const known=new Set(photos.flatMap(x=>[x.url,x.hash,x.title||x.file?.slice(5)])),found=[];
  const info={action:'query',format:'json',origin:'*',prop:'imageinfo',iiprop:'url|sha1|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription'};
+ const category=Evidence9.sites.find(x=>x[1]===dbKey(p))?.[6]||p.wiki.commons;
  const requests=[{generator:'search',gsrsearch:topic+' '+loc5(p)+' interior mihrab',gsrlimit:14,gsrnamespace:6},{generator:'geosearch',ggscoord:p.lat+'|'+p.lng,ggsradius:140,ggsnamespace:6,ggslimit:20}];
- if(p.wiki.commons)requests.push({generator:'categorymembers',gcmtitle:'Category:Interior of '+p.wiki.commons,gcmtype:'file',gcmlimit:18});
+ if(category)requests.push({generator:'categorymembers',gcmtitle:'Category:Interior of '+category,gcmtype:'file',gcmlimit:18});
  const results=await Promise.allSettled(requests.map(async request=>{
  const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({...info,...request}),{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12500)]):AbortSignal.timeout(12500)});
  const j=await r.json();if(!r.ok||j.error)throw Error('commons');return Object.values(j.query?.pages||{})
@@ -279,7 +280,7 @@ async function photos7(p,index,photos,signal){
  if(!/^(CC BY|CC0|Public domain)/.test(license)||[f.sha1,f.descriptionurl,title].some(k=>k&&known.has(k))||!/(interior|mihrab|prayer|carpet|minbar|namaz|ic mekan|ici|hali |inside|mihrap|محراب|سجاد|مصلى|داخلي|من الداخل)/.test(text)||/(ceiling|dome|courtyard|exterior|kubbe|avlu|panorama|fisheye)/.test(text))continue;
 
  const focal=parseFloat(f.metadata?.find(m=>/FocalLengthIn35mm(Film)?$/i.test(m.name))?.value)||null;
- const url=validUrl(f.thumburl);if(!url||!url.startsWith('https://')||!new URL(url).hostname.endsWith('.wikimedia.org'))continue;
+ const url=validUrl(f.thumburl).split('?')[0];if(!Evidence9.photo(url))continue;
  known.add(f.sha1);known.add(title);
  const date=dateOf(val('DateTimeOriginal'));
  if(!keep([index+1,dbKey(p),p.n,p.wiki.en||p.n],{title:title+' '+val('ImageDescription'),dateHint:date,provider:'commons'}))continue;
