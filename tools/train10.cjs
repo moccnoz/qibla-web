@@ -3,16 +3,6 @@
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const root=fs.existsSync('dist/vision10.js')?'dist':'public/atlas',dir=process.argv[2];
 const V=require(path.resolve(root,'vision10.js')),L=require('./labels10.json');
-const samples=require(path.resolve(root,'samples10.json')),only=process.argv.includes('--istanbul');
-const all=samples.filter(o=>!only||o.city==='ist').map(o=>{
- const file=path.resolve(dir,o.id+'.jpg');
- const checksum=require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
- if(checksum!==require('./frames10.json')[o.id])throw Error('Thumbnail changed: '+file);
- const b=execFileSync('magick',[file,'-auto-orient','-resize','480x480>','-depth','8','-colorspace','sRGB','ppm:-']);
- const [head,w,h]=b.subarray(0,64).toString('latin1').match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
- const im=V.frame(b.subarray(head.length),+w,+h),geo=V.geometry(im);
- return {o,im,geo,x:L.mihrab[o.id],bands:L.rows[o.id]}
-});
 // class-balanced ridge regression, solve in sample space, return a compact linear predictor
 function fit(pairs){
  const n=pairs.length,nPos=pairs.filter(x=>x[1]).length;
@@ -30,6 +20,18 @@ function train(rows){
  return {front:fit(rows.map(a=>[a.im.front,!!a.x])),floor:fit(rows.map(a=>[a.im.floor,!!a.bands])),
  crop:fit(rows.filter(a=>a.x).flatMap(({im,x})=>[[im.crop(x),true],...[.18,.38,.62,.82].filter(t=>Math.abs(t-x)>.17).map(t=>[im.crop(t),false])]))}
 }
+module.exports={train};
+if(require.main===module){
+const samples=require(path.resolve(root,'samples10.json')),only=process.argv.includes('--istanbul');
+const all=samples.filter(o=>!only||o.city==='ist').map(o=>{
+ const file=path.resolve(dir,o.id+'.jpg');
+ const checksum=require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+ if(checksum!==require('./frames10.json')[o.id])throw Error('Thumbnail changed: '+file);
+ const b=execFileSync('magick',[file,'-auto-orient','-resize','480x480>','-depth','8','-colorspace','sRGB','ppm:-']);
+ const [head,w,h]=b.subarray(0,64).toString('latin1').match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
+ const im=V.frame(b.subarray(head.length),+w,+h),geo=V.geometry(im);
+ return {o,im,geo,x:L.mihrab[o.id],bands:L.rows[o.id]}
+});
 const ist=all.filter(a=>a.o.city==='ist'),model=train(ist);
 const folds=new Map([...new Set(ist.map(a=>a.o.key))].map(k=>[k,train(ist.filter(a=>a.o.key!==k))]));
 const items=all.map(({o,im,geo,x,bands})=>{
@@ -54,4 +56,6 @@ console.log(report);
 if(!only){
  fs.writeFileSync(root+'/weights10.js','const weights10='+JSON.stringify(model)+';\n');
  fs.writeFileSync(root+'/results10.json',JSON.stringify({...report,items})+'\n')
+}
+
 }

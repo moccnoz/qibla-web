@@ -1,6 +1,8 @@
-# Qible Atlas 11
+# Qible Atlas 13
 
 Yeni arayüz public/atlas altında çalışır. Kök sayfa, Türkçe ve İngilizce girişler ile 487 kayıtlık özgün veri paketi korunur. Giriş kartında yeni atlasa geçiş bağlantısı bulunur.
+
+## V13 · [Saf çizgileri ve karşılaştırma](VISION13.md)
 
 ## V11 · Harita ve kanıt karşılaştırması
 

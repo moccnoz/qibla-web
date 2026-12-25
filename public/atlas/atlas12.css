@@ -21,3 +21,8 @@
 @media(max-width:370px){.radar12 .tabs10 button{flex-basis:27%}}
 .radar12 .top12 select{width:auto;min-width:152px}
 @media(max-width:390px){.radar12 .top12 select{min-width:46%;font-size:12px}}
+.compare13 .act10 button{background:var(--light);color:var(--ink);font-variant-numeric:tabular-nums;min-height:42px}
+.compare13 .act10 button:hover{background:var(--ink);color:var(--paper)}
+.compare13 .act10 button:active{transform:scale(.97)}
+.compare13 .compare11{grid-template-columns:minmax(0,1fr) auto auto;column-gap:20px}
+@media(max-width:490px){.compare13 .compare11{font-size:12px;column-gap:12px}.compare13 .act10 button{flex:1;padding:0 5px;min-width:83px}}

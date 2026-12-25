@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const D=require('./discovery12.js'),E=require('./evidence9.js'),S=require('./scan.cjs');
-const V=require('./vision10.js'),A=require('./structure11.js');
+const R=require('./rows13.js'),V=require('./vision10.js'),A=require('./structure11.js');
 const file=n=>path.join(__dirname,n);
 const readJs=n=>JSON.parse(fs.readFileSync(file(n==='atlasData'?'atlas-data.js':n+'.js'),'utf8').trim().slice(('const '+n+'=').length,-1));
 function catalogue(){
@@ -40,7 +40,8 @@ function classify(buf){
  if(buf[0]!==255||buf[1]!==216)throw Error('jpeg');
  const rgb=execFileSync('magick',['-limit','memory','96MiB','-limit','disk','0','-limit','width','2048','-limit','height','2048','jpeg:-','-auto-orient','-resize','480x480>','-colorspace','sRGB','-depth','8','ppm:-'],{input:buf,timeout:10000,stdio:['pipe','pipe','ignore']});
  const [head,w,h]=rgb.subarray(0,64).toString('latin1').match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
- const im=V.frame(rgb.subarray(head.length),+w,+h),r=A.infer(im,V.predict(im,w10??=readJs('weights10')),w11??=readJs('weights11'));
+ const im=V.frame(rgb.subarray(head.length),+w,+h),scene=A.infer(im,V.predict(im,w10??=readJs('weights10')),w11??=readJs('weights11'));
+ const r=R.predict(V,im,w10,scene);
  return Number(r.rows.length>0)+2*Number(r.x!=null)
 }
 async function screen(o){
@@ -57,12 +58,12 @@ async function batch(old,limit,all=catalogue(),get=download,infer=screen,log=con
  for(const m of queue){
   const prev=records.get(m.key),attempted=new Date().toISOString();
   const {rows,success,failed}=await D.search(m,get,S.dateOf);
-  const prior=prev?.rows||[];
-  for(const o of rows)o.pixels=prior.find(a=>a.hash===o.hash)?.pixels??null;
+  const prior=(prev?.rows||[]).map(o=>o.detector===13?o:{...o,pixels:null});
+  for(const o of rows){o.pixels=prior.find(a=>a.hash===o.hash)?.pixels??null;if(o.pixels!=null)o.detector=13}
   const picked=D.select([...rows,...prior]);
   let missed=0;
   for(const o of picked.filter(o=>o.pixels==null&&/\.jpe?g$/i.test(o.img)).slice(0,3)){
-   try{o.pixels=await infer(o)}catch(e){if(e.message==='rate')throw e;missed++}
+   try{o.pixels=await infer(o);if(o.pixels!=null)o.detector=13}catch(e){if(e.message==='rate')throw e;missed++}
   }
   good+=success;
   records.set(m.key,{key:m.key,attempted,checked:success?attempted:prev?.checked||null,success,failed,missed,rows:D.select(picked)});
