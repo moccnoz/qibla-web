@@ -36,24 +36,32 @@ async function download(url,image=false){
  return image?buf:JSON.parse(buf)
 }
 let w10,w11;
-function classify(buf){
+function quick16(buf){
  if(buf[0]!==255||buf[1]!==216)throw Error('jpeg');
  const rgb=execFileSync('magick',['-limit','memory','96MiB','-limit','disk','0','-limit','width','2048','-limit','height','2048','jpeg:-','-auto-orient','-resize','480x480>','-colorspace','sRGB','-depth','8','ppm:-'],{input:buf,timeout:10000,stdio:['pipe','pipe','ignore']});
  const [head,w,h]=rgb.subarray(0,64).toString('latin1').match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
  const im=V.frame(rgb.subarray(head.length),+w,+h),scene=A.infer(im,V.predict(im,w10??=readJs('weights10')),w11??=readJs('weights11'));
  const r=require('./niche14.js').refine(A,im,R.predict(V,im,w10,scene));
+ return r
+}
+function classify(buf,r=quick16(buf)){
  return Number(r.rows.length>0)+2*Number(r.x!=null||r.x13!=null)
 }
 function scan15(buf){
- const pixels=classify(buf);
+ const r=quick16(buf),pixels=classify(buf,r);
  const weights=process.env.QIBLE_DINO15||path.join(require('node:os').homedir(),'.cache','qible','dino15.onnx');
  if(!fs.existsSync(weights))return {pixels,detector:14};
  const script=path.join(__dirname,fs.existsSync(file('../tools/dino15.py'))?'../tools':'../../tools','dino15.py');
- const x=JSON.parse(execFileSync('python3',['-B',script,'--stdin',weights],{
+ const raw=execFileSync('python3',['-B',script,'--tokens',weights],{
   input:buf,timeout:30000,env:{...process.env,OPENBLAS_NUM_THREADS:'1'},stdio:['pipe','pipe','pipe']
- }));
- if(x!==null&&(!Number.isFinite(x)||x<0||x>1))throw Error('niche');
- return {pixels:(pixels&1)+2*Number(x!=null),detector:15,niche15:x}
+ });
+ if(raw.length!==576*384*4)throw Error('tokens');
+ const z=new Float32Array(577*384);
+ new Uint8Array(z.buffer,384*4).set(raw);
+ const peak=require('./probe15.js').locate(z,{...require('./head15.json'),threshold:-Infinity});
+ const P=require('./probe16.js'),q=P.decide(peak,P.measure(z,require('./head16.json'),peak,r.rows),r.x);
+ q.lines=r.rows.filter((_,i)=>q.keep[i]);
+ return {pixels:Number(q.lines.length>0)+2*Number(q.x!=null),detector:16,probe16:q}
 }
 async function screen(o){
  if(!D.safe(o)||!/\.jpe?g$/i.test(o.img))return null;
@@ -69,11 +77,11 @@ async function batch(old,limit,all=catalogue(),get=download,infer=screen,log=con
  for(const m of queue){
   const prev=records.get(m.key),attempted=new Date().toISOString();
   const {rows,success,failed}=await D.search(m,get,S.dateOf);
-  const prior=(prev?.rows||[]).map(o=>[14,15].includes(o.detector)?o:{...o,pixels:null});
+  const prior=(prev?.rows||[]).map(o=>[14,15,16].includes(o.detector)?o:{...o,pixels:null});
   for(const o of rows){
    const p=prior.find(a=>a.hash===o.hash);
    o.pixels=p?.pixels??null;
-   if(o.pixels!=null){o.detector=p.detector;if(p.detector===15)o.niche15=p.niche15}
+   if(o.pixels!=null){o.detector=p.detector;if(p.detector===15)o.niche15=p.niche15;if(p.detector===16)o.probe16=p.probe16}
   }
   const picked=D.select([...rows,...prior]);
   let missed=0;

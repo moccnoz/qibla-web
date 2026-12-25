@@ -17,8 +17,8 @@ const radar12=(()=>{
    for(const o of s.rows){
     if(!D.safe(o)||o.key!==s.key||hashes.has(o.hash))return false;
     hashes.add(o.hash);
-    const {key,title,by,hash,url,img,date,license,link,method,review,f,floor,front,pixels,detector,niche15}=o;
-    rows.push({key,title,by,hash,url,img,date,license,link,method,review,f,floor,front,pixels,detector,niche15})
+    const {key,title,by,hash,url,img,date,license,link,method,review,f,floor,front,pixels,detector,niche15,probe16}=o;
+    rows.push({key,title,by,hash,url,img,date,license,link,method,review,f,floor,front,pixels,detector,niche15,probe16})
    }
    records.set(s.key,{...s,rows})
   }

@@ -26,6 +26,12 @@ const Discovery12=(()=>{
   return 12742000*Math.asin(Math.min(1,Math.hypot(Math.sin((g.lat-m.lat)*r/2),Math.cos((g.lat+m.lat)*r/2)*Math.sin((g.lon-m.lng)*r/2))))
  }
  function safe(o){
+  if(o?.detector===16){
+   const q=o.probe16,f=v=>Number.isFinite(v)&&v>=0&&v<=1;
+   if(!q||![q.x,q.reviewX].every(x=>x===null||f(x))||q.x!=null&&q.reviewX!=null||!f(q.peakY)||![q.context16,q.score15].every(Number.isFinite))return false;
+   if(!Array.isArray(q.keep)||q.keep.length>3||!q.keep.every(x=>typeof x==='boolean')||!Array.isArray(q.lines)||q.lines.length!==q.keep.filter(Boolean).length||!q.lines.every(l=>Array.isArray(l)&&l.length===4&&l.every(f)))return false;
+   if(o.pixels!==Number(q.lines.length>0)+2*Number(q.x!=null))return false
+  }
   if(o?.detector===15&&(o.niche15!==null&&(!Number.isFinite(o.niche15)||o.niche15<0||o.niche15>1)||!!(o.pixels&2)!==(o.niche15!=null)))return false;
   if(!o||o.review!=='candidate'||!['category','room','near'].includes(o.method)||!/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#"<>\\]+$/.test(o.url)||!E.photo(o.img)||!(/^[a-f0-9]{40}$/.test(o.hash)))return false;
   if(typeof o.date!=='string'||typeof o.floor!=='boolean'||typeof o.front!=='boolean'||!o.title||!o.by||![o.title,o.by,o.license].every(s=>typeof s==='string'&&s===clean(s))||!(/^(CC BY(-SA)? [1-4]\.0|CC0( 1.0)?|Public domain)$/i.test(o.license)))return false;

@@ -64,11 +64,14 @@ def locate(data,m):
     px=np.average(grid,weights=weights.sum(axis=0))
     return [round(px,5),round(float(grid[y]),5),round(float(v[y,x]),5)]
 if __name__=='__main__':
-    if sys.argv[1]=='--stdin':
+    if sys.argv[1] in ('--stdin','--tokens'):
         s=model(sys.argv[2])
         with Image.open(sys.stdin.buffer,formats=['JPEG']) as im:
             if max(im.size)>2048: raise ValueError('Oversize')
             z=features(s,im)
+        if sys.argv[1]=='--tokens':
+            sys.stdout.buffer.write(z.astype('<f4').tobytes())
+            sys.exit(0)
         head=read(dist/'head15.json')
         x,y,score=locate(z/np.linalg.norm(z,axis=2,keepdims=True),head)
         print(json.dumps(x if score>=head['threshold'] else None))

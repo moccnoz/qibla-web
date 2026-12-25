@@ -45,7 +45,7 @@ function startLab(p,initialMode=0){
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';
- Object.assign(work,{index,sample,pred10:null,assisted11:false,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
+ Object.assign(work,{index,sample,niche16:false,pred10:null,assisted11:false,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
  work.changed=false;if(redraw)renderLab()
 }
 function renderLab(){
@@ -75,7 +75,7 @@ function renderLab(){
  const upload=$('#fromdevice');if(upload)upload.onchange=()=>loadLocal(upload.files[0]);
  labNode.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>{
   work[i.dataset.key]=i.type==='checkbox'?i.checked:i.type==='number'&&i.value!==''?Number(i.value):i.value;
-  if(!['confirmed','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(['f','side'].includes(i.dataset.key))inspection10.render()}
+  if(!['confirmed','niche16','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(['f','side'].includes(i.dataset.key))inspection10.render()}
   recalc()
  });
  recalc();
@@ -114,6 +114,7 @@ function photoInputs(){
 }
 function commonInputs(){
  const w=work;return `<div class="lab-fields pair">${lbl(T('Çekim / ölçüm','Observed'),`<input data-key="date" type="date" value="${esc(w.date||'')}">`)}${lbl(T('Kaynak','Source'),`<input data-key="source" type="url" value="${esc(w.source||'')}" placeholder="https://…">`)}</div>
+ ${w.mode===0&&!w.side?check('niche16',T('Mavi çizgi mihrap duvarında. Duvara dik yönü haritadan bağımsız kontrol edip bina yönü alanına girdim.','The blue line marks the mihrab wall. I independently verified its normal and entered the bearing.')):''}
  ${check('confirmed',T('Yapıyı, kuzey referansını ve mihrabın hangi tarafta olduğunu kontrol ettim.','I checked the site, true north and direction of the mihrab.'))}
  <button class="primary" id="saveLab" data-a="lab-save">${ic('bookmark',17)}${T('Ölçümü kaydet','Save reading')}</button><div id="save-message" role="status"></div>`
 }
@@ -127,7 +128,7 @@ function directView(){
 function recordsView(p){
  let list=archiveFor(p);
  return `<div class="reader"><h3>${T('İç mekan kayıtları','Interior readings')}</h3><p>${T('Kayıtlar bu tarayıcıda tutulur. Farklı tarihlerdeki halı düzenleri değişmiş olabilir.','Records are local. Carpet layouts can change over time.')}</p>
- ${confidence11(p)}${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${format(r.axis)} ± ${format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
+ ${confidence11(p)}${compareView16(p)}${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${format(r.axis)} ± ${format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
  ${lb('mode:0',ic('plus',17)+T('Fotoğrafı incele','Measure photo'),'subaction')}${lb('mode:1',ic('compass',17)+T('Ölçüm gir','Field reading'),'subaction')}</div>`
 }
 
@@ -215,7 +216,7 @@ function saveReading(){
  if(!w.date||w.date>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}))return msg(T('Geçerli bir çekim veya ölçüm tarihi gir.','Enter a valid observation date.'));
  if(w.source&&!validUrl(w.source))return msg(T('Kaynak adresini kontrol et.','Check source URL.'));
  const source=validUrl(w.source),item={...a,confirmed:true,date:w.date,source,note:w.note||'',flip:w.flip,ts:Date.now(),reference:baseBearing(w.p)};
- if(w.mode===0)Object.assign(item,{lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url,assisted:!!w.assisted11});
+ if(w.mode===0)Object.assign(item,{niche16:!!w.niche16&&!w.side,lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url,assisted:!!w.assisted11});
  else Object.assign(item,{direct:w.direct,row:!!w.row});
  const list=archiveFor(w.p);
  if(list.some(s=>item.hash&&item.hash===s.hash||item.video&&item.video===s.video||item.original&&item.original===s.original||item.lines&&s.lines&&source&&(canonical(source)||source)===(canonical(s.source)||s.source)||item.date===s.date&&item.axis===s.axis&&source===s.source))return msg(T('Bu kaynak zaten kayıtlı. Yenilemek için önce eski kaydı kaldır.','Already recorded. Remove the previous entry to replace it.'));
@@ -223,7 +224,7 @@ function saveReading(){
  w.mode=2;renderLab()
 }
 function methodExport(p){
- const r={version:5,mosque:p.n,id:dbKey(p),location:[p.lat,p.lng],qibla:p.q,outer:baseBearing(p),tolerance:tol,records:archiveFor(p),result:resultFor(p),legacy:getInteriorEvidenceList(p),method:'True north clockwise degrees. Vertical vanishing point, plane intersection, median of row rotations. Sensitivity, not a statistical interval.'};
+ const r={version:6,comparison16:Optics.compare16(archiveFor(p),p.baseAxis),mosque:p.n,id:dbKey(p),location:[p.lat,p.lng],qibla:p.q,outer:baseBearing(p),tolerance:tol,records:archiveFor(p),result:resultFor(p),legacy:getInteriorEvidenceList(p),method:'True north clockwise degrees. Vertical vanishing point, plane intersection, median of row rotations. Sensitivity, not a statistical interval.'};
  const a=document.createElement('a');a.download='qible-saf-'+p.id+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
@@ -322,7 +323,7 @@ document.addEventListener('click',e=>{
  if(act==='example'){w.local.forEach(u=>URL.revokeObjectURL(u));if(dlg.open)dlg.close();moveTo(6);startLab(selectedPlace())}
  if(act==='mode'){
  if(+id===w.mode)return;
- w.mode=+id;w.confirmed=false;w.flip=false;w.note='';
+ w.mode=+id;w.niche16=false;w.confirmed=false;w.flip=false;w.note='';
  if(w.mode===1){w.source='';w.date='';w.row=false;w.direct='';w.directErr=''}
  if(w.mode===0){const o=w.photos[w.index];w.source=o?.url||'';w.date=o?.date?.match(/^\d{4}-\d\d-\d\d$/)?.[0]||''}
  renderLab()
@@ -385,6 +386,7 @@ function interiorMark(p,r){
  return `<g transform="rotate(${e.axis})"><path d="M0 0V${-r*.83}" stroke="var(--paper)" stroke-width="5"/><path d="M0 0V${-r*.83}" stroke="${c}" stroke-width="2.8"/><rect x="-5" y="${-r*.83-5}" width="10" height="10" rx="2" fill="${c}" stroke="var(--paper)" stroke-width="1.6"/></g>`
 }
 function clearConfirm(){
+ work.niche16=false;const n=labNode.querySelector('[data-key=niche16]');if(n){n.checked=false;n.disabled=!!work.side}
  work.confirmed=false;const c=labNode.querySelector('[data-key=confirmed]');if(c)c.checked=false
 }
 function zoomPhoto(){
@@ -449,4 +451,19 @@ function floorPlan14(w){
   ctx.strokeStyle='#0007';ctx.lineWidth=7;ctx.stroke();
   ctx.strokeStyle=lineColor(i+2);ctx.lineWidth=3.6;ctx.stroke()
  })
+}
+function compareView16(p){
+ const c=Optics.compare16(archiveFor(p),p.baseAxis);
+ const hint=c.reason==='single'?T('Farklı günlerde çekilmiş en az iki fotoğrafta safı işaretle ve mihrap duvarının yönünü doğrula.','Mark rows and confirm the front wall bearing on at least two different days.'):
+ c.reason==='conflict'?T('Kayıtlar çelişiyor. Duvar yönünü ve safları kontrol et.','Conflicting readings. Check wall and rows.'):
+ T('Ölçüleri ve referansları kontrol et.','Check measurements and references.');
+ const metric=(name,n)=>`<dt>${name}</dt><dd>${n}</dd>`;
+ return `<section class="panel15 compare16"><strong>${T('Mihrap, saf ve bina','Mihrab, rows and building')}</strong> · ${c.groups} ${T('grup','groups')}
+ ${c.reason!=='compared'?`<p>${hint}</p>`:`<dl>
+ ${metric(T('Mihrap duvarına dik','Wall normal'),format(c.wall)+' ±'+format(c.wallWidth))}
+ ${metric(T('Saf yönü','Prayer direction'),format(c.rows)+' ±'+format(c.rowWidth))}
+ ${metric(T('Saf − mihrap','Rows − wall'),signed(c.rowWall))}
+ ${metric(T('Saf − bina','Rows − building'),signed(c.rowOuter))}
+ ${metric(T('Mihrap − bina','Wall − building'),signed(c.wallOuter))}
+ </dl><p>${T('Bina ekseni 180° aralıkla değerlendirilir. Artı değer saat yönündedir.','Building axis modulo 180°. Positive values are clockwise.')}</p>`}</section>`
 }

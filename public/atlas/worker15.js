@@ -1,5 +1,5 @@
 // Download verified engine and weights before accepting any pixels.
-importScripts('probe15.js');
+importScripts('probe15.js','probe16.js');
 const base='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
 async function checked(url,hash){
  const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000),cache:'force-cache'});
@@ -9,7 +9,7 @@ async function checked(url,hash){
  return bytes
 }
 async function init(){
- const [model,head]=await Promise.all(['dino15.json','head15.json'].map(f=>fetch(f).then(r=>r.json())));
+ const [model,head,second]=await Promise.all(['dino15.json','head15.json','head16.json'].map(f=>fetch(f).then(r=>r.json())));
  const [js,mjs,wasm,weights]=await Promise.all([
   checked(base+'ort.wasm.min.js','65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d'),
   checked(base+'ort-wasm-simd-threaded.mjs','30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8'),
@@ -27,9 +27,10 @@ async function init(){
   onmessage=async({data})=>{
    try{
     const x=new Float32Array(3*336*336);
-    for(let i=0;i<336*336;i++)for(let c=0;c<3;c++)x[c*336*336+i]=(data[i*4+c]/255-[.485,.456,.406][c])/[.229,.224,.225][c];
+    for(let i=0;i<336*336;i++)for(let c=0;c<3;c++)x[c*336*336+i]=(data.pixels[i*4+c]/255-[.485,.456,.406][c])/[.229,.224,.225][c];
     const result=await model.run({pixel_values:new ort.Tensor('float32',x,[1,3,336,336])});
-    postMessage({result:Probe15.locate(result.last_hidden_state.data,head)})
+    const tokens=result.last_hidden_state.data,peak=Probe15.locate(tokens,{...head,threshold:-Infinity});
+    postMessage({result:Probe16.decide(peak,Probe16.measure(tokens,second,peak,data.rows),data.x14)})
    }catch{postMessage({error:'analysis'})}
   };
   postMessage({ready:true})

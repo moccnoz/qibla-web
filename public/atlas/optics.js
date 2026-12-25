@@ -120,5 +120,22 @@ const Optics=(()=>{
   const axis=wrap(origin+mid);
   return {...base,axis,gap:Math.abs(diff(axis,q)),groups:n,score,reason:field?'field':'agreement',width,spread,drift}
  }
- return {wrap,diff,ax,solve,evaluate,project,med,groups,combine,plan:o=>project(o,0,0,true)}
+ // A marked front wall has a directed normal only after external confirmation.
+ // The building footprint is axial. Never pick its facing using the target bearing.
+ function compare16(items,outer){
+  const photos=items.filter(o=>o?.niche16&&o.lines?.length>=4&&!o.side);
+  const count=groups(photos).length;
+  const stop=reason=>({groups:count,reason});
+  if(!Number.isFinite(outer)||photos.some(r=>!r.confirmed||r.unstable||!(r.hash||r.original||r.video||r.source)||
+   !Number.isFinite(r.ref)||!Number.isFinite(r.err)||r.err<=0||!Number.isFinite(r.delta)||
+   Math.abs(diff(r.axis,r.ref+(r.flip?180:0)+r.delta))>.001))return stop('invalid');
+  if(count<2)return stop('single');
+  const rows=combine(photos,0,90);
+  const wall=combine(photos.map(r=>({...r,axis:wrap(r.ref+(r.flip?180:0)),uncertainty:r.err})),0,90);
+  if([rows,wall].some(o=>o.kind==='conflict'))return stop('conflict');
+  if(rows.axis==null||wall.axis==null)return stop('wide');
+  return {groups:count,reason:'compared',wall:wall.axis,wallWidth:wall.width,rows:rows.axis,rowWidth:rows.width,
+   rowWall:diff(rows.axis,wall.axis),rowOuter:ax(rows.axis-outer),wallOuter:ax(wall.axis-outer)}
+ }
+ return {compare16,wrap,diff,ax,solve,evaluate,project,med,groups,combine,plan:o=>project(o,0,0,true)}
 })();
