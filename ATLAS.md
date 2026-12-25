@@ -1,6 +1,28 @@
-# Qible Atlas 9
+# Qible Atlas 10
 
 Yeni arayüz public/atlas altında çalışır. Kök sayfa, Türkçe ve İngilizce girişler ile 487 kayıtlık özgün veri paketi korunur. Giriş kartında yeni atlasa geçiş bağlantısı bulunur.
+
+## V10 · Görüntü analizi
+
+Araçlar → Görüntü analizi. Kısayollar `/atlas/#1-15-goruntu` ve `/atlas/#1-15-paris`. Örneğe dokunun, Çizgileri dene ile laboratuvara aktarın. İki düşeyi, duvarı ve her safı kontrol edin. Önerilen mavi duvarı iki noktayla yeniden çizin. Tarih, odak, kuzey referansı ve yön onayı gerekir. Arşiv, harita ve kesit mevcut doğrulanmış kayıt akışını kullanır. Cihazdaki fotoğraflar tarayıcıda işlenir. Kaynağın piksel okumaya izin vermediği uzak dosyalarda elle işaretleme kullanılabilir.
+
+**Kapsam**. V9'dan dondurulan 67 İstanbul fotoğrafı yedi yapıdan geldi. Paris için Wikimedia Commons [ibadet salonu](https://commons.wikimedia.org/wiki/Category:Prayer_hall_of_the_Grand_Mosque_of_Paris) kategorisindeki 22 fotoğraf ve OSM way 437812893 kullanıldı. Paris tek bir yapıdır. Haftalık aday taraması bağımsız kalır. Yeni adaylar fotoğraf açıldığında cihazda analiz edilir. Test, fotoğrafın dosya kimliğiyle eşleşen kayıt için saklanmış sınama çıktısını kullanır.
+
+| Grup | Hedef | Eşleşme / öneri | Eşleşme / görünen | Hedef yokken öneri |
+|---|---|---:|---:|---:|
+| İstanbul | İlk halı şeridi | 16/27 | 16/23 | 7 |
+| İstanbul | Ana mihrap merkezi | 10/26 | 10/24 | 13 |
+| Paris | İlk halı şeridi | 4/5 | 4/13 | 1 |
+| Paris | Ana mihrap merkezi | 5/12 | 5/7 | 7 |
+
+Referanslar tek değerlendiricinin yaklaşık görsel işaretleridir. İlk işaretler yeniden gözden geçirildi. İstanbul geliştirme kümesidir. Her caminin tahminleri diğer altı camiden öğrenilen ağırlıklarla hesaplandı. Eşikler İstanbul sonuçlarına göre ayarlandı. Paris eğitimde ve eşik seçiminde kullanılmadı. Aynı yapının farklı kareleri ilişkili olabilir. Halıda ilk çizginin eğimi ±3° ve karenin orta dikeyindeki yüksekliği görüntü boyunun ±%4'ü içinde olmalıdır. Örnek bantlar tam sayım içermez. Ana niş için yatay tolerans genişliğin ±%12'sidir. Modelin mihrap önerdiği karelerde her zaman merkezi seçmek İstanbul'da 8, Paris'te 5 eşleşme verir. Paris'te merkez varsayımına üstünlük gösterilemedi. Simetrik kapılar, balkonlar ve ters açı yanıltabilir.
+
+**Geometri**. Piksel düzeyinde parlaklık ve renk farkı çizgi izdüşümleri, yön gradyanı histogramları, iki taraflı simetri ve sınıf dengeli ridge regresyonu kullanılır. 17 yatay konum taranır. Mor çizgi yatay niş konumunu gösterir. Merkeze göre yatay bakış ofseti, odak ve yatay uzaklıktan bulunur. Olası duvar normali, iki düşeyden yerçekimi doğrultusunu ve üçüncü çizgiden duvar teğetini kestirir. Kameraya göre işaretli sapma ön duvar varsayımına bağlıdır. ± değeri simülasyon duyarlılığıdır. Gerçek azimut ve yerinde ölçülmüş doğruluk bu sette bulunmuyor. Fiziksel doğrulama öncesinde mihrap ya da kıble hükmü vermeyin.
+
+**Tekrar üretim**. Node 22+ ve ImageMagick 7.1.1-43 ile çalışır. `public/atlas/samples10.json` içindeki img küçük resimlerini id.jpg adıyla ayrı dizine yerleştirin. `tools/frames10.json` tam giriş dosyasının SHA-256 değerini denetler. Wikimedia küçük resimleri yeniden oluşturursa dosya değişebilir. `tools/labels10.json` referans ölçülerini içerir. `node tools/train10.cjs /dosyalar --istanbul` yalnız geliştirme grubunu çalıştırır. `node tools/train10.cjs /dosyalar` modeli eğitir, ağırlıkları ve sonuçları yeniler. İki çevrimdışı örnek orijinal Commons küçük resimleridir, çizgiler ayrı bir katmandır.
+
+- [Şehzade Camii · Dosseman](https://commons.wikimedia.org/wiki/File:%C5%9Eehzade_Mosque_mihrab_and_minbar_in_2008_0921.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [Paris Büyük Camii · Zairon](https://commons.wikimedia.org/wiki/File:Paris_Grande_Mosqu%C3%A9e_Innen_Gebetsraum_1.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 ## Yerel deneme
 
@@ -10,6 +32,7 @@ Repo kökünde Node 22 veya üzeri ve Python 3 ile çalıştırın.
 node tests/atlas.cjs
 node tests/harvest.cjs
 node tests/optics.cjs
+node tests/vision.cjs
 node tests/sources.cjs
 python3 -m http.server 8080 --directory public --bind 127.0.0.1
 ```

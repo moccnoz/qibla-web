@@ -15,6 +15,7 @@ function synth(theta,tilt,roll,f){
 let count=0;
 for(const theta of [-36,-20,-9,0,8,22,35])for(const tilt of [0,3,7,11])for(const roll of [-9,0,6])for(const f of [17,23,26]){
  const o=synth(theta,tilt,roll,f);
+ const tiltWall=project({...o,lines:[...o.lines.slice(0,2),o.lines[3],o.lines[2]]});assert.ok(Math.abs(tiltWall.wallYaw-theta)<1e-6);
  const r=project(o);assert.ok(Math.abs(r.delta-theta)<1e-6);count++;
 }
 let example=synth(8,7,0,23);assert.ok(Math.abs(solve(example).axis-156)<1e-5);assert.ok(Math.abs(solve({...example,flip:true}).axis-336)<1e-5);

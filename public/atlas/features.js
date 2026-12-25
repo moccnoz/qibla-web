@@ -9,7 +9,7 @@ function tools5(){
  const entries=[
   ['geo','center','Konumum','My location'],['satellite','layers','Uydu görünümü','Satellite view'],['heat','angle','Sapma yoğunluğu','Deviation map'],['compass','compass','Canlı pusula','Live compass'],
   ['compare','compare','Şehir karşılaştır','Compare cities'],['history','building','Tarihsel analiz','History'],['leader','analysis','Şehir sıralaması','City rankings'],['lab','scan','İstatistikler','Insights'],
-  ['classic','map','Tüm araçlar','All tools'],['export','share','Rapor ve paylaşım','Reports & sharing']
+  ['vision10','photo','Görüntü analizi','Image analysis'],['classic','map','Tüm araçlar','All tools'],['export','share','Rapor ve paylaşım','Reports & sharing']
  ];
  dlg.innerHTML=`<div class="dialogbody"><div class="row"><h2>${T('Araçlar','Tools')}</h2>${ib('close','x',T('Kapat','Close'))}</div><div class="toolset5">${entries.map(([key,img,t,e])=>el('feature:'+key,ic(img,20)+T(t,e)+(featureState[key]?' ✓':''),'')).join('')}</div><div class="toolfoot5">${T('Görünür alandaki kayıtlar','In view')} · ${inFrame().length}</div><div class="toolset5">${['CSV','GeoJSON'].map(ext=>el('feature:'+ext,ic('share',17)+ext,'')).join('')}</div></div>`;
  dlg.showModal()
@@ -38,6 +38,7 @@ document.addEventListener('click',e=>{
  if(a==='tools5')return tools5();
  if(a==='cut5'){dlg.close();orbitUI.flip(true,true);return}
  if(a!=='feature')return;
+ if(k==='vision10')return inspection10.show('ist');
  if(k==='leader')return showBoard8();
  if(k==='export')return showReport8();
  if(k==='compass')return compass7();

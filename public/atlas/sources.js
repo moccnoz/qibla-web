@@ -166,6 +166,7 @@ document.addEventListener('click',async e=>{
 });
 function applyDeep(target){
  if(target!=='3d'&&orbitUI.active)orbitUI.flip(false);
+ if(target==='goruntu'||target==='paris')return inspection10.show(target==='paris'?'par':'ist');
  if(target==='siralama')return showBoard8();
  if(target==='rapor')return showReport8();
  if(target==='pusula')return compass7();

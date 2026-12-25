@@ -37,15 +37,19 @@ function startLab(p,initialMode=0){
  if(prior&&Date.now()-prior.at<86400000)for(const x of prior.rows||[]){
  if(!photos.some(o=>o.url===x.url)&&Evidence9.photo(String(x.img).split('?')[0]))photos.push(x)
  }
+ if(dbKey(p)==='way:437812893'&&!inspection10.paris(p).length){
+  const w=work;inspection10.read().then(()=>{if(work!==w)return;feed9.merge(w);if(w.index<0&&w.photos.length&&w.mode===0)pickPhoto(0);else if(w.mode===3&&$('#candidates'))$('#candidates').innerHTML=cards4()}).catch(()=>{})
+ }
  feed9.merge(work);if(photos.length)pickPhoto(0,false);work.mode=initialMode;
  renderLab();if(!labNode.open)labNode.showModal();feed9.start()
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';
- Object.assign(work,{index,sample,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
+ Object.assign(work,{index,sample,pred10:null,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
  work.changed=false;if(redraw)renderLab()
 }
 function renderLab(){
+ inspection10.cancel();
  const {p,mode}=work;
  if(typeof location!=='undefined'&&/-(saf|kaynak)$/.test(location.hash))history.replaceState({},'','#'+(selected+1)+'-'+tol+(mode===3?'-kaynak':'-saf'));
  labNode.innerHTML=`<header class="lab-header"><div class="labbrand"><i>${ic('scan',23)}</i><div><small>${esc(p.n)}</small><h2 tabindex="-1" autofocus>${labName()}</h2></div></div>
@@ -61,15 +65,17 @@ function renderLab(){
  const photo=$('#sourcephoto');
  if(photo){work.w=0;work.h=0;work.zoom=false;}
  if(photo){
-  photo.onload=()=>{if(photo.isConnected&&work){work.w=photo.naturalWidth;work.h=photo.naturalHeight;drawMarks();recalc()}};
-  photo.onerror=()=>{if(!photo.isConnected||!work)return;$('#drawing').innerHTML=`<p>${T('Görsel açılamadı. Başka bir kaynak seç.','Image unavailable. Try another source.')}</p>`};
+  photo.onload=()=>{if(photo.isConnected&&work){work.w=photo.naturalWidth;work.h=photo.naturalHeight;drawMarks();recalc();inspection10.start(photo)}};
+  photo.onerror=()=>{if(!photo.isConnected||!work)return;
+   if(photo.src.startsWith('https://thumb.wikimedia.org/')){photo.src=photo.src.replace('thumb.wikimedia.org','upload.wikimedia.org');return}
+   $('#vision10').hidden=true;$('#drawing').innerHTML=`<p>${T('Görsel açılamadı. Başka bir kaynak seç.','Image unavailable. Try another source.')}</p>`};
   if(photo.complete&&photo.naturalWidth)photo.onload();
   $('#marks').onclick=markPoint
  }
  const upload=$('#fromdevice');if(upload)upload.onchange=()=>loadLocal(upload.files[0]);
  labNode.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>{
   work[i.dataset.key]=i.type==='checkbox'?i.checked:i.type==='number'&&i.value!==''?Number(i.value):i.value;
-  if(!['confirmed','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key)}
+  if(!['confirmed','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(['f','side'].includes(i.dataset.key))inspection10.render()}
   recalc()
  });
  recalc();
@@ -92,7 +98,7 @@ function photoView(){
  const {photos,index,p}=work,o=photos[index];
  return `${o?`<div id="drawing"><div class="frame"><img id="sourcephoto" src="${esc(o.img)}" alt="${esc(photoTitle(o))}" draggable="false"><svg id="marks" role="img" aria-label="${T('Ölçüm çizgileri','Measurement lines')}"></svg></div></div>
  <div class="source-caption">${o.url?link(o.url,esc(o.by||(o.local?via(o.url):'Commons'))):esc(photoTitle(o))} ${o.license?' · '+(o.link?link(o.link,esc(o.license)):esc(o.license)):''} ${o.date?' · '+esc(o.date):''}${work.sample?' · '+T('Arşiv örneği','Archive sample'):''}</div>
- <div id="quickRead"></div><div id="lineTools">${lineTools()}</div>`:`<div class="no-photo">${ic('scan',46)}<h3>${T('Safları gösteren bir kare seç','Select a photo of prayer rows')}</h3><p>${T('Mihrap duvarı, iki dik kenar ve halı şeritleri aynı karede görünmeli.','Look for a front wall, two vertical edges and the carpet rows.')}</p></div>`}
+ <div id="vision10" role="status"></div><div id="quickRead"></div><div id="lineTools">${lineTools()}</div>`:`<div class="no-photo">${ic('scan',46)}<h3>${T('Safları gösteren bir kare seç','Select a photo of prayer rows')}</h3><p>${T('Mihrap duvarı, iki dik kenar ve halı şeritleri aynı karede görünmeli.','Look for a front wall, two vertical edges and the carpet rows.')}</p></div>`}
  <div id="strip">${sourceList()}</div><div class="lab-tools">${lb('discover',ic('search',17)+T('Commons’ta tara','Find on Commons'),'subaction')}${lb('upload',ic('photo',17)+T('Fotoğraf seç','Open photo'),'subaction')}</div>
  <input type="file" id="fromdevice" hidden accept="image/png,image/webp,image/jpeg"><div id="lab-status" role="status"></div>
  <div class="tip">${T('Aday görselleri cami adı, çekim tarihi ve mihrap konumuyla karşılaştır. Yerel fotoğraflar cihazında işlenir.','Verify the mosque, date and mihrab. Local photos stay on your device.')} ${link('https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+encodeURIComponent((p.wiki.en||p.n)+' interior '+loc5(p)),T('Kaynakları aç ↗','Open sources ↗'))}</div>
@@ -139,10 +145,10 @@ function drawMarks(){
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const r=Math.max(w,h)*.006;
  const spot=(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${lineColor(i)}" stroke="#17181e" stroke-width="${r*.26}"/>`;
- svg.innerHTML=lines.map(([x,y,a,b],i)=>`<g opacity="${i===which?1:.85}"><path d="M${x} ${y}L${a} ${b}" stroke="#0005" stroke-width="${r*.94}"/><path d="M${x} ${y}L${a} ${b}" stroke="${lineColor(i)}" stroke-width="${r*(i===which?.61:.44)}" ${i<2?`stroke-dasharray="${r*2} ${r}"`:''}/>${spot(x,y,i)}${spot(a,b,i)}</g>`).join('')+(tmp?spot(...tmp,which):'');
+ svg.innerHTML=inspection10.marks()+lines.map(([x,y,a,b],i)=>`<g opacity="${i===which?1:.85}"><path d="M${x} ${y}L${a} ${b}" stroke="#0005" stroke-width="${r*.94}"/><path d="M${x} ${y}L${a} ${b}" stroke="${lineColor(i)}" stroke-width="${r*(i===which?.61:.44)}" ${i<2?`stroke-dasharray="${r*2} ${r}"`:''}/>${spot(x,y,i)}${spot(a,b,i)}</g>`).join('')+(tmp?spot(...tmp,which):'');
 }
 function updateMarks(){
- $('#lineTools').innerHTML=lineTools();drawMarks();recalc()
+ $('#lineTools').innerHTML=lineTools();drawMarks();recalc();inspection10.render()
 }
 function markPoint(e){
  const w=work,rect=$('#marks').getBoundingClientRect(),pt=[(e.clientX-rect.left)*w.w/rect.width,(e.clientY-rect.top)*w.h/rect.height].map(x=>Math.round(x*10)/10);
@@ -169,6 +175,7 @@ function recalc(){
  let a=null,issue='';
  if(w.mode===0&&w.index>=0){
   if(w.tmp||w.lines.length<4||w.which>=w.lines.length)issue=T('İki düşey, bir duvar ve en az bir saf çiz.','Mark two verticals, a wall and a row.');
+  else if(w.lines[2]===w.autoWall10)issue=T('Mavi çizgiyi kontrol et. Duvarı seç ve mihrap duvarına paralel iki noktayı işaretle.','Check the blue line. Select Wall and mark two points parallel to the mihrab wall.');
   else if(!w.f)issue=T('35 mm eşdeğer odak uzaklığı gerekli.','35 mm equivalent focal length required.');
   else if(w.w)try{a=Optics.solve(w)}catch(e){issue=({input:T('Odak 12–250 mm, yön 0–360° ve hata 0,1–90° olmalı.','Check lens, bearing and error.'),length:T('Daha uzun çizgiler seç.','Use longer lines.'),vertical:T('İki ayrı düşey kenar seç.','Choose distinct vertical edges.')})[e.message]||T('Perspektif çözülemedi. Çizgileri kontrol et.','Unstable geometry. Check lines.')}
  }else if(w.mode===1){
@@ -199,7 +206,7 @@ function persistLab(list){
 }
 function saveReading(){
  const w=work,o=w.photos[w.index],a=w.result;
- if(!w.confirmed||!a||a.unstable)return;
+ if(!w.confirmed||!a||a.unstable||w.mode===0&&w.lines[2]===w.autoWall10)return;
  const msg=t=>$('#save-message').textContent=t;
  if(!w.date||w.date>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}))return msg(T('Geçerli bir çekim veya ölçüm tarihi gir.','Enter a valid observation date.'));
  if(w.source&&!validUrl(w.source))return msg(T('Kaynak adresini kontrol et.','Check source URL.'));
