@@ -26,6 +26,7 @@ const Discovery12=(()=>{
   return 12742000*Math.asin(Math.min(1,Math.hypot(Math.sin((g.lat-m.lat)*r/2),Math.cos((g.lat+m.lat)*r/2)*Math.sin((g.lon-m.lng)*r/2))))
  }
  function safe(o){
+  if(o?.detector===15&&(o.niche15!==null&&(!Number.isFinite(o.niche15)||o.niche15<0||o.niche15>1)||!!(o.pixels&2)!==(o.niche15!=null)))return false;
   if(!o||o.review!=='candidate'||!['category','room','near'].includes(o.method)||!/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#"<>\\]+$/.test(o.url)||!E.photo(o.img)||!(/^[a-f0-9]{40}$/.test(o.hash)))return false;
   if(typeof o.date!=='string'||typeof o.floor!=='boolean'||typeof o.front!=='boolean'||!o.title||!o.by||![o.title,o.by,o.license].every(s=>typeof s==='string'&&s===clean(s))||!(/^(CC BY(-SA)? [1-4]\.0|CC0( 1.0)?|Public domain)$/i.test(o.license)))return false;
   if(o.link&&!E.credit(o.link)||o.date&&!validDate(o.date)||o.f!=null&&!(Number.isFinite(o.f)&&o.f>=12&&o.f<=250))return false;

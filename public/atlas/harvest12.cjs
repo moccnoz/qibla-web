@@ -44,9 +44,20 @@ function classify(buf){
  const r=require('./niche14.js').refine(A,im,R.predict(V,im,w10,scene));
  return Number(r.rows.length>0)+2*Number(r.x!=null||r.x13!=null)
 }
+function scan15(buf){
+ const pixels=classify(buf);
+ const weights=process.env.QIBLE_DINO15||path.join(require('node:os').homedir(),'.cache','qible','dino15.onnx');
+ if(!fs.existsSync(weights))return {pixels,detector:14};
+ const script=path.join(__dirname,fs.existsSync(file('../tools/dino15.py'))?'../tools':'../../tools','dino15.py');
+ const x=JSON.parse(execFileSync('python3',['-B',script,'--stdin',weights],{
+  input:buf,timeout:30000,env:{...process.env,OPENBLAS_NUM_THREADS:'1'},stdio:['pipe','pipe','pipe']
+ }));
+ if(x!==null&&(!Number.isFinite(x)||x<0||x>1))throw Error('niche');
+ return {pixels:(pixels&1)+2*Number(x!=null),detector:15,niche15:x}
+}
 async function screen(o){
  if(!D.safe(o)||!/\.jpe?g$/i.test(o.img))return null;
- return classify(await download(o.img,true))
+ return scan15(await download(o.img,true))
 }
 const schema='qible-commons/12';
 async function batch(old,limit,all=catalogue(),get=download,infer=screen,log=console.log){
@@ -58,12 +69,20 @@ async function batch(old,limit,all=catalogue(),get=download,infer=screen,log=con
  for(const m of queue){
   const prev=records.get(m.key),attempted=new Date().toISOString();
   const {rows,success,failed}=await D.search(m,get,S.dateOf);
-  const prior=(prev?.rows||[]).map(o=>o.detector===14?o:{...o,pixels:null});
-  for(const o of rows){o.pixels=prior.find(a=>a.hash===o.hash)?.pixels??null;if(o.pixels!=null)o.detector=14}
+  const prior=(prev?.rows||[]).map(o=>[14,15].includes(o.detector)?o:{...o,pixels:null});
+  for(const o of rows){
+   const p=prior.find(a=>a.hash===o.hash);
+   o.pixels=p?.pixels??null;
+   if(o.pixels!=null){o.detector=p.detector;if(p.detector===15)o.niche15=p.niche15}
+  }
   const picked=D.select([...rows,...prior]);
   let missed=0;
   for(const o of picked.filter(o=>o.pixels==null&&/\.jpe?g$/i.test(o.img)).slice(0,3)){
-   try{o.pixels=await infer(o);if(o.pixels!=null)o.detector=14}catch(e){if(e.message==='rate')throw e;missed++}
+   try{
+    const result=await infer(o);
+    if(typeof result==='number'){o.pixels=result;o.detector=14}
+    else if(result)Object.assign(o,result)
+   }catch(e){if(e.message==='rate')throw e;missed++}
   }
   good+=success;
   records.set(m.key,{key:m.key,attempted,checked:success?attempted:prev?.checked||null,success,failed,missed,rows:D.select(picked)});
@@ -86,5 +105,5 @@ async function main(){
  if((fs.existsSync(dest)?fs.readFileSync(dest,'utf8'):null)!==raw)throw Error('Feed changed');
  const tmp=dest+'.'+process.pid+'.tmp';fs.writeFileSync(tmp,JSON.stringify(next)+'\n',{flag:'wx'});fs.renameSync(tmp,dest)
 }
-module.exports={batch,catalogue,classify,schema};
+module.exports={batch,catalogue,classify,scan15,schema};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
