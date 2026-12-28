@@ -1,6 +1,7 @@
 // Only fetch on selection. Cache compact metadata, never photo bytes or directions.
 const Fast70=(()=>{
- let request;
+ const photoTools=typeof Photo73==='undefined'?require('./photo73.js'):Photo73;
+ const pending=new Map();
  const key=p=>p.type[0]+p.id;
  function valid(p,s){
   const h=s?.hint,r=s?.r;
@@ -9,18 +10,65 @@ const Fast70=(()=>{
   if(h.match&&Profile69.normalized(p.n)!==h.match)return;
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
- async function load(p){
-  if(!Live67.eligible(p)||p.lat<40.75||p.lat>41.65||p.lng<27.8||p.lng>30.1)return;
-  request??=fetch('istanbul70.json',{signal:AbortSignal.timeout(5500)}).then(r=>{
+ function fetchIndex(file){
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=74',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
-  }).catch(()=>{request=null;return {}});
-  return (await request)[key(p)]
+  }).catch(()=>{pending.delete(file);return {}}));
+  return pending.get(file)
+ }
+ async function load(p,partial){
+  if(!Live67.eligible(p)||p.lat<40.75||p.lat>41.65||p.lng<27.8||p.lng>30.1)return;
+  const id=key(p);
+  const [base,local]=await Promise.all([fetchIndex('istanbul70.json').then(data=>{
+   if(data[id])partial?.(data[id]);
+   return data[id]
+  }),fetchIndex('istanbul71.json').then(data=>data[id])]);
+  if(!local)return base;
+  if(base&&(local.x!==base.x||local.y!==base.y))return base;
+  return {...base,...local}
+ }
+ // An alias can reuse a reviewed exterior only. Never inherit other facts.
+ function cover72(p,s){
+  const h=valid(p,s),m=h?.cover72;
+  if(!m||!m.name||Profile69.normalized(p.n)!==m.name)return;
+  if(m.q&&[p.tags?.wikidata,s.r?.tags?.wikidata].some(q=>q&&q!==m.q))return;
+  if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)>35)return;
+  return m
+ }
+ function cover73(p,s){
+  // A rejected Wikidata entity has no authority over an independently
+  // reviewed local image. Keep all entity-derived details quarantined.
+  let h=valid(p,s);
+  const r=s?.r;
+  if(!h&&r?.entityMismatch73&&r.mismatch&&s.hint?.cover73?.record===key(p)&&
+     (!r.tags?.name||photoTools.core(r.tags.name)===photoTools.core(p.n))&&
+     (!p.tags?.wikidata||!r.tags?.wikidata||p.tags.wikidata===r.tags.wikidata))
+   h=valid(p,{...s,r:{...r,mismatch:false}});
+  const m=h?.cover73;
+  if(!m||m.record!==key(p)||!m.name||photoTools.core(p.n)!==m.name)return;
+  if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)>32)return;
+  return m
+ }
+ function source72(p,s){
+  const h=valid(p,s);
+  const live=s?.r?.ke69;
+  if(live?.gallery72&&s.auto&&!s.r.mismatch&&Live67.eligible(p)&&
+    !['private','no'].includes(s.r.tags?.access)&&live.qid===s.r.tags?.wikidata&&live.ref===s.r.keId69&&
+    (!p.tags?.wikidata||p.tags.wikidata===live.qid)&&
+    Math.hypot((p.lat-live.lat)*111200,(p.lng-live.lng)*84000)<=55&&
+    /^https:\/\/kulturenvanteri\.com\/asset\/[a-z0-9-]+\/?$/.test(live.url))return live.url.replace(/\/$/,'');
+  if(!h?.source72&&h?.guide73&&/^\/istanbul\/[a-z-]+\/[a-z0-9-]{2,125}$/.test(h.guide73)&&
+    h.guideName73===photoTools.core(p.n)&&Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=25)
+   return 'https://camiler.org'+h.guide73;
+  if(!h?.source72||!/^[a-z0-9-]{1,160}$/.test(h.source72)||!h.q||!h.k)return;
+  if(s.r?.keId69&&s.r.keId69!==h.k)return;
+  return 'https://kulturenvanteri.com/asset/'+h.source72
  }
  function credit(){
   const title=({tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
-  return '<a class="creator70" href="https://www.guzingoksu.com" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=70" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>guzingoksu.com ↗</span></a>'
+  return '<a class="creator70" href="https://www.guzingoksu.com" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>guzingoksu.com ↗</span></a>'
  }
- return {load,valid,credit}
+ return {load,valid,credit,cover72,cover73,source72}
 })();
 if(typeof module==='object')module.exports=Fast70;

@@ -39,7 +39,7 @@
 .model-view .opposite22{display:inline}
 .model-view #card .metric:has(.opposite22) strong{font-size:15px;white-space:nowrap}
 @media(max-width:1100px){.model-view #card .metric:has(.opposite22) strong{font-size:13px}}
-#modelSwitch button[data-a="orbit:cut"]:hover{background:var(--ink);color:var(--paper)}
+
 @media(min-width:356px) and (max-width:760px) and (min-height:731px) and (orientation:portrait){
  #orbit.cut .orbit-bar span{display:block;font-size:11px}
 }

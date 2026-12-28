@@ -73,24 +73,26 @@ function recordLinks(p){
  return '<div class="sources">'+external.join('')+'</div>'
 }
 function facts(original){
- const p=Selected67.view(original);
+ const p=Selected67.view(original),extra=Local71.extra(original,Selected67.state(original));
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
  let t=p.tags,w=p.wiki,dates=time7(p),year=Selected67.state(original)?.r?.wiki?.year||dates.label,yr=year7(year),c=yr&&yr<2027?Math.ceil(yr/100):null;
  const [city70,district70]=Turkey20.region70(p)?.area||[];
  const patron=w.patron||t.patron||t.builder||t.founder||t.sponsor;
  const rows=[
- [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||pin?.alias||ke?.name||t['name:en']||w.en],
+ [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Yapım / kuruluş','Construction / inception'),year],
  [T('Tarih kaynağı','Date source'),live?.wiki?.year?'Wikidata':dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']||ke?.architect],
  [T('Banisi','Patron'),patron||ke?.patron],
- [T('Kültür','Culture'),ke?.culture||pin?.culture],
+ [T('Kültür','Culture'),ke?.culture||pin?.culture||(extra.site?T('Cumhuriyet','Republic era'):'')],
+ [T('Arşivdeki tarih (İstanbul Camileri I)','Archive date (İstanbul Camileri I)'),extra.book?.year],
+ [T('Tarihçe','History'),extra.site?T('Mihrişah Sultan’ın Taksim Topçu Kışlası’ndaki camisinin bedeliyle Reşitpaşa’da yeniden inşa edildi.','Rebuilt in Reşitpaşa using proceeds from Mihrişah Sultan’s mosque at the Taksim Artillery Barracks.'):''],
  [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
  [T('Yapı malzemesi','Material'),w.material||t['building:material']],
  [T('Kat sayısı','Floors'),t['building:levels']],
  [T('Kapasite','Capacity'),t.capacity],
  [T('Miras kaydı','Heritage status'),w.heritage||t.heritage],
  [T('Yapı türü','Building type'),ke?.kind||((t.building==='mosque')?T('Cami','Mosque'):'')],
- [T('Dönem','Period'),t['historic:period']||t.period||(c?T(c+'. yüzyıl','Century '+c):'')],
+ [T('Dönem','Period'),t['historic:period']||t.period||(extra.site?T('20. yüzyıl','20th century'):'')||(c?T(c+'. yüzyıl','Century '+c):'')],
  [T('Hükümdar dönemi','Reign'),t.ruler||t.dynasty||(!p.foreign&&yr>=1453&&yr<=1922?deriveOttomanRulerByYear(yr):'')],
  [T('Mimari üslup','Architectural style'),w.style||t.architectural_style||t['building:style']||t.style],
  [T('Din / mezhep','Religion / denomination'),[t.religion==='muslim'?T('İslam','Islam'):t.religion,t.denomination==='sunni'?T('Sünni','Sunni'):t.denomination].filter(Boolean).join(' · ')],
@@ -98,8 +100,8 @@ function facts(original){
  [T('Restorasyon','Restoration'),t.renovated||t.restoration_date||t['ref:restoration']],
  [T('Önceki kullanım','Former use'),p.convertedFrom?.previous],
  [T('İlçe / şehir','District / city'),[t['addr:district']||pin?.district||ke?.district||district70,t['addr:city']||ke?.city||city70||(pin?'İstanbul':'')].filter(Boolean).join(', ')],
- [T('Mahalle','Neighborhood'),t['addr:neighbourhood']||t['addr:suburb']||pin?.neighborhood||ke?.area],
- [T('Adres','Address'),t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')||pin?.address],
+ [T('Mahalle','Neighborhood'),t['addr:neighbourhood']||t['addr:suburb']||pin?.neighborhood||ke?.area||(extra.site?'Reşitpaşa':extra.area)],
+ [T('Adres','Address'),t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')||pin?.address||(extra.site?'Posta Yolu Caddesi No. 12':'')],
  [T('Koordinatlar','Coordinates'),coords(p)],
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
@@ -109,7 +111,7 @@ function facts(original){
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
- ${dataRows(rows)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
+ ${dataRows(rows)}${Local71.notes(extra)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
  ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
  ${Live67.allowed(p)?action('lookup','search',T('Ad ve kaynak ara','Look up name and sources')):Turkey20.badge(p)}<div id="resolve"></div>`
 }

@@ -1,0 +1,21 @@
+/* Only the current viewing mode gets the strong fill. */
+#modelSwitch button[data-a="orbit:cut"]{
+ position:relative;margin-inline-start:9px;color:var(--nav67);background:var(--wash67);
+ font-weight:570;min-inline-size:8.8em;justify-content:center
+}
+#modelSwitch button[data-a="orbit:cut"]::before{
+ content:"";position:absolute;inset-inline-start:-6px;height:50%;top:25%;width:1px;background:var(--line)
+}
+#modelSwitch button[data-a="orbit:cut"]:hover{background:color-mix(in srgb,var(--wash67) 89%,var(--nav67))}
+#modelSwitch button:focus-visible{outline:2px solid var(--nav67);outline-offset:2px}
+#modelSwitch .lift71{transform-origin:10px 3.5px;transition:transform .2s}
+#modelSwitch [aria-expanded=true] .lift71{transform:rotate(180deg)}
+@media(max-width:420px){
+ .model-view #modelSwitch button{font-size:13px;gap:5px;padding:0 9px}
+}
+@media(max-width:365px){
+ .model-view #modelSwitch button{font-size:12px;gap:4px;padding-inline:6px}
+ .model-view #modelSwitch button[data-a="orbit:cut"]{min-inline-size:8.3em}
+}
+@media(max-width:320px){#modelSwitch button[data-a="orbit:cut"] svg{display:none}}
+@media(prefers-reduced-motion:reduce){#modelSwitch .lift71{transition:none}}

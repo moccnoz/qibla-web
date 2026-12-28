@@ -47,7 +47,7 @@ function calc(p){
 const valid=p=>!p.aux&&p.delta<=tol, title=p=>Locale52.label(p), selectedPlace=()=>places[selected],inTol=()=>T('Tolerans içinde','In tolerance'),outTol=()=>T('Tolerans dışında','Out of tolerance');
 function topUI(){
  document.documentElement.lang=Locale52.current;document.title=T('Qible · Dünya Kıble Atlası','Qible · World Qibla Atlas');document.body.classList.toggle('dark',dark);
- $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=70">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
+ $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
  $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('center','center',T('Seçili camiye dön','Recenter on selected mosque'),'floater loc',22);
@@ -174,7 +174,7 @@ function heading(p,r,beam,qx,qy){
 }
 const qLabel=()=>T('Kıble yönü','Qibla bearing'),bLabel=()=>T('Bina ekseni','Building axis'),diffLabel=()=>T('Sapma','Deviation');
 function diagram(p){
- return '<div class="missing66" aria-hidden="true">'+ic('photo',24)+'<span>'+({de:'Noch kein Foto',fr:'Photo indisponible','zh-Hans':'暂无照片','zh-Hant':'暫無相片'}[Locale52.current]||T('Fotoğraf henüz yok','No photo yet'))+'</span></div>'
+ return '<div class="missing66" aria-hidden="true">'+ic('photo',24)+'<span>'+Selected67.placeholder(p)+'</span></div>'
 }
 function cardUI(){
  document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
@@ -183,10 +183,10 @@ function cardUI(){
  card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());Covers19.update();return}
  const p=selectedPlace(),ok=valid(p),s=saved.includes(selected);
  const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
- const cover=Selected67.display(p)[0];
+ const cover=Selected67.display(p)[0],source72=!cover&&Selected67.photoSource(p);
  const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
- card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
- <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
+ card.innerHTML=`<div class="cover">${source72||`<button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>`}${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
+ <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${source72?el('tab:1',ic('building',15)+Selected67.profileLabel(),'route67'):''}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
  ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux?'<div class="muted">'+auxMessage()+'</div>':`<div class="stats">
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>

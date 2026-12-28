@@ -12,8 +12,8 @@
 #orbit.cut .triad{top:calc(var(--cy) + var(--span) * .5 - 38px)}
 #orbit.cut .plinth:before{opacity:.4;inset:30% 12% 3%}
 .plinth,.orbit-bar{transition:top .5s,width .5s,height .5s}
-#modelSwitch [data-a="orbit:cut"]{color:var(--paper);background:var(--ink)}
-#modelSwitch:has([data-a="orbit:cut"]) [data-a="orbit:show"]{color:var(--ink);background:var(--light)}
+
+
 @media(max-width:760px){#orbit.cut .plinth{top:calc(var(--cy) - 39px);width:max(128px,calc(var(--span) - 48px));height:max(128px,calc(var(--span) - 48px))}#orbit.cut .orbit-bar{top:calc(var(--cy) + var(--span) * .5 - 67px)}#orbit.cut .triad{top:calc(var(--cy) + var(--span) * .5 - 23px)}.triad div button{min-height:37px}.triad b{font-size:14px}.triad{padding-top:6px}.triad>button{min-height:25px}#modelSwitch button{padding-inline:8px}}
 @media(max-height:730px) and (orientation:portrait){.cut .orbit-bar{left:auto;right:9px;top:48%!important;transform:translateY(-50%);flex-direction:column}.cut .orbit-bar span{display:none}#orbit.cut .triad{top:calc(var(--cy) + var(--span) * .5 - 35px)}}
 @media(max-height:530px) and (orientation:landscape){#orbit.cut .plinth{top:var(--cy);width:var(--span);height:var(--span)}#orbit.cut .triad{top:calc(var(--cy) + var(--span) * .5 - 12px);width:min(295px,49vw)}.cut .orbit-bar{left:auto;right:8px;top:42%!important;transform:none;flex-direction:column}}

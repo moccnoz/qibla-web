@@ -1,8 +1,14 @@
 // Only a settled selection starts a lookup. Keep the local base immutable.
 const Selected67=(()=>{
- const cache=new Map(),bad=new Set(),gallery=new Map();
+ const cache=new Map(),bad=new Map(),gallery=new Map();
  for(const m of [...(typeof Refine63==='undefined'?[]:Refine63),...(typeof Refine64==='undefined'?[]:Refine64),...(typeof Inside66==='undefined'?[]:Inside66)])gallery.set(m.key,m);
- let active,waitUntil=0;
+ let active;
+ // A transient CDN error should not hide a photo for the entire session.
+ function failed(url){
+  if(!bad.has(url))return false;
+  if(bad.get(url)>Date.now())return true;
+  bad.delete(url);return false
+ }
  const say=(...a)=>a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
  const current=s=>s===active&&cardOpen&&selectedPlace()===s.p&&!s.ctrl.signal.aborted;
  const state=p=>active?.p===p?active:null;
@@ -27,36 +33,67 @@ const Selected67=(()=>{
   return {...p,tags,wiki,photos:display(p)}
  }
  function display(p){
-  const s=state(p),local=(p.photos||[]).filter(o=>o.img&&!bad.has(o.img));
+  const s=state(p),local=(p.photos||[]).filter(o=>o.img&&!failed(o.img));
   if(local.some(o=>crops19[o.img]))return local;
   const pin=s?.auto&&!s.r?.mismatch&&Live67.allowed({...p,tags:{...p.tags,...s.r?.tags}})&&Profile69.preview(p);
-  if(pin&&!bad.has(pin.img)){crops19[pin.img]=pin.meta;return [pin]}
-  const fallback=(s?.r?.exterior||[]).filter(o=>!bad.has(o.img)).map(o=>{
+  if(pin&&!failed(pin.img)){crops19[pin.img]=pin.meta;return [pin]}
+  const featured=Local71.preview(p,s);
+  if(featured&&!failed(featured.img)){crops19[featured.img]=featured.meta;return [featured]}
+  const reviewed=Fast70.valid(p,s)?.cover||Fast70.cover72(p,s)||Fast70.cover73(p,s);
+  if(reviewed&&!failed(reviewed.img)&&Evidence9.photo(reviewed.img)&&Live67.permitted(dbKey(p),reviewed,'exterior')){
+   crops19[reviewed.img]=reviewed.meta;
+   return [{...reviewed,file:'File:'+reviewed.title,facade65:true,candidate69:true}]
+  }
+  const fallback=(s?.r?.exterior||[]).filter(o=>!failed(o.img)).map(o=>{
    crops19[o.img]=o.meta;return {...o,file:'File:'+o.title,facade65:true}
   });
   if(fallback.length)return [fallback[0]];
   const photo=Fast70.valid(p,s)?.photo;
-  if(photo&&!bad.has(photo.img)&&Evidence9.photo(photo.img)&&Live67.permitted(dbKey(p),photo,'exterior')){
+  if(photo&&!failed(photo.img)&&Evidence9.photo(photo.img)&&Live67.permitted(dbKey(p),photo,'exterior')){
    crops19[photo.img]=photo.meta;
    return [{...photo,file:'File:'+photo.title,facade65:true,candidate69:true}]
+  }
+  const candidate74=Lookup74.preview(p,s);
+  if(candidate74&&!failed(candidate74.img)&&!local.length){
+   crops19[candidate74.img]=candidate74.meta;return [candidate74]
   }
   const ke=s?.r?.ke69;
   if(ke?.preview&&!local.length){
    const img=ke.url.replace(/\/$/,'')+'/og-image';
-   if(!bad.has(img)){
+   if(!failed(img)){
     crops19[img]={x:.5,y:.49,w:1200,h:630,quality:.75};
     return [{...ke.preview,img,url:ke.url,title:ke.name,facade65:true,provider69:'Kültür Envanteri',preview69:true,link:ke.preview.license==='CC BY 4.0'?'https://creativecommons.org/licenses/by/4.0/':'https://creativecommons.org/licenses/by-sa/4.0/'}]
    }
   }
-  if(s?.r?.flickr69&&!local.length&&!bad.has(s.r.flickr69.img)){
+  if(s?.r?.flickr69&&!local.length&&!failed(s.r.flickr69.img)){
    const o=s.r.flickr69;crops19[o.img]=o.meta;return [o]
   }
-  if(s?.street&&!bad.has(s.street.img)&&!local.length)return [s.street];
+  if(s?.street&&!failed(s.street.img)&&!local.length)return [s.street];
   return local
  }
+ function photoSource(p){
+  const url=Lookup74.page(p,state(p));
+  if(!url)return '';
+  if(url.startsWith('https://yandex.com.tr/')){
+   const title=say('Fotoğraflara bak','View photos','Fotos ansehen','Voir les photos','查看照片','查看相片');
+   return link(url,ic('photo',19)+'<span>'+title+' ↗</span><small>Yandex Maps</small>','photoSource72')
+  }
+  if(url.startsWith('https://camiler.org/')){
+   const text=say('Cami rehberinde aç','Open mosque guide','Moscheeführer öffnen','Ouvrir le guide','打开清真寺指南','開啟清真寺指南');
+   return link(url,ic('photo',19)+'<span>'+text+' ↗</span><small>Camiler.org</small>','photoSource72')
+  }
+  const title=say('Fotoğrafları kaynağında gör','View photos at source','Fotos bei der Quelle','Photos sur le site source','前往来源查看照片','前往來源查看相片');
+  return link(url,ic('photo',19)+'<span>'+title+' ↗</span><small>Kültür Envanteri</small>','photoSource72')
+ }
+ function placeholder(p){
+  const s=state(p);
+  if(s?.pending)return waiting();
+  if(s?.r?.errors)return say('Bazı kaynaklara ulaşılamadı','Some sources unavailable','Einige Quellen fehlen','Certaines sources indisponibles','部分来源不可用','部分來源無法使用');
+  return missing()
+ }
  function failure(p,src){
-  if(!src||bad.has(src)||p!==selectedPlace())return;
-  bad.add(src);if(bad.size>80)bad.delete(bad.values().next().value);
+  if(!src||failed(src)||p!==selectedPlace())return;
+  bad.set(src,Date.now()+60000);if(bad.size>80)bad.delete(bad.keys().next().value);
   if(cardOpen){cardUI();street(state(p))}
  }
  function merge(p,list){
@@ -72,7 +109,7 @@ const Selected67=(()=>{
   const photos=[...(p.interior||[])];
   Media55.merge(p,photos);if(typeof Auto56!=='undefined')Auto56.merge(p,photos);merge(p,photos);
   for(const o of feed9.rows(p))if(!photos.some(a=>a.hash===o.hash||a.url===o.url))photos.push(o);
-  return photos.filter(o=>o?.img&&!o.check56&&!bad.has(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a))
+  return photos.filter(o=>o?.img&&!o.check56&&!failed(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a))
  }
  function score(o){return (Live67.rear(o)?-10:0)+(o.probe16?.lines?.length?8:0)+(o.probe16?.x!=null?4:0)+(o.img.startsWith('https:')?0:2)+(o.front||o.floor?1:0)}
  async function street(s){
@@ -102,8 +139,10 @@ const Selected67=(()=>{
   if(ready&&!s.marked&&!s.p.aux&&!s.p.unknown){s.marked=true;cardUI()}
   const prev=card.querySelector('img.facade19,.pending65 img')?.getAttribute('src');
   const next=display(s.p)[0]?.img;
-  if((prev!==next&&((!next&&prev)||crops19[next])&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
-  const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=s.pending?waiting():missing();
+  const src72=next?null:Lookup74.page(s.p,s);
+  const changed72=(card.querySelector('.photoSource72')?.getAttribute('href')||'')!==(src72||'');
+  if(changed72||(prev!==next&&((!next&&prev)||crops19[next])&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
+  const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=placeholder(s.p);
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
   if(dlg.open&&modal==='detail'&&section===1){
    const main=dlg.querySelector('.rev-main');
@@ -118,23 +157,23 @@ const Selected67=(()=>{
  async function run(s){
   if(!current(s))return;
   if(s.auto){
-   Fast70.load(s.p).then(h=>{
-    if(h&&current(s)){s.hint=h;redraw(s)}
-   });
+   const showHint=h=>{
+    if(h&&current(s)&&h!==s.hint){s.hint=h;redraw(s)}
+   };
+   Fast70.load(s.p,showHint).then(showHint);
    if(Live67.allowed(s.p)){
    s.radar=true;analyze(s);
    radar12.load().catch(()=>{}).finally(()=>{s.radar=false;if(current(s)){analyze(s);redraw(s)}});
    }
    if(!s.pending){redraw(s);street(s);return}
-   if(Date.now()<waitUntil){s.pending=false;s.r={errors:1};redraw(s);return}
    const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(26000)]);
    try{
     const r=await Live67.resolve(s.p,Locale52.current,signal,undefined,partial=>{
      if(!current(s))return;
      s.r=partial;s.mediaDone69=partial.mediaDone69;analyze(s);redraw(s)
-    },()=>s.manual);
+    },()=>s.manual,()=>current(s)&&!!display(s.p).length);
     if(!current(s))return;
-    s.r=r;if(r.rate)waitUntil=Date.now()+90000
+    s.r=r
    }catch{if(!current(s))return;s.r={...s.r,errors:1}}
    s.pending=false;if(read('live67',true))cache.set(s.id,{r:s.r,analysis:s.analysis,until:Date.now()+(s.r.errors?60000:900000)});
    if(cache.size>36){
@@ -201,7 +240,7 @@ const Selected67=(()=>{
  function status(p){
   const s=state(p);if(!s)return '';
   const r=s.r||{},a=s.analysis;
-  const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):!r.errors&&Live67.secondary(p)&&!r.tags?.wikidata&&!Fast70.valid(p,s)?.q?T('Güvenilir eşleşme bulunamadı','No reliable match'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
+  const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):!r.errors&&Live67.secondary(p)&&!r.tags?.wikidata&&!Fast70.valid(p,s)?.q&&!Local71.match(p)?T('Güvenilir eşleşme bulunamadı','No reliable match'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
   const h=Fast70.valid(p,s),q=r.sources?.includes('Wikidata')?r.tags.wikidata:h?.q;
   const sources=[Live67.allowed(p)?link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'):'',
    q?link('https://www.wikidata.org/wiki/'+q,'Wikidata ↗'):'',
@@ -225,5 +264,5 @@ const Selected67=(()=>{
  });
  function stop(){activate(null)}
  function preview(){if(!active)return;const a=active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
- return {activate,stop,view,merge,display,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
+ return {activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
 })();

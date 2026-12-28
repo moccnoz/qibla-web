@@ -35,11 +35,16 @@ const Profile69=(()=>{
   else if(r?.keId69&&!a?.culture&&!r.ke69)links.push(['https://kulturenvanteri.com/?p='+r.keId69,'Kültür Envanteri']);
   if(r?.flickr69&&p.photos?.[0]?.img===r.flickr69.img)links.push([r.flickr69.url,'Openverse · Flickr']);
   if(a?.gallery)links.push([a.gallery,T('İç mekan fotoğrafları · Yandex','Interior photos · Yandex')]);
+  const find74=Lookup74.search(p,r);
+  if(find74&&!p.photos?.length){
+   if(!a?.gallery)links.push([find74.yandex,'Yandex Maps']);
+   links.push([find74.google,'Google Maps'])
+  }
   const anchors=links.map(([url,name])=>link(url,esc(name)+' ↗')).join('');
   const rights=(r?.ke69||a?.culture)?link('https://creativecommons.org/licenses/by-sa/4.0/','KE · CC BY-SA 4.0'):'';
-  const title=[p.n,p.d,p.cc].filter(Boolean).join(' ').slice(0,150);
+  const title=find74?.query||'';
   const q=encodeURIComponent(title);
-  const external=Live67.allowed(p)&&p.n&&!p.photos?.length?
+  const external=find74&&!p.photos?.length?
    '<div class="refs69"><b>'+T('Görsel ara','Find photos')+'</b>'+
    link('https://www.google.com/search?tbm=isch&q='+q,'Google ↗')+
    link('https://yandex.com.tr/gorsel/search?text='+q,'Yandex ↗')+

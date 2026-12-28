@@ -55,13 +55,20 @@ const orbitUI=(()=>{
    return `<g transform="translate(${x} ${y}) rotate(${deg})" class="ray${i}"><path d="M0 0H${L}" stroke="#ffffffb0" stroke-width="5.5"/><path d="M0 0H${L}" stroke="currentColor" stroke-width="3.3" stroke-dasharray="${['none','7 4','2 4'][i]}" stroke-linecap="round"/><path d="M${L+6} 0l-14 6 2-6-2-6Z" fill="currentColor" stroke="white" stroke-width="1.3"/></g>`
   }).join('')+`<circle cx="${x}" cy="${y}" r="5.3" fill="#191b21" stroke="white" stroke-width="2.1"/>`;
  }
+ function roofAction(){
+  const toggle=$('[data-a="orbit:cut"]');
+  // Compass and 3D are modes. The roof is an action on the model.
+  toggle.setAttribute('aria-expanded',String(cut));
+  toggle.setAttribute('aria-controls','orbit');
+  const action=cut?T('Çatıyı kapat','Close roof'):T('Çatıyı aç','Open roof');
+  toggle.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11.5 10 6l8 5.5M4 14v3h12v-3"/><path class="lift71" d="m7 5 3-3 3 3"/></svg>'+esc(action);
+ }
  function reveal(want,steady=false){
   if(!open)return;
   cut=want;run(false);cancelAnimationFrame(tween);
   holder.classList.toggle('cut',cut);
   const lens=$('[data-a="orbit:detail"]');lens.hidden=!cut;lens.setAttribute('aria-pressed',String(detail));$('.triad').hidden=!cut;
-  const toggle=$('[data-a="orbit:cut"]');
-  toggle.setAttribute('aria-pressed',String(cut));toggle.textContent=cut?T('Çatıyı kapat','Close roof'):T('Çatıyı aç','Open roof');
+  roofAction();
   if(steady){draw();return}
   const from=t,old=yaw,goal=cut?old-Optics.diff(old/rad,0)*rad:old+.56;
   const start=performance.now(),step=now=>{
@@ -165,7 +172,7 @@ const orbitUI=(()=>{
   if(!allowed)return;
   [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===open)));
   if(!open)return;
-  angles=data();hidden.clear();switcher.insertAdjacentHTML('beforeend',btn('cut',T('Çatıyı aç','Open roof')));switcher.lastChild.removeAttribute('aria-label');switcher.lastChild.removeAttribute('title');
+  angles=data();hidden.clear();switcher.insertAdjacentHTML('beforeend',btn('cut',T('Çatıyı aç','Open roof')));switcher.lastChild.removeAttribute('aria-label');switcher.lastChild.removeAttribute('title');roofAction();
   holder.innerHTML=`<div class="plinth"><canvas id="maquette" tabindex="0" aria-label="${esc(selectedPlace().n)} · ${T('Temsili model. Döndürmek için sürükle veya ok tuşlarını kullan.','Illustration. Drag or use arrow keys to rotate.')}"></canvas><svg id="lines5" viewBox="0 0 440 440" aria-hidden="true"></svg></div>${legend()}
   <div class="orbit-bar surface">${dynamic()?'':btn('prev',T('Önceki model','Previous model'),ic('back',16))}${btn('play',T('Döndür','Play'))}${btn('home',T('Açıyı sıfırla','Reset angle'),ic('center',17))}<button data-a="orbit:detail" aria-label="${T('Halıya yakınlaş','Carpet close-up')}" aria-pressed="${detail}" hidden>${ic('detail9',17)}</button><span>${caption27?caption27+' · '+T('temsili','schematic'):dynamic()?T('OSM tabanı · temsili cephe','OSM outline · illustrative facade'):T('Temsili 3B','Illustrative 3D')}</span>${dynamic()?'':btn('next',T('Sonraki model','Next model'),ic('next',16))}</div>`;
   begin(steady===true&&cut)

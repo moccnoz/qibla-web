@@ -85,7 +85,7 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
   const ix=Speed28.index();
   for(let j=0;j<list.length;j++){
    const r=list[j];
-   const s=tokens[j]=Places18.fold(r[7]?.length?[name50(r),...r[7]].join(' '):name50(r))+' '+names[r[4]];
+   const s=tokens[j]=Places18.fold(r[7]?.length?[name50(r),...r[7]].join(' '):name50(r))+' '+names[r[4]]+' '+Places18.fold(typeof Local71==='undefined'?'':Local71.alias(r[0]));
    ix.add(s,j);
    if(j%850===849)await tick()
   }
