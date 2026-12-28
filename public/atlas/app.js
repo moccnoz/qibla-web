@@ -47,7 +47,7 @@ function calc(p){
 const valid=p=>!p.aux&&p.delta<=tol, title=p=>Locale52.label(p), selectedPlace=()=>places[selected],inTol=()=>T('Tolerans içinde','In tolerance'),outTol=()=>T('Tolerans dışında','Out of tolerance');
 function topUI(){
  document.documentElement.lang=Locale52.current;document.title=T('Qible · Dünya Kıble Atlası','Qible · World Qibla Atlas');document.body.classList.toggle('dark',dark);
- $('#top').innerHTML=el('home','<img alt="" src="qible.svg">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
+ $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=70">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
  $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('center','center',T('Seçili camiye dön','Recenter on selected mosque'),'floater loc',22);
@@ -185,7 +185,7 @@ function cardUI(){
  const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
  const cover=Selected67.display(p)[0];
  const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
- card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
+ card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
  <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
  ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux?'<div class="muted">'+auxMessage()+'</div>':`<div class="stats">
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
@@ -196,26 +196,29 @@ function cardUI(){
 }
 let flyFrame=0;
 function stopFly(){cancelAnimationFrame(flyFrame);flyFrame=0}
+// Keep a deliberate pan/zoom level for every subsequent building selection.
+let zoomChosen69=false;
 function moveTo(i,zoom=true){
  if(i<0)return Turkey20.pick(-1-i);
  stopFly();const fromX=cx,fromY=cy,fromScale=S,was=selected;
 
  selected=i;if(Turkey20.number(places[i])!=null)Turkey20.start();Turkey20.attach(i);cardOpen=true;locked=true;hideMenus();if(dlg.open)dlg.close();
- if(zoom)manualZoom=selectedPlace().city?.48:1;
+ if(zoom&&selectedPlace().city){manualZoom=.48;zoomChosen69=false}
+ else if(zoom&&!zoomChosen69)manualZoom=1;
  cardUI();size();clampCenter();
  const x=cx,y=cy,scale=S,dist=Math.hypot(fromX-x,fromY-y)*S;
  if(!orbitUI.active&&was!==i&&dist>10&&dist<Math.hypot(W,H)*1.6&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const start=performance.now(),duration=Math.min(475,235+dist*.23);
   const step=now=>{
    const t=Math.min(1,Math.max(0,(now-start)/duration)),k=(1-t)**3;
-   cx=x+(fromX-x)*k;cy=y+(fromY-y)*k;S=Math.round(scale+(fromScale-scale)*k);paint();
+   cx=x+(fromX-x)*k;cy=y+(fromY-y)*k;S=scale+(fromScale-scale)*k;paint();
    flyFrame=t<1?requestAnimationFrame(step):0
   };step(start);
  }else paint();
  remember5();history.replaceState({},'',location.pathname+location.search+(selectedPlace().type==='point'&&selectedPlace().id===0?'#location':hash5(selectedPlace()))+(orbitUI.interior?'-ic':orbitUI.active?'-3d':''))
 }
 function zoomBy(z,x=screenX,y=screenY,dx=0,dy=0){
- stopFly();let origX=cx+(x-screenX)/S,origY=cy+(y-screenY)/S;
+ stopFly();zoomChosen69=true;let origX=cx+(x-screenX)/S,origY=cy+(y-screenY)/S;
  manualZoom=Math.max(.00055,Math.min(9,manualZoom*z));locked=false;S=mapScale22();cx=origX-(x+dx-screenX)/S;cy=origY-(y+dy-screenY)/S;queuePaint()
 }
 let drag=new Map(),gestureBounds22;
@@ -290,7 +293,7 @@ function openModal(id){
  if(id==='bookmarks'){h=T('Kaydedilenler','Saved');s=saved.length?saved.map(entry).join(''):'<p>'+T('Cami kartındaki yer imi simgesine dokunarak favorilerini bu cihazda saklayabilirsin.','Use the bookmark on a mosque card to save it to this device.')+'</p>'}
  if(id==='compare')return compare6(true,true);
  if(id==='about'){
- h=T('Qible hakkında','About Qible');s='<p>'+T('Kıble Atlası, şehir ve cami aramasını yapı izleri ve saf ölçümleriyle birleştirir.','The atlas combines worldwide search with mapped buildings and interior measurements.')+'</p><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · Qible · <a href="https://www.guzingoksu.com" target="_blank">Güzin Göksu</a></p>'
+ h=T('Qible hakkında','About Qible');s=Fast70.credit()+'<p>'+T('Kıble Atlası, şehir ve cami aramasını yapı izleri ve saf ölçümleriyle birleştirir.','The atlas combines worldwide search with mapped buildings and interior measurements.')+'</p><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth</p>'
  }
  if(id==='about')s+='<p><a href="'+(english?'/en/qibla-direction/':'/tr/kible-yonu/')+'">'+T('Şehir rehberleri','City guides')+'</a> · <a href="'+(english?'/en/data-sources/':'/tr/veri-kaynaklari/')+'">'+T('Veri kaynakları','Data sources')+'</a> · <a href="/classic/">'+T('Klasik harita','Classic map')+'</a></p>';
  if(id==='share')return showReport8();

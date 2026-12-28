@@ -471,5 +471,10 @@ async function open(j=null){
   seq++;
   if(location.hash.endsWith('-turkiye'))history.replaceState({},'',location.pathname+location.search+location.hash.replace(/-turkiye$/,''))
  });
- return {has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
+ function region70(p){
+  const r=rows[number(p)];
+  if(!r||r[5]&4||Math.hypot((p.lat-r[2]/1e6)*111200,(p.lng-r[3]/1e6)*84000)>45)return;
+  return {area:districts[r[4]],name:name50(r),key:r[0],aliases:r[7]||[]}
+ }
+ return {region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
 })();

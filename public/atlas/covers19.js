@@ -34,8 +34,8 @@ const Covers19=(()=>{
   prepare(p);
   const pick=select(p,small()?1:342/154);
   if(!pick)return diagram(p);
+  if(pick.item.candidate69)return `<img class="facade19" referrerpolicy="no-referrer" src="${esc(pick.item.img)}" alt="${esc(p.n)}"><span class="streetLabel68">${T('Fotoğraf adayı','Photo candidate')}</span>`;
   if(pick.item.street68)return `<img class="facade19" src="${pick.item.img}" alt="${esc(pick.item.title)}"><span class="streetLabel68">${T('Sokak görüntüsü · aday','Street view · candidate')}</span>`;
-  if(pick.item.local55||pick.item.contain66)return `<div class="frame55"><img referrerpolicy="no-referrer" aria-hidden="true" alt="" src="${esc(pick.item.img)}"><img class="facade19" referrerpolicy="no-referrer" src="${esc(pick.item.img)}" alt="${esc(p.n)}" decoding="async"></div>`;
   return `<img class="facade19" referrerpolicy="no-referrer" src="${esc(pick.item.img)}" style="object-position:${100*pick.x}% ${100*pick.y}%" alt="${esc(p.n)}" decoding="async">`
  }
  let watch=null;

@@ -13,6 +13,13 @@ const Selected67=(()=>{
  function view(p){
   const s=state(p),r=s?.r;
   const wiki={...p.wiki},tags={...p.tags};
+  const h=Fast70.valid(p,s);
+  if(h){
+   for(const [k,v] of Object.entries(h.f||{}))wiki[k]||=v;
+   for(const [k,v] of Object.entries(h.t||{}))tags[k]||=v;
+   if(h.q)tags.wikidata||=h.q;
+   if(h.n)tags.alt_name||=h.n
+  }
   if(r){
    for(const k in r.wiki)if(r.wiki[k])wiki[k]=r.wiki[k];
    for(const k in r.tags)if(r.tags[k])tags[k]=r.tags[k]
@@ -22,10 +29,28 @@ const Selected67=(()=>{
  function display(p){
   const s=state(p),local=(p.photos||[]).filter(o=>o.img&&!bad.has(o.img));
   if(local.some(o=>crops19[o.img]))return local;
+  const pin=s?.auto&&!s.r?.mismatch&&Live67.allowed({...p,tags:{...p.tags,...s.r?.tags}})&&Profile69.preview(p);
+  if(pin&&!bad.has(pin.img)){crops19[pin.img]=pin.meta;return [pin]}
   const fallback=(s?.r?.exterior||[]).filter(o=>!bad.has(o.img)).map(o=>{
    crops19[o.img]=o.meta;return {...o,file:'File:'+o.title,facade65:true}
   });
   if(fallback.length)return [fallback[0]];
+  const photo=Fast70.valid(p,s)?.photo;
+  if(photo&&!bad.has(photo.img)&&Evidence9.photo(photo.img)&&Live67.permitted(dbKey(p),photo,'exterior')){
+   crops19[photo.img]=photo.meta;
+   return [{...photo,file:'File:'+photo.title,facade65:true,candidate69:true}]
+  }
+  const ke=s?.r?.ke69;
+  if(ke?.preview&&!local.length){
+   const img=ke.url.replace(/\/$/,'')+'/og-image';
+   if(!bad.has(img)){
+    crops19[img]={x:.5,y:.49,w:1200,h:630,quality:.75};
+    return [{...ke.preview,img,url:ke.url,title:ke.name,facade65:true,provider69:'Kültür Envanteri',preview69:true,link:ke.preview.license==='CC BY 4.0'?'https://creativecommons.org/licenses/by/4.0/':'https://creativecommons.org/licenses/by-sa/4.0/'}]
+   }
+  }
+  if(s?.r?.flickr69&&!local.length&&!bad.has(s.r.flickr69.img)){
+   const o=s.r.flickr69;crops19[o.img]=o.meta;return [o]
+  }
   if(s?.street&&!bad.has(s.street.img)&&!local.length)return [s.street];
   return local
  }
@@ -59,7 +84,7 @@ const Selected67=(()=>{
   s.street=o;crops19[o.img]=o.meta;redraw(s)
  }
  function activate(p,force=false,manual=false){
-  if(!Live67.allowed(p))p=null;
+  if(!Live67.eligible(p))p=null;
   const id=p?key(p):'';
   if(active&&p===active.p&&id===active.id&&!force)return;
   if(active){if(active.street)delete crops19[active.street.img];active.ctrl.abort();clearTimeout(active.timer);active.task?.terminate();active=null}
@@ -77,7 +102,7 @@ const Selected67=(()=>{
   if(ready&&!s.marked&&!s.p.aux&&!s.p.unknown){s.marked=true;cardUI()}
   const prev=card.querySelector('img.facade19,.pending65 img')?.getAttribute('src');
   const next=display(s.p)[0]?.img;
-  if((prev!==next&&next&&crops19[next]&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
+  if((prev!==next&&((!next&&prev)||crops19[next])&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
   const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=s.pending?waiting():missing();
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
   if(dlg.open&&modal==='detail'&&section===1){
@@ -93,15 +118,20 @@ const Selected67=(()=>{
  async function run(s){
   if(!current(s))return;
   if(s.auto){
+   Fast70.load(s.p).then(h=>{
+    if(h&&current(s)){s.hint=h;redraw(s)}
+   });
+   if(Live67.allowed(s.p)){
    s.radar=true;analyze(s);
    radar12.load().catch(()=>{}).finally(()=>{s.radar=false;if(current(s)){analyze(s);redraw(s)}});
+   }
    if(!s.pending){redraw(s);street(s);return}
    if(Date.now()<waitUntil){s.pending=false;s.r={errors:1};redraw(s);return}
    const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(26000)]);
    try{
     const r=await Live67.resolve(s.p,Locale52.current,signal,undefined,partial=>{
      if(!current(s))return;
-     s.r=partial;analyze(s);redraw(s)
+     s.r=partial;s.mediaDone69=partial.mediaDone69;analyze(s);redraw(s)
     },()=>s.manual);
     if(!current(s))return;
     s.r=r;if(r.rate)waitUntil=Date.now()+90000
@@ -109,7 +139,10 @@ const Selected67=(()=>{
    s.pending=false;if(read('live67',true))cache.set(s.id,{r:s.r,analysis:s.analysis,until:Date.now()+(s.r.errors?60000:900000)});
    if(cache.size>36){
     const id=cache.keys().next().value;
-    for(const o of cache.get(id).r.exterior||[])if(crops19[o.img]===o.meta)delete crops19[o.img];
+    const previous=cache.get(id).r;
+    if(previous.flickr69)delete crops19[previous.flickr69.img];
+    if(previous.ke69?.preview)delete crops19[previous.ke69.url.replace(/\/$/,'')+'/og-image'];
+    for(const o of previous.exterior||[])if(crops19[o.img]===o.meta)delete crops19[o.img];
     cache.delete(id)
    }
    analyze(s);redraw(s);street(s)
@@ -131,7 +164,7 @@ const Selected67=(()=>{
   return result
  }
  async function analyze(s){
-  if(!current(s)||s.computing||s.analysis?.rows.length||s.attempts.size>=(s.manual?4:2))return;
+  if(!Live67.allowed(s.p)||!current(s)||s.computing||s.analysis?.rows.length||s.attempts.size>=(s.manual?4:2))return;
   const o=candidates(s.p).find(o=>!s.attempts.has(o.img));if(!o)return;
   s.computing=true;s.attempts.add(o.img);
   const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(10000)]);
@@ -168,12 +201,16 @@ const Selected67=(()=>{
  function status(p){
   const s=state(p);if(!s)return '';
   const r=s.r||{},a=s.analysis;
-  const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
-  const sources=[link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'),r.sources?.includes('Wikidata')?link('https://www.wikidata.org/wiki/'+r.tags.wikidata,'Wikidata ↗'):''].join(' ');
-  return '<label class="switch67"><input type="checkbox" id="live67" '+(read('live67',true)?'checked':'')+'>'+say('Seçilen caminin verilerini canlı getir','Fetch live data on selection','Daten beim Auswählen abrufen','Actualiser à la sélection','选中后获取实时数据','選取後取得即時資料')+'</label><div class="live67"><div>'+msg+' · '+sources+'</div>'+
+  const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):!r.errors&&Live67.secondary(p)&&!r.tags?.wikidata&&!Fast70.valid(p,s)?.q?T('Güvenilir eşleşme bulunamadı','No reliable match'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
+  const h=Fast70.valid(p,s),q=r.sources?.includes('Wikidata')?r.tags.wikidata:h?.q;
+  const sources=[Live67.allowed(p)?link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'):'',
+   q?link('https://www.wikidata.org/wiki/'+q,'Wikidata ↗'):'',
+   h?.k&&!r.keId69?link('https://kulturenvanteri.com/?p='+h.k,'Kültür Envanteri ↗'):''].filter(Boolean).join(' ');
+  return '<label class="switch67"><input type="checkbox" id="live67" '+(read('live67',true)?'checked':'')+'>'+say('Seçilen caminin verilerini canlı getir','Fetch live data on selection','Daten beim Auswählen abrufen','Actualiser à la sélection','选中后获取实时数据','選取後取得即時資料')+'</label><div class="live67"><div>'+msg+(sources?' · '+sources:'')+'</div>'+
   (!s.pending&&s.auto?el('retry67',ic('retry67',16),'',T('Yenile','Refresh')):'')+'</div>'+
+  (r.missing69?.length?'<small class="caption69">'+T('Eksik yanıt','No response')+' · '+esc([...new Set(r.missing69)].join(', '))+'</small>':'')+
   (r.open68?'<p>'+link(r.open68.url,'Openverse · Flickr · '+T('Fotoğraf adayı','Photo candidate')+' ↗')+'</p>':'')+
-  (!a?.rows?.length?Process68.trigger():'')+
+  (Live67.allowed(p)&&!a?.rows?.length?Process68.trigger():'')+
   (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+
    (a.rows.length?T('Saf çizgisi','Row lines')+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
    (a.x!=null?' · '+T('Mihrap adayı','Mihrab candidate'):'')+'</p>'+

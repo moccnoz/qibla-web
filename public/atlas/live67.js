@@ -3,9 +3,15 @@ const Live67=(()=>{
  const E=typeof Evidence9==='undefined'?require('./evidence9.js'):Evidence9;
  const D=typeof Discovery12==='undefined'?require('./discovery12.js'):Discovery12;
  const P=typeof Places18==='undefined'?require('./places18.js'):Places18;
+ const profile=typeof Profile69==='undefined'?require('./profile69.js'):Profile69;
  const rules=typeof Holds67==='undefined'?require('./holds67.js'):Holds67;
  // Rejected V66 covers: indoor view, hidden facade, unclear building and name conflict.
- const rejectedCovers=new Set(['961d6d0c071179860dc52e898abd02fd505f85e1','5c29a87dbb76ef8c1f7fc0459362a57ec8218886','51c1925209c1b088c869a0c88cf66d8a76888713','5c47eda2a4e8dd37fa3634b9727aa9dd6be41167']);
+ const rejectedCovers=new Set([
+  // Sample review: obscured, interior, distant, night detail or gateway.
+  '7e710b262ababda0a41cdc33bd728567be059fd1','d91409be85402204d45a9dc82b17312e8b50b02f',
+  '9db8bce225d8070ad879c72f41044fac85a4f2d5','d95b5eee5fbe3594eba27c865a41a53e07e9e439',
+  'dd4d87b57a8ec362158a09cef63b4036cd649702','fda22be7c83dd72fae8a5c55dbecec51948d98ce',
+  '961d6d0c071179860dc52e898abd02fd505f85e1','5c29a87dbb76ef8c1f7fc0459362a57ec8218886','51c1925209c1b088c869a0c88cf66d8a76888713','5c47eda2a4e8dd37fa3634b9727aa9dd6be41167']);
  const held=new Set(rules.held),sites=new Set(rules.sites),decisions=new Map(rules.allow.map(([hash,key,kind])=>[hash,{key,kind}]));
  function permitted(key,o,kind){
   const d=decisions.get(o.hash);
@@ -57,6 +63,14 @@ const Live67=(()=>{
  const api=options=>wiki({action:'query',prop:'imageinfo|coordinates',iiprop:'url|sha1|size|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|ImageDescription',...options},'commons.wikimedia.org');
  const clean=s=>typeof s==='string'?E.text(s):'';
  const allowed=p=>p&&!p.city&&p.tags?.['tower:type']!=='minaret'&&!['private','no'].includes(p.tags?.access)&&/^(node|way|relation):[1-9]\d{0,14}$/.test(p.type+':'+p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<86&&Math.abs(p.lng)<=180;
+ // Only named inventory records with their original coordinates can use secondary lookup.
+ function secondary(p){
+  if(!p||p.city||!['eren','geonames','konya'].includes(p.type)||p.cc!=='TR'||!Number.isSafeInteger(+p.id)||!(+p.id>0)||
+     !(p.lat>35&&p.lat<43&&p.lng>25&&p.lng<45)||p.tags?.['tower:type']==='minaret'||['private','no'].includes(p.tags?.access))return false;
+  const row=typeof Turkey20!=='undefined'&&Turkey20.region70(p);
+  return !!row&&row.key===p.type[0]+p.id&&!!row.name&&row.name===p.n&&P.fold(p.n).length>=4
+ }
+ const eligible=p=>!!(allowed(p)||secondary(p));
  async function get(url,signal){
   const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(7500)])});
   if([429,503].includes(res.status))throw Error('rate');
@@ -66,50 +80,69 @@ const Live67=(()=>{
   return data
  }
  async function resolve(p,language,signal,request=get,emit=()=>{},deep=()=>false){
-  if(!allowed(p))throw Error('site');
+  const other=secondary(p);if(!other&&!allowed(p))throw Error('site');
   const lang=language.toLowerCase(),langs=[...new Set([lang,lang.split('-')[0],'en','tr'])].join('|');
   const r={wiki:{},tags:{},interior:[],exterior:[],errors:0,sources:[]};
   const paused=new Set();let limited=false;
   async function ask(url){
    signal.throwIfAborted();const host=new URL(url).hostname;if(paused.has(host))return;
    try{const j=await request(url,signal);signal.throwIfAborted();return j}
-   catch(e){signal.throwIfAborted();r.errors++;if(e.message==='rate'){paused.add(host);if(host==='commons.wikimedia.org')r.rate=limited=true}}
+   catch(e){signal.throwIfAborted();r.errors++;(r.missing69??=[]).push(host===globalThis.location?.hostname?'Kültür Envanteri':host);if(e.message==='rate'){paused.add(host);if(host==='commons.wikimedia.org')r.rate=limited=true}}
   }
   const key=p.type+':'+p.id;
-  let tags={...p.tags};
+  let tags=other?{name:p.n}:{...p.tags};
   async function osm(){
    const o=(await ask('https://api.openstreetmap.org/api/0.6/'+p.type+'/'+p.id+'.json'))?.elements?.find(o=>o.type===p.type&&String(o.id)===String(p.id));
    if(o?.tags&&P.kind(o.tags)&&!(p.type==='node'&&!(gap(p,o.lat,o.lon)<70))){
     if(Q.test(tags.wikidata)&&Q.test(o.tags.wikidata)&&tags.wikidata!==o.tags.wikidata){r.mismatch=true;return}
-    for(const k of ['wikidata','wikipedia','wikimedia_commons','start_date','building:start_date','architect','building:architect','architectural_style','building:style','operator','patron','renovated','access','name','name:en','name:tr','image'])if(clean(o.tags[k]))r.tags[k]=clean(o.tags[k]);
+    for(const k of ['wikidata','wikipedia','wikimedia_commons','start_date','building:start_date','architect','building:architect','architectural_style','building:style','operator','patron','renovated','access','name','name:en','name:tr','image','alt_name','official_name','name:ar','name:fr','name:de','old_name',
+     'addr:city','addr:district','addr:suburb','addr:neighbourhood','addr:street','addr:housenumber','addr:postcode','addr:full',
+     'building:material','building:levels','capacity','heritage','historic:period','denomination','religion','wheelchair','restoration_date','founder','builder','owner','building'])if(clean(o.tags[k]))r.tags[k]=clean(o.tags[k]);
     tags={...tags,...r.tags};r.sources.push('OSM');
-    if(!allowed({...p,tags}))return r
+    if(!eligible({...p,tags}))return r
    }
   }
-  const osmJob=osm().catch(()=>{r.errors++});
+  const osmJob=other?Promise.resolve():osm().catch(()=>{r.errors++});
   if(!Q.test(tags.wikidata))await osmJob;
-  if(!allowed({...p,tags}))return r;
-  const m=D.site({...p,aux:false,tags}),wp=tags.wikipedia?.match(/^([a-z]{2,3}):([^|]{1,190})$/);
-  let id=m.wd,entity;
+  if(!eligible({...p,tags}))return r;
+  const row=typeof Turkey20!=='undefined'&&Turkey20.region70(p);
+  if(!tags.name&&p.n)tags.name=p.n;
+  const m=other?{key,lat:p.lat,lng:p.lng,aliases:[p.n],name:p.n,city:row.area[0],cat:'',wd:''}:D.site({...p,aux:false,tags}),wp=tags.wikipedia?.match(/^([a-z]{2,3}):([^|]{1,190})$/);
+  const preset=profile.known({...p,tags});
+  let id=m.wd||preset?.qid,entity,matched69;
+  const props69={props:'claims|sitelinks|labels|aliases',languages:langs,sitefilter:'trwiki|enwiki|commonswiki|frwiki|dewiki|zhwiki|arwiki'};
+  if(row)m.aliases.push(...row.aliases.filter(x=>typeof x==='string'&&x.length<110));
+  m.aliases.push(...[tags.alt_name,tags.official_name,tags.old_name,tags['name:fr'],tags['name:de'],preset?.alias].filter(Boolean));
   if(!id&&!wp&&!limited){
    const langFor={TR:'tr',FR:'fr',DE:'de',CN:'zh',HK:'zh',AT:'de',EG:'ar',SA:'ar',ID:'id',MY:'ms'};
    const language=(!p.foreign?'tr':langFor[p.cc])||'en';
    const names=new Set(m.aliases.map(P.fold).filter(n=>n.length>=6&&D.match(m,n)&&!(/isimsiz|unnamed|unknown/.test(n))));
    if(names.size){
-    const nearby=await ask(wiki({action:'query',generator:'geosearch',ggscoord:m.lat+'|'+m.lng,ggsradius:100,ggslimit:8,ggsnamespace:0,prop:'pageprops',ppprop:'wikibase_item'},language+'.wikipedia.org'));
+    const title=tags.name||tags.official_name;
+    const term=title&&profile.normalized(title).length>=4&&title.length<110?title:'';
+    const [nearby,search]=await Promise.all([
+     ask(wiki({action:'query',generator:'geosearch',ggscoord:m.lat+'|'+m.lng,ggsradius:100,ggslimit:8,ggsnamespace:0,prop:'pageprops',ppprop:'wikibase_item'},language+'.wikipedia.org')),
+     term?ask(wiki({action:'wbsearchentities',search:term,language,limit:4,type:'item'})):null
+    ]);
     const hits=Object.values(nearby?.query?.pages||{}).filter(a=>names.has(P.fold(a.title))&&Q.test(a.pageprops?.wikibase_item));
-    if(hits.length===1){id=hits[0].pageprops.wikibase_item;r.nearby=true}
+    const options=new Set([...hits.map(v=>v.pageprops.wikibase_item),...(search?.search||[]).map(v=>v.id).filter(x=>Q.test(x))]);
+    if(options.size){
+     const wdHits=await ask(wd({ids:[...options].slice(0,6).join('|'),...props69}));
+     matched69=profile.nearby(m,wdHits?.entities,val);
+     if(matched69){id=matched69.id;r.nearby=true}
+    }
    }
   }
   if(Q.test(id)||wp){
    const match=Q.test(id)?{ids:id}:{sites:wp[1]+'wiki',titles:wp[2].replaceAll('_',' ')};
-   const j=await ask(wd({...match,props:'claims|sitelinks|labels',languages:langs,sitefilter:'trwiki|enwiki|commonswiki|frwiki|dewiki|zhwiki|arwiki'}));
+   const j=matched69?null:await ask(wd({...match,...props69}));
    await osmJob;
-   if(!allowed({...p,tags})||r.mismatch)return r;
-   const e=id?j?.entities?.[id]:Object.values(j?.entities||{})[0];
+   if(!eligible({...p,tags})||r.mismatch)return r;
+   const e=matched69||(id?j?.entities?.[id]:Object.values(j?.entities||{})[0]);
    if(e&&Q.test(e.id)&&(!id||id===e.id)){
     const pt=val(e,'P625')[0];
     if(pt&&Number.isFinite(pt.latitude)&&Number.isFinite(pt.longitude)&&gap(m,pt.latitude,pt.longitude)<=(r.nearby?45:100)){
+     if(p.type==='way'&&val(e,'P10689').length&&!val(e,'P10689').some(n=>String(n)===String(p.id))){r.mismatch=true;return r}
      entity=e;id=e.id;r.tags.wikidata=id;r.sources.push('Wikidata');
      r.wiki.year=years(e,'P571');r.wiki.open=years(e,'P1619');
      for(const l of ['tr','en','de','fr','zh','ar'])r.wiki[l]=clean(e.sitelinks?.[l+'wiki']?.title);
@@ -118,8 +151,16 @@ const Live67=(()=>{
     }else r.mismatch=true
    }
   }
+  if(r.mismatch||!eligible({...p,tags}))return r;
+  if(other&&!entity)return r;
   emit(r);
-  const refs={architect:'P84',style:'P149',patron:'P88',operator:'P137'};
+  const inventory=async()=>{
+   const ref=val(entity,'P11729')[0];
+   if(typeof ref!=='string'||!/^\d{1,8}$/.test(ref))return;
+   r.keId69=ref;
+
+  };
+  const refs={architect:'P84',style:'P149',patron:'P88',operator:'P137',material:'P186',heritage:'P1435'};
   const ids=[...new Set(Object.values(refs).flatMap(k=>val(entity,k).map(o=>o.id).filter(v=>Q.test(v))))].slice(0,24);
   const labels=async()=>{
    if(!ids.length)return;
@@ -128,13 +169,13 @@ const Live67=(()=>{
    emit(r)
   };
   const extra=async()=>{
-   if(r.mismatch||r.exterior.length||p.photos?.length||!allowed({...p,tags}))return;
+   if(r.mismatch||r.exterior.length||p.photos?.length||!eligible({...p,tags}))return;
    const name=[r.wiki.en,tags['name:en'],tags.name,r.wiki.tr].find(n=>n&&n.length>=8&&n.length<=100&&D.match(m,n)&&!/unnamed|isimsiz|unknown/.test(P.fold(n)));
    if(!name)return;
    const q=P.fold(name);
    const result=await ask('https://api.openverse.org/v1/images/?q='+encodeURIComponent(name)+'&license=by,by-sa,cc0&category=photograph&page_size=6');
    const hit=result?.results?.find(v=>v.source==='flickr'&&['by','by-sa','cc0'].includes(v.license)&&v.creator&&!v.mature&&P.fold(clean(v.title))===q&&/^https:\/\/www\.flickr\.com\/photos\/[A-Za-z0-9@_.-]+\/\d+\/?$/.test(v.foreign_landing_url));
-   if(hit){r.open68={url:hit.foreign_landing_url};emit(r)}
+   if(hit){r.open68={url:hit.foreign_landing_url};r.flickr69=profile.flickr(hit,m);emit(r)}
   };
   const media=async()=>{
    const titles=new Map(),seen=new Set();
@@ -170,6 +211,9 @@ const Live67=(()=>{
     const alt=await category('Category:'+m.cat);
     if(alt&&!r.interior.length)await category(alt)
    }
+   if(!limited&&entity&&!r.exterior.length&&!p.photos?.length&&!preset){
+    await load({generator:'search',gsrsearch:'haswbstatement:P180='+id,gsrnamespace:6,gsrlimit:10},true)
+   }
    if(deep()&&!limited&&r.interior.length<4&&entity&&m.cat&&m.cat.length<150&&!/[|"\\]/.test(m.cat)){
     await load({generator:'search',gsrsearch:'incategory:"'+m.cat+'" (interior OR mihrab OR carpet OR intérieur OR mihrap)',gsrnamespace:6,gsrlimit:12},true)
    }
@@ -177,8 +221,21 @@ const Live67=(()=>{
     await load({generator:'geosearch',ggscoord:m.lat+'|'+m.lng,ggsradius:100,ggsnamespace:6,ggslimit:18})
    }
   };
-  await Promise.all([labels(),media(),extra()]);signal.throwIfAborted();return r
+  async function primaryPhoto(){
+   const title=file(val(entity,'P18')[0]);
+   if(!title)return;
+   const result=await ask(api({titles:'File:'+title}));
+   for(const page of Object.values(result?.query?.pages||{})){
+    if(file(page.title)!==title)continue;
+    const photo=classify(m,page,'exterior');
+    if(photo?.kind==='exterior'&&permitted(key,photo,'exterior')){
+     r.exterior.push({...photo,candidate69:true});break
+    }
+   }
+  }
+  const mediaTask=(other?primaryPhoto():media()).finally(()=>{if(!signal.aborted){r.mediaDone69=true;emit(r)}});
+  await Promise.all([labels(),mediaTask,other?null:extra(),inventory()]);signal.throwIfAborted();return r
  }
- return {allowed,resolve,classify,years,val,permitted,rear,screen}
+ return {allowed,secondary,eligible,resolve,classify,years,val,permitted,rear,screen}
 })();
 if(typeof module==='object')module.exports=Live67;

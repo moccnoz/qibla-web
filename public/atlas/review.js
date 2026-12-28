@@ -48,8 +48,8 @@ function revise(p){
 }
 const validUrl=s=>{try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function link(h,t,c=''){return validUrl(h)?`<a href="${esc(validUrl(h))}" class="${c}" target="_blank" rel="noopener noreferrer">${t}</a>`:''}
-function credits(o){return `<figcaption>${o.facade65?esc(o.title)+" · ":""}${link(o.url,o.street68?'Panoramax':'Wikimedia Commons')} · ${esc(o.by)} · ${o.link?link(o.link,esc(o.license)):esc(o.license)}</figcaption>`}
-function shot(o,p){return `<figure>${link(o.url,`<img referrerpolicy="no-referrer" alt="${esc(Locale52.label(p))}" loading="lazy" src="${o.img}">`)}${credits(o)}</figure>`}
+function credits(o){return `<figcaption>${o.candidate69?T('Fotoğraf adayı · ','Photo candidate · '):o.facade65?esc(o.title)+" · ":""}${link(o.url,o.provider69||(o.street68?'Panoramax':'Wikimedia Commons'))} · ${esc(o.by)}${o.license?' · '+(o.link?link(o.link,esc(o.license)):esc(o.license)):''}</figcaption>`}
+function shot(o,p){return `<figure>${link(o.url,`<img referrerpolicy="no-referrer" alt="${esc(Locale52.label(p))}" loading="lazy" style="object-position:${Profile69.position(o)}" src="${esc(o.img)}">`)}${credits(o)}</figure>`}
 function imageFor(p){
  return Covers19.markup(p)
 }
@@ -69,18 +69,27 @@ function recordLinks(p){
  const t=p.tags,osm=`https://www.openstreetmap.org/${p.type}/${p.id}`;
  const topic=p.wiki.commons||(t.wikimedia_commons||'').replace('Category:','');
  const wiki=wikiLink(p);
- const external=[link(osm,'OpenStreetMap'),link(`https://www.openstreetmap.org/edit?${p.type}=${p.id}`,T('OSM’de düzenle','Edit in OSM')),link(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,'Google Maps'),wiki?link(wiki,'Wikipedia'):'',t.wikidata?link('https://www.wikidata.org/wiki/'+t.wikidata,'Wikidata'):'',topic?link('https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(topic),'Wikimedia Commons'):'',link(t.website||t['contact:website'],T('Web sitesi','Website')),link(t.image,T('Görsel kaynağı','Image source'))];
+ const external=[...(Live67.allowed(p)?[link(osm,'OpenStreetMap'),link(`https://www.openstreetmap.org/edit?${p.type}=${p.id}`,T('OSM’de düzenle','Edit in OSM'))]:[]),link(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,'Google Maps'),wiki?link(wiki,'Wikipedia'):'',t.wikidata?link('https://www.wikidata.org/wiki/'+t.wikidata,'Wikidata'):'',topic?link('https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(topic),'Wikimedia Commons'):'',link(t.website||t['contact:website'],T('Web sitesi','Website')),link(t.image,T('Görsel kaynağı','Image source'))];
  return '<div class="sources">'+external.join('')+'</div>'
 }
 function facts(original){
  const p=Selected67.view(original);
+ const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
  let t=p.tags,w=p.wiki,dates=time7(p),year=Selected67.state(original)?.r?.wiki?.year||dates.label,yr=year7(year),c=yr&&yr<2027?Math.ceil(yr/100):null;
+ const [city70,district70]=Turkey20.region70(p)?.area||[];
  const patron=w.patron||t.patron||t.builder||t.founder||t.sponsor;
  const rows=[
- [T('Diğer ad','Other name'),t['alt_name']||t['name:en']||w.en],
+ [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Yapım / kuruluş','Construction / inception'),year],
- [T('Tarih kaynağı','Date source'),dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']],
- [T('Banisi','Patron'),patron],
+ [T('Tarih kaynağı','Date source'),live?.wiki?.year?'Wikidata':dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']||ke?.architect],
+ [T('Banisi','Patron'),patron||ke?.patron],
+ [T('Kültür','Culture'),ke?.culture||pin?.culture],
+ [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
+ [T('Yapı malzemesi','Material'),w.material||t['building:material']],
+ [T('Kat sayısı','Floors'),t['building:levels']],
+ [T('Kapasite','Capacity'),t.capacity],
+ [T('Miras kaydı','Heritage status'),w.heritage||t.heritage],
+ [T('Yapı türü','Building type'),ke?.kind||((t.building==='mosque')?T('Cami','Mosque'):'')],
  [T('Dönem','Period'),t['historic:period']||t.period||(c?T(c+'. yüzyıl','Century '+c):'')],
  [T('Hükümdar dönemi','Reign'),t.ruler||t.dynasty||(!p.foreign&&yr>=1453&&yr<=1922?deriveOttomanRulerByYear(yr):'')],
  [T('Mimari üslup','Architectural style'),w.style||t.architectural_style||t['building:style']||t.style],
@@ -88,17 +97,21 @@ function facts(original){
  [T('İşletici / vakıf','Operator'),w.operator||t.operator||t.owner],
  [T('Restorasyon','Restoration'),t.renovated||t.restoration_date||t['ref:restoration']],
  [T('Önceki kullanım','Former use'),p.convertedFrom?.previous],
- [T('Adres','Address'),[t['addr:neighbourhood'],t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')],
+ [T('İlçe / şehir','District / city'),[t['addr:district']||pin?.district||ke?.district||district70,t['addr:city']||ke?.city||city70||(pin?'İstanbul':'')].filter(Boolean).join(', ')],
+ [T('Mahalle','Neighborhood'),t['addr:neighbourhood']||t['addr:suburb']||pin?.neighborhood||ke?.area],
+ [T('Adres','Address'),t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')||pin?.address],
+ [T('Koordinatlar','Coordinates'),coords(p)],
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
- ['OSM',dbKey(p)],['Wikidata',t.wikidata]];
+ [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p);
  return `${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
+ ${Profile69.sources(p,live)}
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
- ${dataRows(rows)}<p class="muted">${T('Künye, mevcut OSM ve Wikidata alanlarını gösterir. Tarihler farklı yapım evrelerine ait olabilir.','Available OSM and Wikidata fields are shown. Dates can refer to different phases of construction.')}</p>
+ ${dataRows(rows)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
  ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
- ${action('lookup','search',T('Ad ve kaynak ara','Look up name and sources'))}<div id="resolve"></div>`
+ ${Live67.allowed(p)?action('lookup','search',T('Ad ve kaynak ara','Look up name and sources')):Turkey20.badge(p)}<div id="resolve"></div>`
 }
 async function wikiRead(p){
  const target=$('#excerpt'),url=wikiLink(p);if(!target||!url)return;
@@ -147,7 +160,7 @@ function analysisView(p){
 }
 function sourcesView(p){
  return `<p class="muted">${p.foreign?'OpenStreetMap':p.snapshot?T('16 Kasım 2026 · İstanbul OSM arşivi','16 Nov 2026 · Istanbul OSM archive'):T('İstanbul pilotu · OSM ve OpenFreeMap','Istanbul pilot · OSM and OpenFreeMap')}</p>
- ${dataRows([['OSM',dbKey(p)],[T('Koordinatlar','Coordinates'),coords(p)]])}
+ ${dataRows([[Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],[T('Koordinatlar','Coordinates'),coords(p)]])}
  <div class="twins">${action('recenter','center',T('Haritada göster','Show on map'))}${action('copycoords','copy',T('Koordinatları al','Copy location'))}</div>
  ${recordLinks(p)}
  <details class="explain"><summary>${T('OSM etiketleri','OSM tags')} · ${Object.keys(p.tags).length}</summary>${dataRows(Object.entries(p.tags))}</details>
@@ -208,10 +221,10 @@ function traceInput(e){
  $('[data-a=acceptdraw]').disabled=guidePoints.length!==2
 }
 function showDetail(n=0){
- section=n;const p=selectedPlace();modal='detail';hideMenus();
+ const p=selectedPlace(),simple=Live67.secondary(p);if(simple)n=1;section=n;modal='detail';hideMenus();
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
- dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
+ dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i!==1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
  <div class="rev-main">${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
@@ -240,7 +253,7 @@ document.addEventListener('click',async e=>{
  if(a==='removeobs'){interiorDB[k].splice(+id,1);commitEvidence(p)}
  if(a==='removeman'){delete manualAxisDB[k];commitEvidence(p)}
  if(a==='export-one')exportRecord(p);
- if(a==='recenter'){moveTo(selected);manualZoom=2.8;size();paint()}
+ if(a==='recenter')moveTo(selected,false);
  if(a==='copycoords'){
  try{await navigator.clipboard.writeText(coords(p));b.textContent=T('Kopyalandı','Copied')}catch{b.outerHTML='<input readonly class="copy" value="'+coords(p)+'">';$('.copy').select()}
  }
