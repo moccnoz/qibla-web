@@ -10642,15 +10642,14 @@ function syncTolerancePillPlacement() {
   if (!pill) return;
   const isDesktop = window.matchMedia('(min-width: 769px)').matches;
   const sidebar = document.querySelector('.sidebar');
-  const main = document.querySelector('.main');
   const sidebarAnchor = document.querySelector('.sidebar .sb-head');
   const mainAnchor = document.querySelector('.mode-pills');
   if (isDesktop && sidebar && sidebarAnchor && pill.parentElement !== sidebar) {
-    sidebar.insertBefore(pill, sidebarAnchor.nextSibling);
+    sidebarAnchor.after(pill);
     return;
   }
-  if (!isDesktop && main && mainAnchor && pill.parentElement !== main) {
-    main.insertBefore(pill, mainAnchor.nextSibling);
+  if (!isDesktop && mainAnchor && mainAnchor.nextElementSibling !== pill) {
+    mainAnchor.after(pill);
   }
 }
 

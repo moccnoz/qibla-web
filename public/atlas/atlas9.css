@@ -1,0 +1,21 @@
+#grid img{left:0;top:0;animation:none}
+#points .pin,#names .label{left:0;top:0}
+#map.dragging #grid img{transition:none}
+#map.dragging .pin{transition:none}
+#map.dragging .pin:hover:after{display:none}
+.note9,.summary9{display:flex;align-items:center;gap:12px;background:var(--light);padding:12px 14px;border-radius:15px;font-size:14px}
+.note9{margin:12px 0}
+.note9 svg{flex:none}
+.note9 small,.summary9 small{display:block;color:var(--soft);margin-top:4px;font-size:12px}
+.summary9 strong{font-size:34px;font-weight:550;letter-spacing:-.06em}
+.eight9{margin-top:6px;max-height:224px;overflow:auto;scrollbar-width:thin}
+.eight9 .item7{min-height:44px}
+.eight9 .item7 b{white-space:nowrap}
+.batch7 .title7 button svg{transform:rotate(0)}
+.meta9{margin-top:5px;overflow-wrap:anywhere}
+@media(max-width:650px){.summary9,.note9{font-size:13px}.eight9 .item7{padding:7px;font-size:13px}}
+.orbit-bar button[hidden]{display:none}
+.orbit-bar button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+#orbit.cut .plinth:before{background:#25273638;inset:7% 6% 4%;border-radius:50%;filter:blur(13px)}
+@media(max-width:450px){#orbit.cut .orbit-bar span{display:none}}
+@media(prefers-reduced-motion:reduce){#grid img,#maquette,.orbit-bar,.plinth{transition:none}}
