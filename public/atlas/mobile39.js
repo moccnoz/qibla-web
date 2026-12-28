@@ -1,6 +1,6 @@
 // Opt-in diagnostic. No GPS, analytics, shared state or remote results.
 (()=>{
- const v64=location.search==='?mobil=64',v63=v64||location.search==='?mobil=63',v62=v63||location.search==='?mobil=62',v61=v62||location.search==='?mobil=61',v49=v61||location.search==='?mobil=49',v48=v49||location.search==='?mobil=48',diag47=v48||location.search==='?mobil=47',global45=diag47||location.search==='?mobil=45';
+ const v65=location.search==='?mobil=65',v64=v65||location.search==='?mobil=64',v63=v64||location.search==='?mobil=63',v62=v63||location.search==='?mobil=62',v61=v62||location.search==='?mobil=61',v49=v61||location.search==='?mobil=49',v48=v49||location.search==='?mobil=48',diag47=v48||location.search==='?mobil=47',global45=diag47||location.search==='?mobil=45';
  const routes=global45?[['Jakarta',-6.17015,106.83108,'ID'],['Lahore',31.582,74.329,'PK'],['Dakka',23.729,90.410,'BD'],['Tahran',35.687,51.420,'IR'],['Lagos',6.455,3.389,'NG'],['Washington',38.9171,-77.055,'US']]:[['Ankara',39.918,32.852],['İzmir',38.42,27.14],['Bursa',40.18,29.06],['Diyarbakır',37.91,40.235],['Amman',31.95,35.93,'JO'],['Kuala Lumpur',3.14,101.69,'MY']];
  if(v61)routes.unshift(['Ankara',39.918,32.852],['İzmir',38.42,27.14],['Bursa',40.18,29.06],['Diyarbakır',37.91,40.235]);
  const total=routes.length*2;
@@ -147,10 +147,10 @@
    times.textContent=T('Çizim süresi · en yüksek değerler','Peak render times')+' (ms) · '+T('tümü ','total ')+peak('maxPaint')+T(' · zemin ',' · base ')+peak('tiles')+T(' · işaretler ',' · pins ')+peak('pins')+T(' · etiketler ',' · labels ')+peak('labels');
    host.querySelector('details').before(times)
   }
-  const snapshot=JSON.stringify({version:v64?64:v63?63:v62?62:v61?61:v49?49:v48?48:diag47?47:global45?45:42,width,height:innerHeight,unit:'ms',timeout:10000,...(v64?{idleFrameMs}:{}),results},null,2);
+  const snapshot=JSON.stringify({version:v65?65:v64?64:v63?63:v62?62:v61?61:v49?49:v48?48:diag47?47:global45?45:42,width,height:innerHeight,unit:'ms',timeout:10000,...(v64?{idleFrameMs}:{}),results},null,2);
   host.querySelector('[data-save41]').onclick=()=>{
    const a=document.createElement('a'),href=URL.createObjectURL(new Blob([snapshot],{type:'application/json'}));
-   a.download=v64?'qible-mobil-v64.json':v63?'qible-mobil-v63.json':v62?'qible-mobil-v62.json':v61?'qible-mobil-v61.json':v49?'qible-mobil-v49.json':v48?'qible-mobil-v48.json':diag47?'qible-mobil-v47.json':global45?'qible-mobil-v45.json':'qible-mobil-v42.json';a.href=href;a.click();setTimeout(()=>URL.revokeObjectURL(href),30000)
+   a.download=v65?'qible-mobil-v65.json':v64?'qible-mobil-v64.json':v63?'qible-mobil-v63.json':v62?'qible-mobil-v62.json':v61?'qible-mobil-v61.json':v49?'qible-mobil-v49.json':v48?'qible-mobil-v48.json':diag47?'qible-mobil-v47.json':global45?'qible-mobil-v45.json':'qible-mobil-v42.json';a.href=href;a.click();setTimeout(()=>URL.revokeObjectURL(href),30000)
   };
   host.querySelector('[data-again41]').onclick=()=>{host.scrollTop=0;start()}
  }

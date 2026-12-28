@@ -197,5 +197,5 @@ const Atlas45=(()=>{
    if(orbitUI.active)orbitUI.flip(false);moveTo(ix)
   }catch{if(c===current&&!results.hidden)toast(T('Konum yüklenemedi, tekrar deneyin.','Could not load place. Please retry.'))}
  }
- return {view,load,predict,search,open,clear,match,narrower,pending:()=>!!small||!!loading||pending.size>0,retry:()=>{clear();nextTry=0;showResults()}}
+ return {prime,view,load,predict,search,open,clear,match,narrower,pending:()=>!!small||!!loading||pending.size>0,retry:()=>{clear();nextTry=0;showResults()}}
 })();

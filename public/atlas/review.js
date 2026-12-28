@@ -37,6 +37,7 @@ function inputModel(p){
  p.legacy=p.poly?buildingQiblaEdge(p.poly,p.q)?.angle:null;
  p.geomComplexity=p.poly?computeGeometryComplexity(p.poly):null;
  p.name=p.n;p.wiki??={};p.photos??=[];p.interior??=[];
+ if(typeof Facades65!=='undefined')Facades65.attach(p);
  if(typeof Media55!=='undefined')Media55.attach(p);
  p.words=norm([p.n,p.d,...(typeof Locale52==='undefined'?[]:Object.values(Locale52.aliases(p))),p.foreign?p.cc:'İstanbul',p.id,p.tags['name:ar'],p.tags['name:en'],p.tags['name'],p.tags['alt_name'],p.tags['addr:neighbourhood'],p.tags['addr:street'],p.wiki.tr,p.wiki.en].join(' '));
  revise(p)
@@ -47,8 +48,8 @@ function revise(p){
 }
 const validUrl=s=>{try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function link(h,t,c=''){return validUrl(h)?`<a href="${esc(validUrl(h))}" class="${c}" target="_blank" rel="noopener noreferrer">${t}</a>`:''}
-function credits(o){return `<figcaption>${link(o.url,'Wikimedia Commons')} · ${esc(o.by)} · ${o.link?link(o.link,esc(o.license)):esc(o.license)}</figcaption>`}
-function shot(o,p){return `<figure>${link(o.url,`<img alt="${esc(Locale52.label(p))}" loading="lazy" src="${o.img}">`)}${credits(o)}</figure>`}
+function credits(o){return `<figcaption>${o.facade65?esc(o.title)+" · ":""}${link(o.url,o.street68?'Panoramax':'Wikimedia Commons')} · ${esc(o.by)} · ${o.link?link(o.link,esc(o.license)):esc(o.license)}</figcaption>`}
+function shot(o,p){return `<figure>${link(o.url,`<img referrerpolicy="no-referrer" alt="${esc(Locale52.label(p))}" loading="lazy" src="${o.img}">`)}${credits(o)}</figure>`}
 function imageFor(p){
  return Covers19.markup(p)
 }
@@ -71,13 +72,14 @@ function recordLinks(p){
  const external=[link(osm,'OpenStreetMap'),link(`https://www.openstreetmap.org/edit?${p.type}=${p.id}`,T('OSM’de düzenle','Edit in OSM')),link(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,'Google Maps'),wiki?link(wiki,'Wikipedia'):'',t.wikidata?link('https://www.wikidata.org/wiki/'+t.wikidata,'Wikidata'):'',topic?link('https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(topic),'Wikimedia Commons'):'',link(t.website||t['contact:website'],T('Web sitesi','Website')),link(t.image,T('Görsel kaynağı','Image source'))];
  return '<div class="sources">'+external.join('')+'</div>'
 }
-function facts(p){
- let t=p.tags,w=p.wiki,dates=time7(p),year=dates.label,yr=dates.year,c=yr&&yr<2027?Math.ceil(yr/100):null;
+function facts(original){
+ const p=Selected67.view(original);
+ let t=p.tags,w=p.wiki,dates=time7(p),year=Selected67.state(original)?.r?.wiki?.year||dates.label,yr=year7(year),c=yr&&yr<2027?Math.ceil(yr/100):null;
  const patron=w.patron||t.patron||t.builder||t.founder||t.sponsor;
  const rows=[
  [T('Diğer ad','Other name'),t['alt_name']||t['name:en']||w.en],
  [T('Yapım / kuruluş','Construction / inception'),year],
- [T('Tarih kaynağı','Date source'),dates.ref],[T('Açılış','Opening'),dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']],
+ [T('Tarih kaynağı','Date source'),dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']],
  [T('Banisi','Patron'),patron],
  [T('Dönem','Period'),t['historic:period']||t.period||(c?T(c+'. yüzyıl','Century '+c):'')],
  [T('Hükümdar dönemi','Reign'),t.ruler||t.dynasty||(!p.foreign&&yr>=1453&&yr<=1922?deriveOttomanRulerByYear(yr):'')],
@@ -90,7 +92,9 @@ function facts(p){
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
  ['OSM',dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p);
- return `${p.photos[0]?shot(p.photos[0],p):drawing(p)}
+ return `${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
+ ${Selected67.status(original)}
+ ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
  ${dataRows(rows)}<p class="muted">${T('Künye, mevcut OSM ve Wikidata alanlarını gösterir. Tarihler farklı yapım evrelerine ait olabilir.','Available OSM and Wikidata fields are shown. Dates can refer to different phases of construction.')}</p>
  ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
@@ -211,7 +215,7 @@ function showDetail(n=0){
  <div class="rev-main">${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
- if(n===1)wikiRead(p);
+ if(n===1)wikiRead(Selected67.view(p));
  if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}
  if(n===5){guidePoints=[];$('#trace').onclick=traceInput;$('[data-a=acceptdraw]').disabled=true}
 }

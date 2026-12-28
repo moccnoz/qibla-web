@@ -1,0 +1,122 @@
+// Origin stays in this dialog. Only an explicit directions link opens a map provider.
+const Routes67=(()=>{
+ const languages=['tr','en','de','fr','zh-Hans','zh-Hant'];
+ const t=(...a)=>a[languages.indexOf(Locale52.current)]||a[1];
+ const title=()=>t('Yol tarifi','Directions','Route','Itinéraire','路线','路線');
+ const nearest=()=>t('En yakın cami','Nearest mosque','Nächste Moschee','Mosquée la plus proche','最近的清真寺','最近的清真寺');
+ const here=()=>t('Konumum','My location','Mein Standort','Ma position','我的位置','我的位置');
+ const center=()=>t('Harita merkezi','Map center','Kartenmitte','Centre de la carte','地图中心','地圖中心');
+ const modes=()=>[['walking',t('Yaya','Walk','Zu Fuß','À pied','步行','步行')],['driving',t('Araç','Drive','Auto','Voiture','驾车','駕車')],['transit',t('Toplu taşıma','Transit','ÖPNV','Transports','公共交通','公共交通')]];
+ const point=p=>p&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180;
+ const available=p=>point(p)&&!p.city&&!p.duplicate20&&!['city','point','geonames'].includes(p.type)&&!['private','no','customers'].includes(p.tags?.access)&&!['yes','true'].includes(p.tags?.disused)&&p.tags?.demolished!=='yes'&&p.tags?.['tower:type']!=='minaret'&&!p.tags?.['disused:amenity']&&p.tags?.building!=='construction';
+ function url(p,mode,origin){
+  if(!point(p)||!['walking','driving','transit'].includes(mode)||origin&&!point(origin))throw Error('destination');
+  const pair=v=>v.lat.toFixed(6)+','+v.lng.toFixed(6);
+  const params=new URLSearchParams({api:1,destination:pair(p),travelmode:mode});
+  if(origin)params.set('origin',pair(origin));
+  return 'https://www.google.com/maps/dir/?'+params
+ }
+ function rank(start,all,radius,metric=metric6){
+  const unique=new Set(),rows=[];
+  for(const p of all){
+   const k=p.type+':'+p.id;
+   if(!available(p)||unique.has(k))continue;
+   const {m}=metric(start,p);if(!(m>=0&&m<=radius))continue;
+   unique.add(k);rows.push({m,p})
+  }
+  rows.sort((a,b)=>a.m-b.m);
+  const result=[];
+  for(const hit of rows){
+   if(!result.some(v=>metric(v.p,hit.p).m<18))result.push(hit);
+   if(result.length===3)break
+  }
+  return result
+ }
+ async function search(start,signal){
+  if(!point(start)||Math.abs(start.lat)>85.05)throw Error('bounds');
+  const [x,y]=xy5(start.lat,start.lng),isTR=start.lat>=35.6&&start.lat<=42.4&&start.lng>=25.4&&start.lng<=45.1;
+  let partial=false,pack;
+  const fetched=new Set(),extra=[];
+  // A second catalogue holds metro records (e.g. central Paris). Startup
+  // imports these asynchronously and the global cell index excludes them.
+  const ready=async()=>{
+   for(let i=0;i<60&&!globalReady8;i++){signal.throwIfAborted();await new Promise(done=>setTimeout(done,60))}
+   if(!globalReady8||globalError8)partial=true
+  };
+  await Promise.all([ready(),isTR&&Turkey20.start().then(ok=>{if(!ok)partial=true}),Atlas45.prime().then(m=>pack=m).catch(()=>{partial=true})]);
+  for(const radius of [2000,8000,25000]){
+   signal.throwIfAborted();
+   const span=radius*1.1/(2400*Math.cos(start.lat*Math.PI/180));
+   const ids=new Set();
+   for(const u of [x,...(x-span< -9506?[x+16384]:x+span>6878?[x-16384]:[])]){
+    if(pack)for(const id of Geo30.wanted(pack,pack,u,y,span,span,true))ids.add(id);
+    for(const id of Geo30.wanted(Packs30,Packs29,u,y,span,span,true))ids.add(id)
+   }
+   const files=[...ids].filter(id=>!fetched.has(id));
+   if(files.length>16)partial=true;
+   const queue=files.slice(0,16);
+   async function next(){
+    while(queue.length){
+     signal.throwIfAborted();
+     const id=queue.shift();fetched.add(id);
+     try{
+      const {records}=await Geo30.read(id,signal);
+      for(const [o,d,cc,,flags45] of records){
+       const pos=o.center||o;
+       if(Math.abs(pos.lat-start.lat)>0.25)continue;
+       if(!Number.isFinite(pos.lon))continue;
+       extra.push({...parse5(o,d,cc),foreign:true,flags45})
+      }
+     }catch{partial=true}
+    }
+   }
+   await Promise.all([next(),next(),next()]);signal.throwIfAborted();
+   const rows=rank(start,area6(start,radius).map(r=>r.p).concat(extra),radius);
+   if(rows.length||radius===25000)return {rows,partial}
+  }
+ }
+ const routeButton=()=>el('route67',ic('route67',18)+'<span>'+title()+'</span>','route67',title());
+ function open(find=false){
+  const p=selectedPlace(),active=cardOpen&&available(p)&&!find;
+  const middle={lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180};
+  const host=Center33.panel(title(),'<div class="trip67"><div class="dest67"></div><div class="origin67"></div><div class="choices67" aria-live="polite"></div></div>');
+  const dest=host.querySelector('.dest67'),choices=host.querySelector('.choices67'),origin=host.querySelector('.origin67');
+  let ctrl;
+  dlg.addEventListener('close',()=>{ctrl?.abort();host.replaceChildren()},{once:true});
+  const links=(to,from)=>'<div class="modes67">'+modes().map(([k,name])=>link(url(to,k,from),ic(k,22)+'<span>'+name+'</span>','mode67')).join('')+'</div><small>Google Maps ↗ · '+t('Seferler bölgeye göre değişir.','Transit varies by area.','ÖPNV je nach Ort.','Transports selon la zone.','公交服务视地区而定。','公共交通視地區而定。')+'</small>';
+  if(active)dest.innerHTML='<b>'+esc(Locale52.label(p))+'</b>'+links(p);
+  origin.innerHTML='<h3>'+nearest()+'</h3><div><button class="primary">'+ic('center',17)+here()+'</button><button class="secondary">'+ic('map',17)+center()+'</button></div>';
+  const buttons=origin.querySelectorAll('button');
+  const locate=async gps=>{
+   ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;
+   const current=()=>!signal.aborted&&host.isConnected&&dlg.open;
+   dest.hidden=true;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!gps)));
+   choices.textContent=t('Aranıyor…','Searching…','Suche…','Recherche…','搜索中…','搜尋中…');
+   let start;
+   try{
+    start=gps?await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(r=>resolve({lat:r.coords.latitude,lng:r.coords.longitude,accuracy:r.coords.accuracy}),reject,{maximumAge:30000,timeout:9000,enableHighAccuracy:true})):middle;
+    if(!current())return;
+    const {rows,partial}=await search(start,signal);
+    if(!current())return;
+    const draw=i=>{
+     const heading=t('Kuş uçuşu','Straight line','Luftlinie','À vol d’oiseau','直线距离','直線距離');
+     const coords=esc(start.lat.toFixed(4)+', '+start.lng.toFixed(4));
+     choices.innerHTML='<small>'+heading+' · '+coords+(start.accuracy?' ±'+Math.round(start.accuracy)+' m':'')+'</small>'+
+     (partial?'<p>'+t('Eksik veri · Yalnızca yüklenen kayıtlar','Partial data · Loaded places only','Unvollständige Daten','Données partielles','数据不完整','資料不完整')+'</p>':'')+
+     (!rows.length?'<p>'+t('25 km içinde uygun kayıt bulunamadı.','No eligible result within 25 km.','Kein Treffer im Umkreis von 25 km.','Aucun résultat dans un rayon de 25 km.','25 公里内未找到结果。','25 公里內未找到結果。')+'</p>':
+     rows.map(({m,p},j)=>'<button data-stop="'+j+'" aria-pressed="'+(j===i)+'"><span>'+esc(Locale52.label(p)||p.n)+'</span><b>'+(m<1000?Math.round(m)+' m':(m/1000).toLocaleString(Locale52.current,{maximumFractionDigits:1})+' km')+'</b></button>').join('')+links(rows[i].p,gps?null:middle));
+     choices.querySelectorAll('button').forEach(b=>b.onclick=()=>draw(+b.dataset.stop))
+    };
+    draw(0)
+   }catch{
+    if(!current())return;
+    dest.hidden=false;
+    choices.textContent=start?t('Arama tamamlanamadı. Tekrar dene.','Search failed. Try again.','Suche fehlgeschlagen.','Recherche interrompue.','搜索失败。','搜尋失敗。'):t('Konum alınamadı. Harita merkezini kullanabilirsin.','Location unavailable. Try map center.','Standort fehlt. Kartenmitte wählen.','Position indisponible. Essayez le centre de la carte.','无法定位，请用地图中心。','無法定位，請用地圖中心。')
+   }
+  };
+  buttons[0].onclick=()=>locate(true);buttons[1].onclick=()=>locate(false);
+  if(find)locate(true)
+ }
+ return {open,available,rank,url,title,nearest,routeButton}
+})();
+if(typeof module==='object')module.exports=Routes67;

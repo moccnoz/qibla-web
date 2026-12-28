@@ -1,5 +1,11 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const paths={
+route67:'M12 2 22 12 12 22 2 12Z M9 15v-4h6m-2-2 2 2-2 2',
+retry67:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
+walking:'M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M6 12l2-4 4-1 4 5h3 M12 7l-2 7 5 3 1 5 M10 14l-2 5-3 2',
+driving:'M3 17V10L6 4h12l3 6v7H3Zm0-7h18M5 17v3m14-3v3M6 14h2m8 0h2',
+transit:'M7 3h10q3 0 3 3v10q0 3-3 3H7q-3 0-3-3V6q0-3 3-3ZM4 12h16M8 19l-2 3m10-3 2 3M8 15h.5m7 0h.5M12 3v9',
+photo:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M17 9a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0',
 map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17M15 5v17',
 compare:'M4 18V9M10 18V4M16 18v-6M22 18V7',
 bookmark:'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.7L5 21z',
@@ -76,7 +82,7 @@ function paint(){
  const beam=wide?Math.min(H*.442,157):mobile?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
  const spots=[],texts=[];
  if(cardOpen&&layers.ray&&!p.aux){let [bx,by]=linePoint(p.q+sign(p),r*1.18);spots.push([a+bx,b+by,mobile?52:75])}
- if(cardOpen)spots.push([a,b,layers.ray?r+21:40]);
+ if(cardOpen)spots.push([a,b,layers.ray?r+21:Footprint66.model(p)?r*.8+12:40]);
  function conflicts(x,y){
   for(let i=0;i<spots.length;i++){
    const p=spots[i],dx=p[0]-x,dy=p[1]-y;
@@ -112,7 +118,7 @@ function paint(){
   const width=name.length*(kind?5:3.9);
   if(cardOpen&&Math.hypot(x-a,y-b)<r+width*.65&&layers.ray||blocked30(x,y,width)||texts.some(([u,v,w])=>Math.abs(x-u)<w+width+13&&Math.abs(y-v)<35))return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<width+15&&y>b||Math.abs(x-a-qx*beam)<width+80&&Math.abs(y-b-qy*beam)<35))return;
-  if(cardOpen&&layers.ray&&Math.hypot(x-a,y-b)<r+width+16)return;
+  if(cardOpen&&(layers.ray||Footprint66.model(p))&&Math.hypot(x-a,y-b)<r+width+16)return;
   if(!mobile&&cardOpen&&x<fx*2-W+width+98&&y<595||!mobile&&y>H-85&&Math.abs(x-W*.5-90)<210+width||x>W-width-80&&y>H-220)return;
   if(x<width||x>W-width||mobile&&y<78&&x<W-55||mobile&&cardOpen&&!wide&&y>H-180||wide&&cardOpen&&y>H-163&&x<258+width)return;
   texts.push([x,y,width]);overlays9.label(name,x,y,kind,angle)
@@ -123,8 +129,8 @@ function paint(){
  focusEl.hidden=!cardOpen;
  if(cardOpen){
   focusEl.style.transform=`translate(${a}px,${b}px)`;
-  const stamp=[selected,archiveFor(p).length,p.axis,tol,r,beam,layers.ray,english,dark,W,H].join('_');
-  if(stamp!==focusEl.dataset.stamp){focusEl.dataset.stamp=stamp;focusEl.innerHTML=heading(p,r,beam,qx,qy)}
+  const stamp=[selected,archiveFor(p).length,p.axis,p.unknown,p.aux,p.q,p.delta,tol,r,beam,layers.ray,Locale52.current,dark,W,H].join('_');
+  if(stamp!==focusEl.dataset.stamp||focusEl.path66!==p.outline){focusEl.path66=p.outline;focusEl.dataset.stamp=stamp;focusEl.innerHTML=heading(p,r,beam,qx,qy)}
  }
  $('[data-a=plus]').disabled=manualZoom>=9;$('[data-a=minus]').disabled=manualZoom<=.00055;
  if(measure){
@@ -137,6 +143,9 @@ function paint(){
  }
 }
 function heading(p,r,beam,qx,qy){
+ const shape=Footprint66.model(p),building=Footprint66.svg(shape,r);
+ const label=shape?esc([Locale52.label(p),({de:'Gebäudeumriss',fr:'Emprise du bâtiment','zh-Hans':'建筑轮廓','zh-Hant':'建築輪廓'}[Locale52.current]||T('Bina izi','Building footprint')),qLabel()+' '+format(p.q),bLabel()+' '+format(p.axis),diffLabel()+' '+format(p.delta),statusName(p)].join(' · ')):'';
+ const dial=shape?'class="dial dial66" role="img" aria-label="'+label+'"':'class="dial"';
  const line=2*Math.hypot(W,H),cap=r<76?10:small()?11:13;
  let d='';
  if(layers.ray){
@@ -145,30 +154,39 @@ function heading(p,r,beam,qx,qy){
    ticks+=`<path transform="rotate(${i})" d="M0 ${-r+4} v${big?12:medium?8:4}" stroke="currentColor" opacity="${big?.82:medium?.56:.36}" stroke-width="${big?1.8:1}"/>`
   }
   let coords=[T('K','N'),T('D','E'),T('G','S'),T('B','W')].map((n,i)=>`<text x="${Math.sin(i*Math.PI/2)*(r-(r<85?17:28))}" y="${-Math.cos(i*Math.PI/2)*(r-(r<85?17:28))+4.6}" fill="currentColor" font-size="${cap}" font-weight="680" text-anchor="middle">${n}</text>`).join('');
-  d=`<svg class="dial" width="${2*r}" height="${2*r}" viewBox="${-r} ${-r} ${2*r} ${2*r}">
-  <circle r="${r}" fill="${dark?'#34363e':'#ffffff'}" fill-opacity=".39" stroke="currentColor" stroke-width="1.2" stroke-opacity=".65"/>
+  d=`<svg ${dial} width="${2*r}" height="${2*r}" viewBox="${-r} ${-r} ${2*r} ${2*r}">
+  <circle r="${r}" fill="${dark?'#34363e':'#ffffff'}" fill-opacity="${shape ? .72 : .39}" stroke="currentColor" stroke-width="1.2" stroke-opacity=".65"/>
   <circle r="${r-1}" fill="none" stroke="#ffffff" stroke-opacity=".72" stroke-width="1.3"/>
-  ${ticks}${r<80?'':coords}${sector(p,r)}
+  ${shape?`<path d="M${-r*.91} 0H${r*.91}M0 ${-r*.91}V${r*.91}" stroke="currentColor" stroke-opacity=".12" stroke-width="1"/>`:''}
+  ${ticks}${r<80?'':coords}${building}${sector(p,r)}
   <path d="M-5 ${-r+3}L0 ${-r-9}L5 ${-r+3}Z" fill="currentColor"/>
   <g transform="rotate(${p.q-180})">
   <path d="M0 0V${line}" stroke="white" stroke-width="5" opacity=".58"/><path d="M0 0V${line}" stroke="currentColor" stroke-width="2.6"/>
   <path d="M-8 ${r-11}l8 22 8-22-8 4z" fill="currentColor" stroke="white" stroke-width="1.4"/></g>
-  ${interiorMark(p,r)}<circle r="7" stroke="white" stroke-width="2.5" fill="currentColor"/></svg>
+  ${interiorMark(p,r)}<circle r="${shape?r<85?3.8:5.2:7}" stroke="white" stroke-width="2" fill="currentColor"/></svg>
   ${labelAngle(p,r)}<div class="beamtag" style="left:${qx*beam}px;top:${qy*beam}px">${ic('kaaba',18)}${T('Kıble','Qibla')}<span>${format(p.q)}</span></div>`
+ }
+ if(shape){
+  if(!layers.ray)d=`<svg class="dial dial66" role="img" aria-label="${esc(Locale52.label(p))}" width="${2*r}" height="${2*r}" viewBox="${-r} ${-r} ${2*r} ${2*r}"><circle r="${r*.8}" fill="var(--paper)" fill-opacity=".75"/>${building}</svg>`;
+  return '<div class="origin">'+d+'</div>'
  }
  return '<div class="origin">'+d+`<div class="headpin" style="--scale:${Math.min(1,r/(small()?77:91))}">`+'<svg viewBox="0 0 60 60"><path fill="'+statusColor(p)+'" stroke="white" stroke-width="3.3" d="M30 57C25 51 6 42 6 25a24 23 0 1 1 48 0C54 42 35 51 30 57Z"/></svg>'+ic('mosque',32)+'</div></div>'
 }
 const qLabel=()=>T('Kıble yönü','Qibla bearing'),bLabel=()=>T('Bina ekseni','Building axis'),diffLabel=()=>T('Sapma','Deviation');
-function diagram(p){return drawing(p)}
+function diagram(p){
+ return '<div class="missing66" aria-hidden="true">'+ic('photo',24)+'<span>'+({de:'Noch kein Foto',fr:'Photo indisponible','zh-Hans':'暂无照片','zh-Hant':'暫無相片'}[Locale52.current]||T('Fotoğraf henüz yok','No photo yet'))+'</span></div>'
+}
 function cardUI(){
  document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
+ Selected67.activate(cardOpen?selectedPlace():null);
  if(!cardOpen)return;
- card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());return}
+ card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());Covers19.update();return}
  const p=selectedPlace(),ok=valid(p),s=saved.includes(selected);
  const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
- const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${p.aux?'':el('lab',ic('scan',18)+'<span>'+labName()+'</span>','secondary openLab',labName())}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
- card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
- <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
+ const cover=Selected67.display(p)[0];
+ const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
+ card.innerHTML=`<div class="cover"><button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
+ <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
  ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux?'<div class="muted">'+auxMessage()+'</div>':`<div class="stats">
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>
@@ -205,7 +223,8 @@ let drag=new Map(),gestureBounds22;
 // callbacks are throttled. Only a stationary, visible map can use the timer.
 let regionalDeadline42;
 function flush42(){
- frame=0;clearTimeout(regionalDeadline42);regionalDeadline42=0;paint()
+ frame=0;clearTimeout(regionalDeadline42);regionalDeadline42=0;paint();
+ if(!drag.size&&typeof releasePan65==='function')releasePan65()
 }
 function queuePaint(regional){
  if(!frame)frame=requestAnimationFrame(flush42);
@@ -289,6 +308,10 @@ document.addEventListener('click',async e=>{
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
  if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
+ if(a==='route67')return Routes67.open();
+ if(a==='retry67'){Selected67.activate(selectedPlace(),true);const s=Selected67.state(selectedPlace());if(s)Selected67.redraw(s);return}
+ if(a==='start68')return Process68.start(selectedPlace());
+ if(a==='preview67')return Selected67.preview();
  if(a==='home'){if(orbitUI.active)orbitUI.flip(false);moveTo(0)}
  if(a==='center')moveTo(selected);
  if(a==='closecard'){stopFly();cardOpen=false;locked=false;cardUI();size();paint()}

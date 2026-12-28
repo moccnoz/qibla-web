@@ -60,8 +60,10 @@ const map14=(()=>{
    bytes28-=recent28.get(oldest).blob.size;recent28.delete(oldest)
   }
  }
+ function renderSize65(z){return z===13&&W<=500&&S>=270&&S<=320&&globalThis.devicePixelRatio<=1?640:z===13&&S>=270? (S>385?960:768) :z!==14?512:W<=500&&S<=480?768:960;
+  }
  function load(img,z,x,y){
-  const size=z===13&&W<=500&&S>=270&&S<=320&&globalThis.devicePixelRatio<=1?640:z===13&&S>=270? (S>385?960:768) :z!==14?512:W<=500&&S<=480?768:960;
+  const size=renderSize65(z);
   const key=[dark,z,x,y,size].join('/');
   function show(data){
    remember28(key,data);
@@ -131,5 +133,9 @@ const map14=(()=>{
   }
   for(const [key,t] of satTiles)if(!live.has(key)){cancel(t);satTiles.delete(key)}
  }
- return {load,names,routes,detach(img){cancel(img);release(img)},release}
+ function hot(z,x,y){
+  const size=renderSize65(z);
+  return recent28.has([dark,z,x,y,size].join('/'))
+ }
+ return {load,hot,names,routes,detach(img){cancel(img);release(img)},release}
 })();

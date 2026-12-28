@@ -10,7 +10,7 @@ function tools5(){
  hideMenus();modal='tools5';dlg.classList.remove('review');
  const entries=[
   ['center33','layers','Tarama merkezi','Scan center'],['trust33','analysis','Kanıt düzeyi','Evidence level'],
-  ['geo','center','Konumum','My location'],['satellite','layers','Uydu görünümü','Satellite view'],['heat','angle','Sapma yoğunluğu','Deviation map'],['compass','compass','Canlı pusula','Live compass'],
+  ['nearest67','route67',Routes67.nearest(),Routes67.nearest()],['geo','center','Konumum','My location'],['satellite','layers','Uydu görünümü','Satellite view'],['heat','angle','Sapma yoğunluğu','Deviation map'],['compass','compass','Canlı pusula','Live compass'],
   ['malls30','building','AVM mescitleri','Mall prayer rooms'],['turkey20','map','Türkiye envanteri','Türkiye inventory'],['totals','world','Cami sayıları','Mosque counts'],['compare','compare','Çevre karşılaştır','Compare areas'],['history','building','Tarihsel analiz','History'],['leader','analysis','Şehir sıralaması','City rankings'],['lab','scan','İstatistikler','Insights'],
   ['photos28','photo','İç ve dış görseller','Interior & exterior'],['radar','scan','Küresel tarama','Global scan'],['vision10','photo','Görüntü analizi','Image analysis'],['classic','map','Tüm araçlar','All tools'],['export','share','Rapor ve paylaşım','Reports & sharing']
  ];
@@ -42,6 +42,7 @@ document.addEventListener('click',e=>{
  if(a==='tools5')return tools5();
  if(a==='cut5'){dlg.close();orbitUI.flip(true,true);return}
  if(a!=='feature')return;
+ if(k==='nearest67')return Routes67.open(true);
  if(k==='center33')return Center33.scans();
  if(k==='add33')return Center33.form('new');
  if(k==='reports33')return Center33.reports();

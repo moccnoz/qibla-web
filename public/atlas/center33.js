@@ -409,5 +409,5 @@ const Center33=(()=>{
  if(typeof window!=='undefined'&&typeof location!=='undefined'&&location.search==='?konum=46'&&!location.hash)window.addEventListener('load',()=>{if(!dlg.open)Pairs46.show(panel)},{once:true});
  if(typeof window!=='undefined'&&typeof location!=='undefined'&&['?saf=56','?saf=57','?saf=58','?saf=59','?saf=60','?saf=61','?saf=62','?saf=63','?saf=64'].includes(location.search)&&!location.hash&&typeof Auto56!=='undefined')window.addEventListener('load',()=>{if(!dlg.open)Auto56.show(panel,'',location.search==='?saf=64'?64:location.search==='?saf=63')},{once:true});
  if(typeof window!=='undefined'&&typeof location!=='undefined'&&['?istanbul=54','?istanbul=55','?kapsam=54'].includes(location.search)&&!location.hash)window.addEventListener('load',()=>{if(!dlg.open)(location.search.startsWith('?istanbul=')?Photos54:West54).show(panel)},{once:true});
- return {scans,trust,form,reports,summary}
+ return {panel,scans,trust,form,reports,summary}
 })();

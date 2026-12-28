@@ -82,6 +82,12 @@ function level42(sat,scale,width,height){
  return span>=12?13:z
 }
 let last50;
+function releasePan65(){
+ // Paint the final viewport first so that stale requests have already been removed.
+ for(const img of [...cache.values()].filter(i=>i.dispatch65).sort((a,b)=>a.priority42-b.priority42)){
+  clearTimeout(img.kick5);img.dispatch65()
+ }
+}
 function tiles5(){
  if(!$('#esri5'))$('#attribution').insertAdjacentHTML('afterbegin','<span id="esri5">Esri World Imagery · </span>');
  const sat=featureState.satellite;
@@ -157,7 +163,18 @@ function tiles5(){
      img.dataset.fail='1';backup5();state9()
     };
     img.wait5=setTimeout(()=>{if(!img.job14&&img.style.opacity!=='1')img.onerror?.()},9000);
-    if(local)img.src=k;else img.kick5=setTimeout(()=>{if(img.isConnected){if(sat)img.src=k;else map14.load(img,z,x,y)}},(drag.size?img.fetchPriority==='high'?36:85:img.fetchPriority==='high'?0:20))
+    if(local)img.src=k;
+    else if(!sat&&map14.hot(z,x,y))map14.load(img,z,x,y);
+    else{
+     // On release, dispatch visible tiles without waiting for the drag debounce.
+     const launch=()=>{
+      img.dispatch65=null;
+      if(cache.get(k)!==img||!img.isConnected)return;
+      if(sat)img.src=k;else map14.load(img,z,x,y)
+     };
+     img.dispatch65=launch;
+     img.kick5=setTimeout(launch,drag.size?img.fetchPriority==='high'?36:85:img.fetchPriority==='high'?0:20)
+    }
    }
    img.geo9=[x/n-ox,y/n-oy,n];cache.set(k,img);grid.append(img)
   }

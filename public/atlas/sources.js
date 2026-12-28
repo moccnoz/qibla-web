@@ -193,6 +193,6 @@ function applyDeep(target){
  else if(target==='saf'||target==='kaynak')startLab(selectedPlace(),target==='kaynak'?3:0)
 }
 init();applyDeep(location.hash.split('-').at(-1))
-if(['?mobil=39','?mobil=41','?mobil=42','?mobil=45','?mobil=47','?mobil=48','?mobil=49','?mobil=61','?mobil=62','?mobil=63','?mobil=64'].includes(location.search)){
- const diagnostic=document.createElement('script');diagnostic.src='mobile39.js';document.head.append(diagnostic)
+if(['?mobil=39','?mobil=41','?mobil=42','?mobil=45','?mobil=47','?mobil=48','?mobil=49','?mobil=61','?mobil=62','?mobil=63','?mobil=64','?mobil=65'].includes(location.search)){
+ const diagnostic=document.createElement('script');diagnostic.src='mobile39.js?v=65';document.head.append(diagnostic)
 }

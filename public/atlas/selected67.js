@@ -1,0 +1,192 @@
+// Only a settled selection starts a lookup. Keep the local base immutable.
+const Selected67=(()=>{
+ const cache=new Map(),bad=new Set(),gallery=new Map();
+ for(const m of [...(typeof Refine63==='undefined'?[]:Refine63),...(typeof Refine64==='undefined'?[]:Refine64),...(typeof Inside66==='undefined'?[]:Inside66)])gallery.set(m.key,m);
+ let active,waitUntil=0;
+ const say=(...a)=>a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
+ const current=s=>s===active&&cardOpen&&selectedPlace()===s.p&&!s.ctrl.signal.aborted;
+ const state=p=>active?.p===p?active:null;
+ const key=p=>[dbKey(p),p.lat,p.lng,p.tags?.wikidata,Locale52.current,read('live67',true)].join('/');
+ const profileLabel=()=>say('Künye','Profile','Profil','Fiche','详情','詳情');
+ const missing=()=>say('Fotoğraf bulunamadı','No photo found','Kein Foto','Photo indisponible','暂无照片','暫無相片');
+ const waiting=()=>say('Kaynaklar taranıyor…','Checking sources…','Quellen werden geprüft…','Recherche en cours…','正在查询…','正在查詢…');
+ function view(p){
+  const s=state(p),r=s?.r;
+  const wiki={...p.wiki},tags={...p.tags};
+  if(r){
+   for(const k in r.wiki)if(r.wiki[k])wiki[k]=r.wiki[k];
+   for(const k in r.tags)if(r.tags[k])tags[k]=r.tags[k]
+  }
+  return {...p,tags,wiki,photos:display(p)}
+ }
+ function display(p){
+  const s=state(p),local=(p.photos||[]).filter(o=>o.img&&!bad.has(o.img));
+  if(local.some(o=>crops19[o.img]))return local;
+  const fallback=(s?.r?.exterior||[]).filter(o=>!bad.has(o.img)).map(o=>{
+   crops19[o.img]=o.meta;return {...o,file:'File:'+o.title,facade65:true}
+  });
+  if(fallback.length)return [fallback[0]];
+  if(s?.street&&!bad.has(s.street.img)&&!local.length)return [s.street];
+  return local
+ }
+ function failure(p,src){
+  if(!src||bad.has(src)||p!==selectedPlace())return;
+  bad.add(src);if(bad.size>80)bad.delete(bad.values().next().value);
+  if(cardOpen){cardUI();street(state(p))}
+ }
+ function merge(p,list){
+  const s=state(p);
+  const local=gallery.get(dbKey(p))?.interior||[];
+  for(const o of [...local.filter(o=>!o.check56).map(o=>({...o,img:o.local60,file:'File:'+o.title,model67:true})),...(s?.r?.interior||[])]){
+   if(o.key!==dbKey(p)||o.review!=='candidate')continue;
+   const ix=list.findIndex(x=>x.hash===o.hash||x.url===o.url);
+   if(ix<0)list.push(o);else if(o.model67)list[ix]=o
+  }
+ }
+ function candidates(p){
+  const photos=[...(p.interior||[])];
+  Media55.merge(p,photos);if(typeof Auto56!=='undefined')Auto56.merge(p,photos);merge(p,photos);
+  for(const o of feed9.rows(p))if(!photos.some(a=>a.hash===o.hash||a.url===o.url))photos.push(o);
+  return photos.filter(o=>o?.img&&!o.check56&&!bad.has(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a))
+ }
+ function score(o){return (Live67.rear(o)?-10:0)+(o.probe16?.lines?.length?8:0)+(o.probe16?.x!=null?4:0)+(o.img.startsWith('https:')?0:2)+(o.front||o.floor?1:0)}
+ async function street(s){
+  if(!s||!current(s)||!s.auto||s.pending||s.checkedStreet||s.r?.mismatch||display(s.p).length||!Live67.allowed({...s.p,tags:{...s.p.tags,...s.r?.tags}}))return;
+  if(!read('live67',true))return;
+  s.checkedStreet=true;
+  const o=await Street68.find(s.p,s.ctrl).catch(()=>null);
+  if(!o||!current(s)||display(s.p).length)return;
+  s.street=o;crops19[o.img]=o.meta;redraw(s)
+ }
+ function activate(p,force=false,manual=false){
+  if(!Live67.allowed(p))p=null;
+  const id=p?key(p):'';
+  if(active&&p===active.p&&id===active.id&&!force)return;
+  if(active){if(active.street)delete crops19[active.street.img];active.ctrl.abort();clearTimeout(active.timer);active.task?.terminate();active=null}
+  if(!p)return;
+  if(force)bad.clear();
+  const cached=cache.get(id),auto=manual||read('live67',true);
+  const fresh=!force&&cached&&cached.until>Date.now();
+  const s=active={p,id,manual,ctrl:new AbortController(),r:cached?.r,auto,pending:auto&&!fresh,attempts:new Set(),analysis:fresh?cached.analysis:null};
+  s.timer=setTimeout(()=>run(s),manual?0:180)
+ }
+ function redraw(s){
+  if(!current(s))return;
+  Process68.refresh(s);
+  const ready=!!s.analysis?.rows?.length;
+  if(ready&&!s.marked&&!s.p.aux&&!s.p.unknown){s.marked=true;cardUI()}
+  const prev=card.querySelector('img.facade19,.pending65 img')?.getAttribute('src');
+  const next=display(s.p)[0]?.img;
+  if((prev!==next&&next&&crops19[next]&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
+  const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=s.pending?waiting():missing();
+  const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
+  if(dlg.open&&modal==='detail'&&section===1){
+   const main=dlg.querySelector('.rev-main');
+   if(main){const scroll=main.scrollTop;main.innerHTML=facts(s.p);main.scrollTop=scroll;if(!s.pending)wikiRead(view(s.p))}
+  }
+  if(work?.p===s.p&&labNode.open){
+   const n=work.photos.length;merge(s.p,work.photos);
+   if(work.index<0&&work.photos.length&&!work.dirty&&!work.changed&&work.mode===0)pickPhoto(0);
+   else if(n!==work.photos.length&&work.mode===0&&$('#strip'))$('#strip').innerHTML=sourceList()
+  }
+ }
+ async function run(s){
+  if(!current(s))return;
+  if(s.auto){
+   s.radar=true;analyze(s);
+   radar12.load().catch(()=>{}).finally(()=>{s.radar=false;if(current(s)){analyze(s);redraw(s)}});
+   if(!s.pending){redraw(s);street(s);return}
+   if(Date.now()<waitUntil){s.pending=false;s.r={errors:1};redraw(s);return}
+   const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(26000)]);
+   try{
+    const r=await Live67.resolve(s.p,Locale52.current,signal,undefined,partial=>{
+     if(!current(s))return;
+     s.r=partial;analyze(s);redraw(s)
+    },()=>s.manual);
+    if(!current(s))return;
+    s.r=r;if(r.rate)waitUntil=Date.now()+90000
+   }catch{if(!current(s))return;s.r={...s.r,errors:1}}
+   s.pending=false;if(read('live67',true))cache.set(s.id,{r:s.r,analysis:s.analysis,until:Date.now()+(s.r.errors?60000:900000)});
+   if(cache.size>36){
+    const id=cache.keys().next().value;
+    for(const o of cache.get(id).r.exterior||[])if(crops19[o.img]===o.meta)delete crops19[o.img];
+    cache.delete(id)
+   }
+   analyze(s);redraw(s);street(s)
+  }else redraw(s)
+ }
+ // Only a photograph with lens metadata and three reference lines can yield
+ // a conditional ground-plane estimate. It never enters saved measurements.
+ function calculate(p,o,pred,w,h){
+  const rows=pred.rows||[],x=pred.x;
+  const slopes=rows.map(([a,b,c,d])=>Optics.ax(Math.atan2((d-b)*h,(c-a)*w)*180/Math.PI)).filter(Number.isFinite);
+  const result={o,rows,x,slope:slopes.length?Optics.med(slopes):null};
+  if(!p.aux&&Number.isFinite(p.axis)&&o.f>=12&&o.f<=250&&pred.refs?.length===3&&rows.length>=2){
+   try{
+    const lines=[...pred.refs,...rows].map(l=>l.map((v,i)=>v*(i%2?h:w)));
+    const estimate=Optics.solve({w,h,f:o.f,ref:Optics.wrap(baseBearing(p)),err:3,lines});
+    if(!estimate.unstable&&estimate.uncertainty<=12)result.fit=estimate
+   }catch{}
+  }
+  return result
+ }
+ async function analyze(s){
+  if(!current(s)||s.computing||s.analysis?.rows.length||s.attempts.size>=(s.manual?4:2))return;
+  const o=candidates(s.p).find(o=>!s.attempts.has(o.img));if(!o)return;
+  s.computing=true;s.attempts.add(o.img);
+  const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(10000)]);
+  try{
+   const im=new Image();im.referrerPolicy='no-referrer';
+   if(/^https?:/.test(o.img)){if(!Evidence9.photo(o.img))throw Error('url');im.crossOrigin='anonymous'}
+   im.src=o.img;
+   await Promise.race([im.decode(),new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('stop')),{once:true}))]);
+   if(!current(s))return;
+   const w=im.naturalWidth,h=im.naturalHeight;
+   if(!w||!h)throw Error('size');
+   const size=Math.min(1,480/Math.max(w,h)),cv=document.createElement('canvas');
+   const width=cv.width=Math.round(w*size),height=cv.height=Math.round(h*size),ctx=cv.getContext('2d');
+   ctx.drawImage(im,0,0,width,height);
+   const pixels=ctx.getImageData(0,0,width,height).data;
+   const task=s.task=new Worker('worker14.js');
+   let pred=await new Promise((resolve,reject)=>{
+    signal.addEventListener('abort',()=>reject(Error('stop')),{once:true});
+    task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])
+   });
+   if(!current(s))return;
+   if(o.probe16?.lines)pred={...pred,x:o.probe16.x,rows:o.probe16.lines};
+   s.processed=(s.processed||0)+1;
+   const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
+   if(!s.analysis||a.rows.length||a.x!=null)s.analysis=a;
+   if(cache.has(s.id)&&!s.pending)cache.get(s.id).analysis=s.analysis
+  }catch{if(current(s))s.analysisError=true}
+  finally{s.task?.terminate();s.task=null;s.computing=false;if(current(s)){analyze(s);redraw(s)}}
+ }
+ function cueBadge(p){
+  const a=state(p)?.analysis;
+  return a?.rows.length?'<b class="cue67">'+a.rows.length+'</b>':''
+ }
+ function status(p){
+  const s=state(p);if(!s)return '';
+  const r=s.r||{},a=s.analysis;
+  const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
+  const sources=[link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'),r.sources?.includes('Wikidata')?link('https://www.wikidata.org/wiki/'+r.tags.wikidata,'Wikidata ↗'):''].join(' ');
+  return '<label class="switch67"><input type="checkbox" id="live67" '+(read('live67',true)?'checked':'')+'>'+say('Seçilen caminin verilerini canlı getir','Fetch live data on selection','Daten beim Auswählen abrufen','Actualiser à la sélection','选中后获取实时数据','選取後取得即時資料')+'</label><div class="live67"><div>'+msg+' · '+sources+'</div>'+
+  (!s.pending&&s.auto?el('retry67',ic('retry67',16),'',T('Yenile','Refresh')):'')+'</div>'+
+  (r.open68?'<p>'+link(r.open68.url,'Openverse · Flickr · '+T('Fotoğraf adayı','Photo candidate')+' ↗')+'</p>':'')+
+  (!a?.rows?.length?Process68.trigger():'')+
+  (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+
+   (a.rows.length?T('Saf çizgisi','Row lines')+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
+   (a.x!=null?' · '+T('Mihrap adayı','Mihrab candidate'):'')+'</p>'+
+   (a.fit?'<p>'+T('Ön duvar bina eksenine uyarsa tahmini saf yönü','Estimated bearing if the front wall follows the building axis')+' '+format(a.fit.axis)+' ±'+format(a.fit.uncertainty)+'</p>':'')+
+   '<small>'+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.')+'</small>'+link(a.o.url,esc(a.o.by||'Commons')+' · '+esc(a.o.license)+' ↗')+(!p.aux?el('preview67',labName()+' ↗','subaction'):'')+'</div>':
+   '<p class="muted">'+(s.computing?waiting():s.analysisError?T('Görüntü analizi açılamadı','Image analysis unavailable'):T('İç mekan kanıtı bekleniyor','Interior evidence pending'))+'</p>')
+ }
+ document.addEventListener('change',e=>{
+  if(e.target.id!=='live67')return;
+  write('live67',e.target.checked);activate(selectedPlace(),true);cardUI();
+  if(active)redraw(active)
+ });
+ function stop(){activate(null)}
+ function preview(){if(!active)return;const a=active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
+ return {activate,stop,view,merge,display,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
+})();

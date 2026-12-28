@@ -34,6 +34,7 @@ function startLab(p,initialMode=0,hash55=''){
  if(selected===0){photos.reverse();photos[0]={...photos[0],date:'2007-09-19'};photos[1]={...photos[1],date:'2011-09-15'}}
  if(typeof Media55!=='undefined')Media55.merge(p,photos);
  if(typeof Auto56!=='undefined')Auto56.merge(p,photos);
+ if(typeof Selected67!=='undefined')Selected67.merge(p,photos);
  work={p,photos,index:-1,mode:0,lines:[],which:0,local:[],tmp:null,dirty:false,ref:+baseBearing(p).toFixed(2),err:3};
  const prior=read('commons5',{})[dbKey(p)];
  if(prior&&Date.now()-prior.at<86400000)for(const x of prior.rows||[]){

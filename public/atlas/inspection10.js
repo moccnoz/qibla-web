@@ -191,10 +191,11 @@ function compareRows13(current){
    if(!current())return;
    if(pred?.id!=null)pred={...pred};
    const saved=results?.catalogue?.[o.hash]||results?.catalogue?.[o.img];
-   if(pred.id==null&&(saved?.keep||[16,17,23,24,25,26,27].includes(o.detector)&&o.probe16))pred=Probe16.apply(pred,saved?.keep?saved:o.probe16);
+   if(o.model67&&o.probe16)pred={...pred,angle:null,rows:o.probe16.lines,x:o.probe16.x};
+   else if(pred.id==null&&(saved?.keep||[16,17,23,24,25,26,27].includes(o.detector)&&o.probe16))pred=Probe16.apply(pred,saved?.keep?saved:o.probe16);
    else if(pred.id==null&&Array.isArray(saved))pred=Probe15.apply(pred,saved);
    else if(pred.id==null&&o.detector===15&&(o.niche15===null||Number.isFinite(o.niche15)))pred=Probe15.apply(pred,[o.niche15,null,'feed']);
-   w.pred10=pred;w.show10=!w.lines.length;render();drawMarks()
+   w.pred10=typeof Live67==='undefined'?pred:Live67.screen(o,pred);w.show10=!w.lines.length;render();drawMarks()
   }catch{
    if(current())node.textContent=T('Otomatik analiz açılamadı. Görseli cihazından seçebilir veya çizgileri elle ekleyebilirsin.','Automatic analysis unavailable. Open a local copy or mark lines manually.')
   }

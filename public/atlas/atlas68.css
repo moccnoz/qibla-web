@@ -1,0 +1,18 @@
+#card button.start68,.start68.secondary{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;min-height:42px;font-size:13px;font-weight:600;line-height:1.18;white-space:normal;transition:background .2s,transform .2s}
+#card button.start68 svg{flex-shrink:0}
+#card button.start68:hover,.start68.secondary:hover{background:var(--wash67);color:var(--nav67)}
+#card button.start68:active{transform:scale(.97)}
+.geo5 button.start68,.rev-main button.start68{width:100%;margin:8px 0}
+.process68{margin-top:18px;font-size:14px}
+.process68 p,.time68{color:var(--muted);font-size:13px;line-height:1.5}
+.time68{font-variant-numeric:tabular-nums}
+.track68{height:4px;border-radius:6px;background:var(--wash67);overflow:hidden;margin:18px 0}
+.track68:after{content:"";display:block;height:100%;width:35%;background:var(--nav67);animation:flow68 1.35s ease-in-out infinite alternate}
+.track68.done68:after{width:100%;animation:none}
+.process68 footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.process68 footer button{padding:12px 16px;border-radius:12px}
+.process68 a{margin-right:auto;overflow-wrap:anywhere}
+.streetLabel68{position:absolute;top:10px;left:10px;max-width:75%;background:#15171bda;color:white;padding:5px 8px;border-radius:8px;font-size:11px}
+@keyframes flow68{to{transform:translateX(186%)}}
+@media(prefers-reduced-motion:reduce){.track68:after{animation:none}}
+@media(max-width:760px){#card button.start68{font-size:12px;padding:4px 6px;min-width:0;flex:1.1}#card button.start68 svg{display:none}}
