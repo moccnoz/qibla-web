@@ -11,15 +11,24 @@ const Fast70=(()=>{
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  function fetchIndex(file){
-  if(!pending.has(file))pending.set(file,fetch(file+'?v=74',{signal:AbortSignal.timeout(5500)}).then(r=>{
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=76',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
+  }).then(data=>{
+   if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length)throw Error('invalid index');
+   return data
   }).catch(()=>{pending.delete(file);return {}}));
   return pending.get(file)
  }
  async function load(p,partial){
   if(!Live67.eligible(p)||p.lat<40.75||p.lat>41.65||p.lng<27.8||p.lng>30.1)return;
   const id=key(p);
+  // A missing or corrupt shard falls back to the original two indexes.
+  if(typeof Cards75!=='undefined'&&Number.isSafeInteger(+p.id)){
+   const name=Cards75[Number(p.id)%Cards75.length];
+   const group=await fetchIndex(name);
+   if(pending.has(name))return group[id]
+  }
   const [base,local]=await Promise.all([fetchIndex('istanbul70.json').then(data=>{
    if(data[id])partial?.(data[id]);
    return data[id]

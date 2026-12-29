@@ -11,6 +11,8 @@ const Evidence9=(()=>{
  ];
  const methods=['name','near','category'];
  const photo=u=>/^https:\/\/(thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[a-f0-9]\/[a-f0-9]{2}\/[^/?#"'<>\\]+\/[^/?#"'<>\\]+\.(jpe?g|png|webp)$/i.test(u);
+ // Retry once on the other Commons image host, keeping the same file and size.
+ const alternate75=u=>photo(u)?u.replace(/^https:\/\/(thumb|upload)\./i,(_,host)=>'https://'+(host.toLowerCase()==='thumb'?'upload':'thumb')+'.'):null;
  const credit=u=>/^https:\/\/creativecommons\.org\/(licenses|publicdomain)\/[a-z0-9./-]+$/i.test(u);
  const text=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,200);
  const fold=s=>s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -35,6 +37,6 @@ const Evidence9=(()=>{
   }
   return out
  }
- return {sites,methods,photo,credit,select,text,accept}
+ return {sites,methods,photo,alternate75,credit,select,text,accept}
 })();
 if(typeof module!=='undefined')module.exports=Evidence9;

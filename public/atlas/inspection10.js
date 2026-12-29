@@ -181,7 +181,7 @@ function compareRows13(current){
     const width=c.width=Math.round(w.w*scale),height=c.height=Math.round(w.h*scale);
     const ctx=c.getContext('2d');ctx.drawImage(input,0,0,width,height);
     const pixels=ctx.getImageData(0,0,width,height).data;
-    const task=worker=new Worker('worker14.js');
+    const task=worker=new Worker('worker14.js?v=76');
     try{
      pred=await new Promise((resolve,reject)=>{
       task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])

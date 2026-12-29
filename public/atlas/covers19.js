@@ -4,7 +4,9 @@ const Covers19=(()=>{
  function apply(img,p,r){
   const picked=select(p,r);
   if(!picked)return;
-  if(img.dataset.origin67!==picked.item.img&&img.getAttribute('src')!==picked.item.img)img.src=picked.item.img;
+  if(img.dataset.origin67!==picked.item.img&&img.getAttribute('src')!==picked.item.img){
+   delete img.dataset.origin67;img.src=picked.item.img
+  }
   img.style.objectPosition=(100*picked.x).toFixed(2)+'% '+(100*picked.y).toFixed(2)+'%'
  }
  const pending=new Map();
@@ -46,7 +48,8 @@ const Covers19=(()=>{
   const refresh=()=>{if(img.isConnected&&img.clientHeight&&img.clientWidth)apply(img,p,img.clientWidth/img.clientHeight)};
   img.onerror=()=>{if(!img.isConnected)return;
    const src=img.getAttribute('src');
-   if(src?.startsWith('https://thumb.wikimedia.org/')){img.dataset.origin67=src;img.src=src.replace('thumb.wikimedia.org','upload.wikimedia.org');return}
+   const alternate=!img.dataset.origin67&&Evidence9.alternate75(src);
+   if(alternate){img.dataset.origin67=src;img.src=alternate;return}
    if(typeof Selected67!=='undefined')Selected67.failure(p,img.dataset.origin67||src);
    else (img.closest('.frame55')||img).outerHTML=diagram(p)};
   if(typeof ResizeObserver==='function'){watch=new ResizeObserver(refresh);watch.observe(img)}

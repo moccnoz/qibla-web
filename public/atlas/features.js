@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{
  if(k==='vision10')return inspection10.show('ist');
  if(k==='leader')return showBoard8();
  if(k==='export')return showReport8();
- if(k==='compass')return compass7();
+ if(k==='compass')return compass7(true);
  if(['history','lab','proof'].includes(k))return openInfo7(k);
  if(k==='totals')return openModal('compare');
  if(k==='compare')return compare6();
@@ -67,11 +67,12 @@ document.addEventListener('click',e=>{
   paint();return
  }
  if(k==='geo'){
-  const error=()=>toast(T('Konum alınamadı. İzni kontrol et.','Location unavailable. Check permission.'));
-  if(!navigator.geolocation)return error();
-  navigator.geolocation.getCurrentPosition(({coords:c})=>{
-   const i=add5({type:'point',id:0,n:T('Konumum','My location'),lat:c.latitude,lng:c.longitude});if(i>=0){Object.assign(places[i],{lat:c.latitude,lng:c.longitude});[places[i].x,places[i].y]=xy5(c.latitude,c.longitude);calc(places[i]);moveTo(i)}else error()
-  },error,{timeout:9000,maximumAge:30000});return
+  const at=selected;
+  toast(Location76.locating());
+  Location76.request().then(p=>{
+   if(selected!==at||dlg.open)return;
+   Location76.save(p);Location76.focus();toast(Location76.here()+' · ±'+range6(p.accuracy))
+  },e=>toast(Location76.error(e)));return
  }
  const p=selectedPlace();
  const params=new URLSearchParams({tool:k,lat:p.lat.toFixed(6),lon:p.lng.toFixed(6),lang:T('tr','en'),tol});

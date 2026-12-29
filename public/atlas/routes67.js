@@ -1,4 +1,4 @@
-// Origin stays in this dialog. Only an explicit directions link opens a map provider.
+// Create the external route only on an explicit mode click.
 const Routes67=(()=>{
  const languages=['tr','en','de','fr','zh-Hans','zh-Hant'];
  const t=(...a)=>a[languages.indexOf(Locale52.current)]||a[1];
@@ -83,34 +83,75 @@ const Routes67=(()=>{
   const dest=host.querySelector('.dest67'),choices=host.querySelector('.choices67'),origin=host.querySelector('.origin67');
   let ctrl;
   dlg.addEventListener('close',()=>{ctrl?.abort();host.replaceChildren()},{once:true});
-  const links=(to,from)=>'<div class="modes67">'+modes().map(([k,name])=>link(url(to,k,from),ic(k,22)+'<span>'+name+'</span>','mode67')).join('')+'</div><small>Google Maps ↗ · '+t('Seferler bölgeye göre değişir.','Transit varies by area.','ÖPNV je nach Ort.','Transports selon la zone.','公交服务视地区而定。','公共交通視地區而定。')+'</small>';
-  if(active)dest.innerHTML='<b>'+esc(Locale52.label(p))+'</b>'+links(p);
+  const L=Location76;
+  const links=(to,from)=>{
+   const hint=from?'<small>'+esc(from===middle?center():here())+' · '+range6(metric6(from,to).m)+' '+t('kuş uçuşu','straight line','Luftlinie','à vol d’oiseau','直线','直線')+'</small>':'';
+   return hint+'<div class="modes67">'+modes().map(([k,name])=>'<button type="button" class="mode67" data-mode="'+k+'">'+ic(k,22)+'<span>'+name+'</span></button>').join('')+'</div><small>Google Maps ↗ · '+
+   (from?t('Seçtiğin ulaşım türüyle başlangıç ve varış konumu paylaşılır.','Choosing a mode shares your start and destination.','Auswahl teilt Start und Ziel.','Le choix partage le départ et l’arrivée.','选择方式会分享起点和终点。','選擇方式會分享起點和終點。'):t('Başlangıç noktasını harita uygulaması belirler.','The maps app chooses the start.','Start in Maps wählen.','Départ choisi dans Maps.','地图应用选择起点。','地圖應用選擇起點。'))+'</small>'
+  };
+  function bind(node,to,from){
+   node.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    if(from&&from!==middle&&from!==L.get()){
+     b.closest('.modes67').parentElement.querySelector('small').textContent=L.error();
+     return
+    }
+    window.open(url(to,b.dataset.mode,from),'_blank','noopener,noreferrer')
+   })
+  }
+  const target=from=>{
+   if(!active)return;
+   dest.innerHTML='<b>'+esc(Locale52.label(p))+'</b><div class="start76"><button data-start="gps">'+ic('center',16)+here()+'</button><button data-start="map">'+ic('map',16)+center()+'</button></div><div role="status"></div>'+links(p,from);
+   bind(dest,p,from);
+   const gps=dest.querySelector('[data-start="gps"]'),mapStart=dest.querySelector('[data-start="map"]'),status=dest.querySelector('[role="status"]');
+   gps.setAttribute('aria-pressed',!!from&&from!==middle);
+   mapStart.setAttribute('aria-pressed',from===middle);
+   mapStart.onclick=()=>target(middle);
+   gps.onclick=async()=>{
+    gps.disabled=true;status.textContent=L.locating();
+    try{
+     const fix=await L.request();
+     if(!gps.isConnected||!dlg.open||dest.hidden)return;
+     L.save(fix);target(fix)
+    }catch(e){
+     if(!gps.isConnected||!dlg.open)return;
+     target(null);dest.querySelector('[role="status"]').textContent=L.error(e)
+    }
+   }
+  };
+  target(L.get());
   origin.innerHTML='<h3>'+nearest()+'</h3><div><button class="primary">'+ic('center',17)+here()+'</button><button class="secondary">'+ic('map',17)+center()+'</button></div>';
+  if(active){
+   const details=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent=nearest();origin.querySelector('h3').remove();
+   origin.before(details);details.append(summary,origin,choices)
+  }
   const buttons=origin.querySelectorAll('button');
   const locate=async gps=>{
    ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;
    const current=()=>!signal.aborted&&host.isConnected&&dlg.open;
-   dest.hidden=true;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!gps)));
+   dest.hidden=!active;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!gps)));
    choices.textContent=t('Aranıyor…','Searching…','Suche…','Recherche…','搜索中…','搜尋中…');
    let start;
    try{
-    start=gps?await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(r=>resolve({lat:r.coords.latitude,lng:r.coords.longitude,accuracy:r.coords.accuracy}),reject,{maximumAge:30000,timeout:9000,enableHighAccuracy:true})):middle;
+    start=gps?await L.request():middle;
     if(!current())return;
+    if(gps){L.save(start);target(start)}
     const {rows,partial}=await search(start,signal);
     if(!current())return;
     const draw=i=>{
      const heading=t('Kuş uçuşu','Straight line','Luftlinie','À vol d’oiseau','直线距离','直線距離');
-     const coords=esc(start.lat.toFixed(4)+', '+start.lng.toFixed(4));
+     const coords=gps?here():center();
      choices.innerHTML='<small>'+heading+' · '+coords+(start.accuracy?' ±'+Math.round(start.accuracy)+' m':'')+'</small>'+
      (partial?'<p>'+t('Eksik veri · Yalnızca yüklenen kayıtlar','Partial data · Loaded places only','Unvollständige Daten','Données partielles','数据不完整','資料不完整')+'</p>':'')+
      (!rows.length?'<p>'+t('25 km içinde uygun kayıt bulunamadı.','No eligible result within 25 km.','Kein Treffer im Umkreis von 25 km.','Aucun résultat dans un rayon de 25 km.','25 公里内未找到结果。','25 公里內未找到結果。')+'</p>':
-     rows.map(({m,p},j)=>'<button data-stop="'+j+'" aria-pressed="'+(j===i)+'"><span>'+esc(Locale52.label(p)||p.n)+'</span><b>'+(m<1000?Math.round(m)+' m':(m/1000).toLocaleString(Locale52.current,{maximumFractionDigits:1})+' km')+'</b></button>').join('')+links(rows[i].p,gps?null:middle));
-     choices.querySelectorAll('button').forEach(b=>b.onclick=()=>draw(+b.dataset.stop))
+     rows.map(({m,p},j)=>'<button data-stop="'+j+'" aria-pressed="'+(j===i)+'"><span>'+esc(Locale52.label(p)||p.n)+'</span><b>'+(m<1000?Math.round(m)+' m':(m/1000).toLocaleString(Locale52.current,{maximumFractionDigits:1})+' km')+'</b></button>').join('')+links(rows[i].p,start));
+     if(rows.length)bind(choices,rows[i].p,start);
+     choices.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>draw(+b.dataset.stop))
     };
     draw(0)
    }catch{
     if(!current())return;
-    dest.hidden=false;
+    dest.hidden=false;if(!start)target(L.get());
     choices.textContent=start?t('Arama tamamlanamadı. Tekrar dene.','Search failed. Try again.','Suche fehlgeschlagen.','Recherche interrompue.','搜索失败。','搜尋失敗。'):t('Konum alınamadı. Harita merkezini kullanabilirsin.','Location unavailable. Try map center.','Standort fehlt. Kartenmitte wählen.','Position indisponible. Essayez le centre de la carte.','无法定位，请用地图中心。','無法定位，請用地圖中心。')
    }
   };

@@ -376,7 +376,7 @@ const Center33=(()=>{
   if(k==='guide')return guide();
   if(k==='about52')return openModal('about');
   if(k==='find52'){dlg.close();$('#query').focus();return}
-  if(k==='live52')return compass7();
+  if(k==='live52')return compass7(true);
   if(k==='name52')return form('name');
   if(k==='names50')return Names50.show(panel,id);
   if(k==='survey50')return Survey49.show(panel,50);

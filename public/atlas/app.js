@@ -76,7 +76,7 @@ function clampCenter(){cx=Math.max(-9506+screenX/S,Math.min(6878-screenX/S,cx));
 let profile49=null;
 function paint(){
  const measure=profile49,start=measure?performance.now():0;
- orbitUI.sync();clampCenter();areaButton6();tiles5();map14.routes();heat5();
+ orbitUI.sync();clampCenter();Location76.draw();areaButton6();tiles5();map14.routes();heat5();
  const layerEnd=measure?performance.now():0;
  const p=selectedPlace(),[a,b]=position(p.x,p.y),mobile=small(),wide=landscape(),r=wide?Math.min(74,H*.205,W*.11):mobile?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
  const beam=wide?Math.min(H*.442,157):mobile?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);

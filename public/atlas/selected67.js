@@ -210,22 +210,28 @@ const Selected67=(()=>{
   try{
    const im=new Image();im.referrerPolicy='no-referrer';
    if(/^https?:/.test(o.img)){if(!Evidence9.photo(o.img))throw Error('url');im.crossOrigin='anonymous'}
-   im.src=o.img;
-   await Promise.race([im.decode(),new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('stop')),{once:true}))]);
-   if(!current(s))return;
+   const stop=new Promise((_,reject)=>signal.addEventListener('abort',()=>{im.removeAttribute('src');reject(Error('stop'))},{once:true}));
+   const decode=url=>{im.src=url;return Promise.race([im.decode(),stop])};
+   try{await decode(o.img)}catch(e){
+    const retry=Evidence9.alternate75(o.img);
+    if(!retry||signal.aborted||!current(s))throw e;
+    await decode(retry)
+   }
+   if(!current(s)||signal.aborted)return;
    const w=im.naturalWidth,h=im.naturalHeight;
    if(!w||!h)throw Error('size');
    const size=Math.min(1,480/Math.max(w,h)),cv=document.createElement('canvas');
    const width=cv.width=Math.round(w*size),height=cv.height=Math.round(h*size),ctx=cv.getContext('2d');
    ctx.drawImage(im,0,0,width,height);
    const pixels=ctx.getImageData(0,0,width,height).data;
-   const task=s.task=new Worker('worker14.js');
+   const task=s.task=new Worker('worker14.js?v=76');
    let pred=await new Promise((resolve,reject)=>{
     signal.addEventListener('abort',()=>reject(Error('stop')),{once:true});
     task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])
    });
    if(!current(s))return;
-   if(o.probe16?.lines)pred={...pred,x:o.probe16.x,rows:o.probe16.lines};
+   if(o.probe16?.lines?.length)pred={...pred,x:o.probe16.x,rows:o.probe16.lines};
+   else if(o.probe16?.x!=null)pred={...pred,x:o.probe16.x};
    s.processed=(s.processed||0)+1;
    const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
    if(!s.analysis||a.rows.length||a.x!=null)s.analysis=a;

@@ -14,3 +14,30 @@
  #card .cover .photoSource72 svg{width:22px;height:22px}
  #card .cover .photoSource72::after{content:"↗";font-size:13px;line-height:1;margin-top:2px}
 }
+
+/* Live compass, position and directions */
+.fix76{position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:2}
+.fix76 i,.fix76::before{position:absolute;content:"";inset:0 auto auto 0;transform:translate(-50%,-50%);border-radius:50%}
+.fix76::before{width:var(--circle76);height:var(--circle76);background:#326bff18;border:1px solid #326bff5e}
+.fix76 i{width:21px;height:21px;border:3px solid white;background:#326bff;box-shadow:0 1px 6px #10203a55,0 0 0 7px #326bff26}
+.fix76 span{position:absolute;top:-45px;left:0;transform:translateX(-50%);border-radius:20px;padding:6px 11px;background:var(--paper);box-shadow:var(--big);color:var(--nav67);font-size:12px;font-weight:650;white-space:nowrap}
+body:not(.noCard) .fix76 span{display:none}
+#tools .gps76{right:calc(var(--gutter) + 55px);color:var(--nav67);background:var(--wash67)}
+.mapActions76:not([hidden]),.start76{display:flex;gap:8px;margin:12px 0}
+.mapActions76 button,.trip67 .start76 button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;min-width:0;min-height:44px;flex:1;padding:8px;font-size:13px;font-weight:600;color:var(--ink);background:var(--light)}
+.mapActions76 button:first-child,.trip67 .start76 button[aria-pressed=true]{color:var(--nav67);background:var(--wash67)}
+.mapActions76 button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapActions76 svg,.start76 svg{flex:none}
+.trip67 .dest67>b{display:block;font-size:20px;letter-spacing:-.035em}
+.trip67 .dest67:not(:empty){border-bottom:1px solid var(--line);padding-bottom:15px}
+.trip67 [role=status]:not(:empty){font-size:13px;margin-bottom:10px;color:var(--soft)}
+.trip67 .modes67 button.mode67{flex-direction:column;justify-content:center;text-align:center;color:var(--nav67);background:var(--wash67);min-width:0;padding:13px 2px;margin:0;font-size:13px;font-weight:600}
+.trip67 .modes67 button.mode67:hover,.mapActions76 button:hover{background:var(--ink);color:var(--paper)}
+#card .route67[data-a=route67]{min-height:38px}
+@media(max-width:760px){#tools .gps76{right:calc(var(--gutter) + 48px)}.mapActions76 button,.trip67 .modes67 button.mode67{font-size:12px}}
+#map{isolation:isolate}
+.trip67 summary{font-weight:620;font-size:14px;cursor:pointer;min-height:40px;padding:9px 0}
+.trip67 details[open] summary{margin-bottom:8px}
+.trip67 details .choices67{margin-top:14px}
+#dialog.compass7 .shell6{padding-bottom:18px}
+@media(max-height:815px){#dialog.compass7 .dialWrap7{width:min(100%,32dvh,298px)}}
