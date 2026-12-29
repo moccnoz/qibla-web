@@ -312,5 +312,5 @@ const Selected67=(()=>{
  });
  function stop(){activate(null)}
  function preview(index){if(!active)return;const a=active.samples[Number(index)]||active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
- return {activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
+ return {infobox:p=>national(state(p))?.box,activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
 })();

@@ -23,7 +23,7 @@ const Fast70=(()=>{
  // The national file is keyed by exact OSM object, never by a mosque name.
  async function national(p){
   if(!Live67.allowed(p)||p.lat<35||p.lat>43||p.lng<25||p.lng>45)return;
-  const h=(await fetchIndex('profiles89.json'))[key(p)];
+  const h=(await fetchIndex('profiles90.json'))[key(p)];
   if(!h||!/^Q[1-9]\d+$/.test(h.q))return;
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }

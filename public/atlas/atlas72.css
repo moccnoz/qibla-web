@@ -39,6 +39,8 @@ body:not(.noCard) .fix76 span{display:none}
 .rev-main .facts>div{overflow-wrap:anywhere}
 .profile89{font-size:13px;line-height:1.5;color:var(--soft);margin:0 0 8px}
 .profile89:empty{display:none}
+.facts dd .ref90{display:block;width:fit-content;margin:3px 0 0 auto;padding:3px 0;color:var(--soft);font-size:12px;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.facts dd .ref90:hover,.facts dd .ref90:focus-visible{color:var(--ink)}
 @media(max-width:760px){#tools .gps76{right:calc(var(--gutter) + 48px)}.mapActions76 button,.trip67 .modes67 button.mode67{font-size:12px}}
 #map{isolation:isolate}
 .trip67 summary{font-weight:620;font-size:14px;cursor:pointer;min-height:40px;padding:9px 0}

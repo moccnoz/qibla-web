@@ -57,7 +57,11 @@ function drawing(p){
  return `<div class="plan"><svg viewBox="-170 -88 340 176" role="img" aria-label="${esc(Locale52.label(p))}"><g fill="none" stroke="currentColor"><circle r="73" stroke-opacity=".18"/><circle r="68" stroke-dasharray="1 5" stroke-width="3" stroke-opacity=".32"/><path d="M-88 0h176M0 -83V82" opacity=".17"/><path d="${p.outline}" fill="currentColor" fill-opacity=".11" stroke-width="1.15"/><path d="M0 0V-70" transform="rotate(${p.q+sign(p)+180})" stroke-dasharray="3 3" opacity=".45"/></g>${sector(p,74,true)}<g transform="rotate(${p.q})"><path stroke="currentColor" stroke-width="2.2" d="M0 0V-78"/><path fill="currentColor" d="M0 -84L-4 -74H4Z"/></g><circle r="3.8" fill="currentColor" stroke="var(--paper)" stroke-width="1.6"/><text x="0" y="-77" text-anchor="middle" fill="currentColor" font-size="10">${T('K','N')}</text></svg></div>`
 }
 function dataRows(rows){
- return `<dl class="facts">${rows.filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
+ return `<dl class="facts">${rows.filter(([k,v])=>v!=null&&v!=='').map(([k,v,source])=>{
+  const ref=source?.oldid&&Number.isSafeInteger(source.oldid)&&source.oldid>0&&['tr','en'].includes(source.lang)
+   ?link('https://'+source.lang+'.wikipedia.org/w/index.php?oldid='+source.oldid,T('Vikipedi','Wikipedia')+' · '+source.lang.toUpperCase()+' ↗','ref90'):'';
+  return `<div><dt>${esc(k)}</dt><dd>${esc(v)}${ref}</dd></div>`
+ }).join('')}</dl>`
 }
 function action(name,i,t){return el(name,ic(i,17)+t,'subaction')}
 function wikiLink(p){
@@ -77,6 +81,17 @@ function facts(original){
  const historical80=Fast70.valid(original,Selected67.state(original))?.profile80;
  const directory=Fast70.directory81(original,Selected67.state(original));
  const info81=Fast70.profile81(original,Selected67.state(original));
+ const box=Selected67.infobox(original);
+ // Keep every supplemental fact paired with its own language and revision.
+ function supplement(label,key,existing){
+  if(existing!=null&&existing!=='')return [label,existing];
+  for(const lang of ['tr','en']){
+   const entry=box?.[lang];
+   if(entry?.[key]!=null&&Number.isSafeInteger(entry.id)&&entry.id>0)
+    return [label,entry[key],{lang,oldid:entry.id}]
+  }
+  return [label,null]
+ }
  const revisions=[...new Set([historical80?.id,info81?.id].filter(Boolean))];
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
  const state=Selected67.state(original),t=p.tags,w=p.wiki,dates=time7(p);
@@ -85,7 +100,8 @@ function facts(original){
  const yr=year7(year),c=yr?Math.ceil(yr/100):null;
  const architect=w.architect||t.architect||t['building:architect']||t[english?'architect:en':'architect:tr']||t['architect:tr']||t['architect:en']||ke?.architect;
  const patron=w.patron||t.patron||t.founder;
- const history=year||opening||architect||patron||ke?.patron||ke?.date||extra.book?.year||historical80?.architect||historical80?.completed||info81?.architect||info81?.completed||info81?.started||info81?.opened;
+ const boxHistory=[box?.tr,box?.en].some(v=>v&&(v.started||v.completed||v.opened||v.architect||v.patron));
+ const history=boxHistory||year||opening||architect||patron||ke?.patron||ke?.date||extra.book?.year||historical80?.architect||historical80?.completed||info81?.architect||info81?.completed||info81?.started||info81?.opened;
  const notice=history?'':state?.localPending||state?.pending?T('Künye bilgileri aranıyor…','Looking up profile details…'):T('Mevcut kaynaklarda yapım tarihi, mimar veya bani bilgisi bulunamadı.','No date, architect or patron found in the available records.');
  const [city70,district70]=Turkey20.region70(p)?.area||[];
  const rows=[
@@ -93,29 +109,29 @@ function facts(original){
  [T('Rehberdeki ad','Directory name'),directory?.name&&directory.name!==p.n&&directory.name!==t.alt_name?directory.name:null],
  [T('Yapım / kuruluş','Construction / inception'),year],
  [T('Tarih kaynağı','Date source'),[dates.ref,t.construction_date&&!dates.ref.includes('OSM')?'OSM':''].filter(Boolean).join(' · ')],[T('Açılış','Opening'),opening],[T('Mimar','Architect'),architect],
- [T('Mimar (Vikipedi)','Architect (Wikipedia)'),architect?null:historical80?.architect||info81?.architect],
- [T('Tamamlanma (Vikipedi)','Completion (Wikipedia)'),historical80?.completed||info81?.completed],
- [T('İnşaat başlangıcı (Vikipedi)','Construction began (Wikipedia)'),info81?.started],
- [T('Açılış yılı (Vikipedi)','Opening year (Wikipedia)'),opening?null:info81?.opened],
- [T('Minare sayısı','Minarets'),info81?.minarets],
- [T('Kubbe sayısı','Domes'),info81?.domes],
- [T('Banisi','Patron'),patron||ke?.patron],
+ ...(!architect?[supplement(T('Mimar','Architect'),'architect',historical80?.architect||info81?.architect)]:[]),
+ supplement(T('İnşaat başlangıcı','Construction began'),'started',info81?.started),
+ supplement(T('Tamamlanma','Completion'),'completed',historical80?.completed||info81?.completed),
+ ...(!opening?[supplement(T('Açılış','Opening'),'opened',info81?.opened)]:[]),
+ supplement(T('Minare sayısı','Minarets'),'minarets',info81?.minarets),
+ supplement(T('Kubbe sayısı','Domes'),'domes',info81?.domes),
+ supplement(T('Banisi','Patron'),'patron',patron||ke?.patron),
  [T('Yüklenici','Builder'),t.builder],[T('Sponsor','Sponsor'),t.sponsor],
  [T('Kültür','Culture'),ke?.culture||pin?.culture||(extra.site?T('Cumhuriyet','Republic era'):'')],
  [T('Arşivdeki tarih (İstanbul Camileri I)','Archive date (İstanbul Camileri I)'),extra.book?.year],
  [T('Tarihçe','History'),extra.site?T('Mihrişah Sultan’ın Taksim Topçu Kışlası’ndaki camisinin bedeliyle Reşitpaşa’da yeniden inşa edildi.','Rebuilt in Reşitpaşa using proceeds from Mihrişah Sultan’s mosque at the Taksim Artillery Barracks.'):''],
  [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
- [T('Yapı malzemesi','Material'),w.material||t['building:material']||info81?.material],
+ supplement(T('Yapı malzemesi','Material'),'material',w.material||t['building:material']||info81?.material),
  [T('Kat sayısı','Floors'),t['building:levels']],
  [T('Kapasite','Capacity'),t.capacity],
  [T('Miras kaydı','Heritage status'),w.heritage||t.heritage],
  [T('Yapı türü','Building type'),ke?.kind||((t.building==='mosque')?T('Cami','Mosque'):'')],
  [T('Dönem','Period'),t['historic:period']||t.period||(extra.site?T('20. yüzyıl','20th century'):'')||(c?T(c+'. yüzyıl','Century '+c):'')],
  [T('Hükümdar dönemi','Reign'),t.ruler||t.dynasty||(!p.foreign&&yr>=1453&&yr<=1922?deriveOttomanRulerByYear(yr):'')],
- [T('Mimari üslup','Architectural style'),w.style||t.architectural_style||t['building:style']||t.style||info81?.style],
+ supplement(T('Mimari üslup','Architectural style'),'style',w.style||t.architectural_style||t['building:style']||t.style||info81?.style),
  [T('Din / mezhep','Religion / denomination'),[t.religion==='muslim'?T('İslam','Islam'):t.religion,t.denomination==='sunni'?T('Sünni','Sunni'):t.denomination].filter(Boolean).join(' · ')],
  [T('İşletici / vakıf','Operator'),w.operator||t.operator||t.owner],
- [T('Restorasyon','Restoration'),t.renovated||t.restoration_date||t['ref:restoration']],
+ supplement(T('Restorasyon','Restoration'),'renovation',t.renovated||t.restoration_date||t['ref:restoration']),
  [T('Önceki kullanım','Former use'),p.convertedFrom?.previous],
  [T('İlçe / şehir','District / city'),[t['addr:district']||pin?.district||ke?.district||district70,t['addr:city']||ke?.city||city70||(pin?'İstanbul':'')].filter(Boolean).join(', ')],
  [T('Mahalle','Neighborhood'),t['addr:neighbourhood']||t['addr:suburb']||pin?.neighborhood||ke?.area||(extra.site?'Reşitpaşa':extra.area)],
@@ -126,6 +142,7 @@ function facts(original){
  const wurl=wikiLink(p);
  return `<div class="profile89" role="status">${notice}</div>
  ${dataRows(rows)}
+ ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
  ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
  ${Profile69.sources(p,live)}
  ${Selected67.status(original)}

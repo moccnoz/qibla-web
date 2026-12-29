@@ -25,12 +25,58 @@ console.log('live disabled', requests.filter(x=>/wikidata|wikipedia|api.openstre
 assert(!requests.some(x=>/wikidata|wikipedia|api.openstreetmap/.test(x)));
 await ev('dlg.close();Turkey20.start()');
 const idx=require('../public/atlas/tr20/index.json').r;
-const national=require('../public/atlas/profiles89.json');
+const national=require('../public/atlas/profiles90.json');
 let j=idx.findIndex(r=>national[r[0]]?.f.architect&&national[r[0]].y<40500000);
 console.log(j,idx[j]?.slice(0,4),national[idx[j]?.[0]]);
 await ev('Turkey20.pick('+j+')');await wait(900);await open();await wait(500);
 console.log(await ev('dlg.innerText.slice(0,450)'),errors);
 assert((await ev('dlg.innerText')).includes(national[idx[j][0]].f.architect));
+const ix=idx.findIndex(r=>national[r[0]]?.q==='Q6038539');
+assert(ix>=0);
+await ev('dlg.close();Turkey20.pick('+ix+')');
+await wait(850);await open();await wait(600);
+const result=await ev(`[dlg.innerText.slice(0,550),Array.from(dlg.querySelectorAll('.ref90'),a=>a.href)]`);
+console.log(result);
+assert(result[0].includes('Mehmet Firuz Bey')&&result[0].includes('1408')&&result[0].includes('1409'));
+assert(result[1].some(s=>s.startsWith('https://tr.wikipedia.org/w/index.php?oldid=')));
+assert(result[1].some(s=>s.startsWith('https://en.wikipedia.org/w/index.php?oldid=')));
+if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW});
+assert(await ev(`(()=>{const p=selectedPlace(),s=Selected67.state(p),r=s.r;
+s.r={mismatch:true};const blocked=!Selected67.infobox(p);
+s.r={tags:{access:'private'}};const hidden=!Selected67.infobox(p);
+s.r=r;return blocked&&hidden})()`));
+// Count only supplemental fields that actually render after applying source precedence.
+const batch=await page.evaluate(async indices=>{
+ const source=await (await fetch('profiles90.json')).json();
+ const tally={checked:0,rejected:0,changed:0,fields:0,history:0};
+ dlg.close();
+ for(const i of indices){
+  const p=Turkey20.preview(i);
+  if(!Live67.eligible(p)){tally.rejected++;continue}
+  const entry=await Fast70.national(p);
+  if(!entry?.box){tally.rejected++;continue}
+  Selected67.activate(p);
+  const state=Selected67.state(p);
+  state.hint=await Fast70.load(p);
+  state.national=entry;
+  const doc=document.createElement('div');
+  doc.innerHTML=facts(p);
+  tally.checked++;
+  const links=[...doc.querySelectorAll('.facts .ref90')];
+  if(links.length)tally.changed++;
+  for(const a of links){
+   const url=new URL(a.href),lang=url.hostname.split('.')[0];
+   const record=source[p.type[0]+p.id].box[lang];
+   if(!record||String(record.id)!==url.searchParams.get('oldid'))throw Error('source mismatch');
+   const val=a.parentElement.firstChild.textContent;
+   if(!Object.values(record).map(String).includes(val))throw Error('value mismatch');
+   tally.fields++
+  }
+  if(links.some(a=>/^(Mimar|Banisi|Tamamlanma|İnşaat başlangıcı|Açılış)$/.test(a.closest('div').querySelector('dt').textContent)))tally.history++;
+ }
+ Selected67.stop();return tally
+},idx.flatMap((r,i)=>national[r[0]]?.box?[i]:[]));
+console.log('coverage',JSON.stringify(batch));assert(batch.changed>200);
 await ev('dlg.close();moveTo(0);moveTo(1);moveTo(2);showDetail(1)');await wait(850);
 console.log('rapid',await ev('dlg.innerText.slice(0,250)'));
 assert(await ev('dlg.innerText.includes("537")&&!dlg.innerText.includes("Sedefkar")'));
