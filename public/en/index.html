@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <base href="/atlas/">
 <meta name="theme-color" content="#ffffff">
-<meta name="qible-release" content="74">
+<meta name="qible-release" content="80">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' https: data: blob:; connect-src 'self' https://api.openverse.org https://api.panoramax.xyz https://panoramax.openstreetmap.fr https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net https://overpass-api.de https://overpass.private.coffee https://nominatim.openstreetmap.org https://commons.wikimedia.org https://*.wikipedia.org https://www.wikidata.org https://tile.openstreetmap.org https://server.arcgisonline.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://tiles.openfreemap.org https://api.openstreetmap.org https://cdn.jsdelivr.net https://thumb.wikimedia.org https://upload.wikimedia.org https://huggingface.co https://*.huggingface.co https://*.hf.co blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; ">
-<title>Qibla Detector | Mosque Qibla Direction Map & Analysis</title>
-<meta name="description" content="Find qibla direction by city and mosque on an interactive map. Analyze qibla angle, building orientation deviation, and live location guidance.">
+<title>Qible · Qibla direction, mosque map and live compass</title>
+<meta name="description" content="Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions.">
 <meta name="author" content="Guzin Goksu">
 <meta name="application-name" content="Qible">
 <meta name="apple-mobile-web-app-title" content="Qible">
@@ -24,8 +24,8 @@
 <link rel="image_src" href="https://qible.app/assets/img/qible.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Qible">
-<meta property="og:title" content="Qibla Detector | Mosque Qibla Direction Analysis">
-<meta property="og:description" content="Analyze mosque qibla orientation with open data. Compare cities, review historical periods, and explore live map-based direction checks.">
+<meta property="og:title" content="Qible · Qibla direction, mosque map and live compass">
+<meta property="og:description" content="Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions.">
 <meta property="og:image" content="https://qible.app/assets/img/qible.png">
 <meta property="og:image:url" content="https://qible.app/assets/img/qible.png">
 <meta property="og:image:secure_url" content="https://qible.app/assets/img/qible.png">
@@ -37,40 +37,33 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Qible logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Qibla Detector | Mosque Qibla Direction Analysis">
-<meta name="twitter:description" content="Open-data qibla analysis with city guides, historical comparison, and live mosque orientation mapping.">
+<meta name="twitter:title" content="Qible · Qibla direction, mosque map and live compass">
+<meta name="twitter:description" content="Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions.">
 <meta name="twitter:image" content="https://qible.app/assets/img/qible.png">
 <meta name="twitter:image:src" content="https://qible.app/assets/img/qible.png">
 <meta name="twitter:image:alt" content="Qible logo and Qibla Detector brand mark">
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Qible",
   "url": "https://qible.app/en/",
-  "description": "Map-based qibla direction analysis for mosques using open data.",
+  "description": "Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions.",
   "inLanguage": "en",
   "publisher": {
     "@type": "Person",
     "name": "Guzin Goksu",
     "url": "https://www.guzingoksu.com"
-  },
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://qible.app/en/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
   }
 }
 </script>
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Qibla Detector",
   "applicationCategory": "NavigationApplication",
   "operatingSystem": "Web",
   "url": "https://qible.app/en/",
-  "description": "A map-based application for mosque-level qibla accuracy checks, deviation analysis, city comparison, and historical review.",
+  "description": "Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions.",
   "inLanguage": "en",
   "creator": {
     "@type": "Person",
@@ -110,15 +103,20 @@
 <link rel="preload" as="fetch" crossorigin href="cities.json">
 <link rel="preload" as="fetch" crossorigin href="global.json">
 <link rel="preload" as="image" href="suleymaniye.webp">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="atlas28.css"><link rel="stylesheet" href="atlas30.css"><link rel="icon" type="image/svg+xml" href="qible.svg?v=74">
-<link rel="stylesheet" href="refresh.css"><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="pilot4.css"><link rel="stylesheet" href="atlas5.css?v=74"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="atlas7.css"><link rel="stylesheet" href="atlas8.css"><link rel="stylesheet" href="atlas9.css"><link rel="stylesheet" href="atlas10.css"><link rel="stylesheet" href="atlas11.css"><link rel="stylesheet" href="atlas12.css"><link rel="stylesheet" href="atlas19.css"><link rel="stylesheet" href="atlas20.css"><link rel="stylesheet" href="atlas21.css"><link rel="stylesheet" href="atlas22.css?v=74"><link rel="stylesheet" href="atlas23.css"><link rel="stylesheet" href="atlas24.css"><link rel="stylesheet" href="atlas25.css"><link rel="stylesheet" href="center33.css"><link rel="stylesheet" href="photo65.css"><link rel="stylesheet" href="atlas66.css?v=74"><link rel="stylesheet" href="atlas67.css?v=74"><link rel="stylesheet" href="atlas68.css?v=74"><link rel="stylesheet" href="atlas69.css?v=74"><link rel="stylesheet" href="atlas71.css?v=74"><link rel="stylesheet" href="atlas72.css?v=74"></head><body>
-<header id="top"></header><noscript><a href="/tr/kible-yonu/">Şehir rehberleri</a> · <a href="/en/qibla-direction/">City guides</a></noscript>
+<link rel="stylesheet" href="start75-83fb7c0612a91c20.css">
+<script defer src="start75-761f42874c9747a6.js"></script>
+<script defer src="start75-cb10d090c406cccc.js"></script>
+<script defer src="start75-bab4d15afa1c3b87.js"></script>
+<script defer src="start75-3ff38fb047d99ea9.js"></script>
+<script defer src="start75-6d2be83d8fed5a2f.js"></script>
+</head><body>
+<header id="top"></header><nav class="journal79" aria-label="Guide and essays"><a href="/en/guide/">Mosque guide</a><a href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=map" data-editorial79="map" target="_blank" rel="noopener noreferrer">Köklere Dönüş</a></nav><noscript><a href="/tr/kible-yonu/">Şehir rehberleri</a> · <a href="/en/qibla-direction/">City guides</a></noscript>
 <main>
 <section id="map" tabindex="0" aria-label="Dünya"><div id="grid"></div><canvas id="ferries14" aria-hidden="true" hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="names"></div><div id="points"></div><div id="focus"></div></section><div id="orbit" hidden></div><div id="modelSwitch" class="surface" hidden></div>
 <button id="area6" data-a="near6:map" hidden></button><div id="searchbar" class="surface"><label id="searchbox"></label><div id="results" hidden></div></div>
-<article id="card" class="surface"></article>
+<article id="card" class="surface"><div class="intro79"><h1>Qible · World Qibla Atlas</h1><p>Find the direction of the Kaaba, explore nearby mosques, compare the building axis with the qibla bearing and get directions. Prayer row direction requires separate interior evidence.</p><a href="/en/guide/">Istanbul mosque guide</a> · <a href="/rehber/" lang="tr">İstanbul camileri</a><p>Enable JavaScript to use the map.</p></div></article>
 <div id="tools"></div><div id="legend" class="surface"></div><aside id="popover" class="surface" hidden></aside>
 <div id="attribution"><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <button data-a="tr20:open">TR ↗</button></div>
 </main>
 <dialog id="lab" aria-label="Saf analizi"></dialog><dialog id="tr20" aria-label="Türkiye"></dialog><dialog id="dialog"></dialog><div role="status" id="toast"></div>
-<script src="atlas-data.js"></script><script src="speed28.js"></script><script src="packs29.js"></script><script src="region29.js"></script><script src="packs30.js"></script><script src="coverage45.js"></script><script src="zones46.js"></script><script src="globe45.js?v=74"></script><script src="geo30.js?v=74"></script><script src="aliases55.js"></script><script src="aliases52.js"></script><script src="locale52.js"></script><script src="names53.js"></script><script src="asia53.js"></script><script src="app.js?v=74"></script><script src="model.js"></script><script src="optics.js"></script><script src="interiors.js"></script><script src="framing19.js"></script><script src="crops19.js"></script><script src="pilot55.js"></script><script src="media55.js"></script><script src="facades65.js"></script><script src="panoramas65.js"></script><script src="street65.js"></script><script src="covers19.js?v=74"></script><script src="review.js?v=74"></script><script src="lab.js?v=74"></script><script src="building22.js"></script><script src="camera9.js"></script><script src="architecture23.js"></script><script src="orbit.js?v=74"></script><script src="identity.js"></script><script src="places18.js"></script><script src="labels50.js"></script><script src="labels51.js"></script><script src="labels52.js"></script><script src="names50.js"></script><script src="world.js?v=74"></script><script src="features.js?v=74"></script><script src="explore.js"></script><script src="wd49.js"></script><script src="totals19.js"></script><script src="probe25.js"></script><script src="review25.js"></script><script src="review24.js"></script><script src="verify21.js"></script><script src="turkey20.js?v=74"></script><script src="compare.js"></script><script src="years.js"></script><script src="evidence9.js"></script><script src="insights.js"></script><script src="compass.js"></script><script src="rank.js"></script><script src="report.js"></script><script src="vector14.js"></script><script src="map14.js?v=74"></script><script src="map9.js?v=74"></script><script src="feed9.js"></script><script src="probe15.js"></script><script src="probe16.js"></script><script src="inspection10.js?v=74"></script><script src="probe38.js"></script><script src="probe39.js"></script><script src="discovery12.js"></script><script src="radar12.js"></script><script src="trust33.js"></script><script src="inside47.js"></script><script src="inside48.js"></script><script src="scan49.js"></script><script src="scan48.js"></script><script src="review46.js"></script><script src="photoKeys54.js"></script><script src="stability57.js"></script><script src="refine58.js"></script><script src="refine59.js"></script><script src="refine60.js"></script><script src="refine61.js"></script><script src="refine62.js"></script><script src="refine63.js"></script><script src="auto56.js"></script><script src="photos54.js"></script><script src="coverage54.js"></script><script src="west54.js"></script><script src="center33.js?v=74"></script><script src="footprint66.js?v=74"></script><script src="routes67.js?v=74"></script><script src="holds67.js?v=74"></script><script src="profile69.js?v=74"></script><script src="photo73.js?v=74"></script><script src="lookup74.js?v=74"></script><script src="local71.js?v=74"></script><script src="fast70.js?v=74"></script><script src="live67.js?v=74"></script><script src="selected67.js?v=74"></script><script src="street68.js?v=74"></script><script src="process68.js?v=74"></script><script src="sources.js?v=74"></script></body></html>
+</body></html>

@@ -1,0 +1,21 @@
+@font-face{font-family:Inter;src:url(/atlas/inter.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#16191f;font:1rem/1.6 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header,main,footer{max-width:1060px;margin:auto;padding:0 clamp(18px,5vw,64px)}
+header,footer,nav,.logo,.facts,.grid a{display:flex;align-items:center;gap:14px}
+header,footer,.grid a{justify-content:space-between}
+header{padding-block:24px}nav,footer{flex-wrap:wrap}
+.logo{letter-spacing:-1.6px;font-size:1.6rem;gap:8px;color:#16191f;font-weight:750;text-decoration:none}
+.logo img{border-radius:50%}a{color:#2848b7;text-underline-offset:4px}a:hover{color:#162654}a:focus-visible{outline:3px solid #3164fb;outline-offset:4px}
+small,figcaption,footer,nav{font-size:.875rem;color:#565e69}
+section{margin:26px 0}h1,h2,p{margin:0 0 16px}h1{font-size:clamp(2.1rem,5.5vw,3.7rem);letter-spacing:-.055em;line-height:1.05;margin-top:14px;overflow-wrap:anywhere}h2{letter-spacing:-.035em;line-height:1.18;font-size:1.45rem}
+p{max-width:66ch;color:#444c58}h1+p{font-size:1.1rem}
+figure{margin:24px 0}figure img{display:block;width:100%;max-height:410px;object-fit:cover;border-radius:20px}figcaption{margin-top:8px}
+.facts,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.facts div,.grid a,aside{border-radius:18px;background:white;padding:clamp(14px,2vw,23px)}
+dd{margin:0;font-size:clamp(1.5rem,4vw,2.4rem);letter-spacing:-.045em;font-weight:620}dt{font-size:.875rem;color:#535966}
+.facts div:first-child{color:#254abc;background:#e7edff}
+.grid{grid-template-columns:1fr 1fr}.grid a{text-decoration:none;color:inherit;font-weight:550;line-height:1.3}.grid a:hover{background:#e7edff}.grid b{color:#254abc;font-variant-numeric:tabular-nums}
+.cta{display:inline-block;background:#181b20;border-radius:14px;color:white;text-decoration:none;padding:13px 20px;font-weight:600}
+.cta:hover{background:#2848b7;color:white}
+aside{margin:34px 0}aside p{margin-bottom:10px}footer{padding-block:24px 42px;border-top:1px solid #d7dce3}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:first-child{grid-column:span 2}nav{gap:10px}header{padding-block:16px}.logo{font-size:1.25rem}header nav a:first-child{max-width:125px}section{margin:18px 0}}

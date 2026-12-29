@@ -74,6 +74,7 @@ function recordLinks(p){
 }
 function facts(original){
  const p=Selected67.view(original),extra=Local71.extra(original,Selected67.state(original));
+ const historical80=Fast70.valid(original,Selected67.state(original))?.profile80;
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
  let t=p.tags,w=p.wiki,dates=time7(p),year=Selected67.state(original)?.r?.wiki?.year||dates.label,yr=year7(year),c=yr&&yr<2027?Math.ceil(yr/100):null;
  const [city70,district70]=Turkey20.region70(p)?.area||[];
@@ -82,6 +83,8 @@ function facts(original){
  [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Yapım / kuruluş','Construction / inception'),year],
  [T('Tarih kaynağı','Date source'),live?.wiki?.year?'Wikidata':dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']||ke?.architect],
+ [T('Mimar (Vikipedi)','Architect (Wikipedia)'),!w.architect&&!t.architect&&!t['building:architect']&&!ke?.architect&&historical80?.architect],
+ [T('Tamamlanma (Vikipedi)','Completion (Wikipedia)'),historical80?.completed],
  [T('Banisi','Patron'),patron||ke?.patron],
  [T('Kültür','Culture'),ke?.culture||pin?.culture||(extra.site?T('Cumhuriyet','Republic era'):'')],
  [T('Arşivdeki tarih (İstanbul Camileri I)','Archive date (İstanbul Camileri I)'),extra.book?.year],
@@ -111,7 +114,7 @@ function facts(original){
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
- ${dataRows(rows)}${Local71.notes(extra)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
+ ${dataRows(rows)}${historical80?.id?link('https://tr.wikipedia.org/w/index.php?oldid='+historical80.id,T('Künye kaynağı · Vikipedi','Profile source · Wikipedia'),'subaction'):''}${Local71.notes(extra)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
  ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
  ${Live67.allowed(p)?action('lookup','search',T('Ad ve kaynak ara','Look up name and sources')):Turkey20.badge(p)}<div id="resolve"></div>`
 }

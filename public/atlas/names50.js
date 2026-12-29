@@ -4,17 +4,22 @@ const Names50=(()=>{
  const key=p=>p?.type&&kinds[p.type[0]]===p.type?p.type[0]+p.id:'';
  const extra=typeof Labels51==='undefined'?{}:Labels51;
  const local=typeof Labels52==='undefined'?{}:Labels52;
- const lookup=k=>Object.hasOwn(local,k)?local[k]:Object.hasOwn(extra,k)?extra[k]:typeof Labels50!=='undefined'&&Object.hasOwn(Labels50,k)?Labels50[k]:null;
- function upgrade(base,audit,added={rows:[]}){
+ // Direct tags validated against the original way and its full geometry.
+ const verified79=[['w1564754180','Molla Gürani Cami','tag','TR',41.027777,29.118307,[73872,'İstanbul','Ümraniye'],['OSM v3 · 2026-12-29',2.8],null]];
+ const suggested80=[["r7399608","Florya Camii","directory","TR",40.970138,28.803171,[69883,"İstanbul","Bakırköy"],["e2154595","/istanbul/bakirkoy/florya-cami",8,8],null],["w315612673","Hazreti Halit Cami","directory","TR",40.997683,28.677168,[70521,"İstanbul","Beylikdüzü"],["e3004616","/istanbul/beylikduzu/hz-halit-cami",7,26],null],["w317476214","Karaağaç Mahallesi Camii","directory","TR",41.108219,28.590169,[70802,"İstanbul","Büyükçekmece"],["e1454127","/istanbul/buyukcekmece/karaagac-mahallesi-cami",16,16],null],["w561174208","Nuray Artam Camii","directory","TR",41.16826,28.989369,[73000,"İstanbul","Sarıyer"],["w1524030492","/istanbul/sariyer/bahcekoy-nuray-artam-cami",14,13],null],["w316801508","Bahşayiş Camii","directory","TR",41.111404,28.542335,[73688,"İstanbul","Çatalca"],["e2349644","/istanbul/catalca/bahsayis-cami",17,17],null],["w527756709","Kalfaköy Cami","directory","TR",41.288989,28.439593,[73691,"İstanbul","Çatalca"],["e4027303","/istanbul/catalca/kalfakoy-mahallesi-cami",18,18],null]];
+ const fresh79=Object.fromEntries([...verified79,...suggested80].map(([k,n,m,c,y,x])=>[k,[n,m,c,y,x]]));
+ const lookup=k=>Object.hasOwn(fresh79,k)?fresh79[k]:Object.hasOwn(local,k)?local[k]:Object.hasOwn(extra,k)?extra[k]:typeof Labels50!=='undefined'&&Object.hasOwn(Labels50,k)?Labels50[k]:null;
+ function upgrade(base,audit,added={rows:[]},batch=[]){
   const rows=base.rows.map(r=>{
    if(r[2]!=='near')return r;
    const a=audit.items[r[0]],label=Object.hasOwn(extra,r[0]);
    if(!a||!!a[4]!==label)throw Error('Evidence mismatch');
    const copy=r.slice();copy[9]=a;if(label)copy[2]='cross';return copy
   });
-  rows.push(...added.rows);
+  rows.push(...added.rows,...batch);
+  const proposals=batch.filter(r=>r[2]==="directory").length;
   const n=Object.keys(extra).length,s=base.stats;
-  return {rows,stats:{...s,total:s.total+n+added.rows.length,methods:{...s.methods,local:added.rows.length,cross:n,near:s.methods.near-n}},report:audit.stats}
+  return {rows,stats:{...s,total:s.total+n+added.rows.length+batch.length,methods:{...s.methods,directory:proposals,tag:s.methods.tag+batch.length-proposals,local:added.rows.length,cross:n,near:s.methods.near-n}},report:audit.stats}
  }
  const hits=r=>r[9]?.[5]?.some(f=>Object.keys(f[4]).length);
  const matches=(r,m)=>m==='shown'?r[2]!=='near':m==='ocr'?hits(r):m==='media'?!!r[9]?.[5]:m==='outside'?r[9]?.[0]==='outside':r[2]===m;
@@ -43,7 +48,7 @@ const Names50=(()=>{
    (note||reason?'<br><b>'+(note||reason)+'</b>':'')+(media||[]).map(photo).join('')
  }
  const format=n=>n.toLocaleString(english?'en':'tr');
- const title=k=>({local:T('Yerleşim sınırı','Local boundaries'),cross:T('V51 önerileri','V51 suggestions'),ocr:T('Tabela eşleşmeleri','Sign matches'),media:T('Fotoğraf taraması','Photo screening'),outside:T('Alan dışı noktalar','Outside outline'),pair:T('İki bina izi · olası tekrar','Two outlines · possible duplicate'),tag:T('Harita etiketi','Map tag'),wd:T('Wikidata kimliği','Wikidata ID'),near:T('Yakın konum · incele','Nearby · review'),reg:T('Liste ve yerleşim uyumu','Registry and locality')})[k];
+ const title=k=>({directory:T('Rehber ve yakın kayıt','Directory and nearby record'),local:T('Yerleşim sınırı','Local boundaries'),cross:T('V51 önerileri','V51 suggestions'),ocr:T('Tabela eşleşmeleri','Sign matches'),media:T('Fotoğraf taraması','Photo screening'),outside:T('Alan dışı noktalar','Outside outline'),pair:T('İki bina izi · olası tekrar','Two outlines · possible duplicate'),tag:T('Harita etiketi','Map tag'),wd:T('Wikidata kimliği','Wikidata ID'),near:T('Yakın konum · incele','Nearby · review'),reg:T('Liste ve yerleşim uyumu','Registry and locality')})[k];
  const label=k=>lookup(k)?(lookup(k)[1]==='tag'?'':'≈ ')+lookup(k)[0]:'';
  const empty=n=>!n||/^(İsimsiz cami|İsimsiz mescit|Unnamed mosque|Unnamed prayer room|Cami|Camii|Mosque)$/i.test(n);
  function apply(p,k=key(p)){
@@ -67,7 +72,9 @@ const Names50=(()=>{
  function evidence(r){
   const [k,n,mode,cc,y,x,tr,v,wd]=r;
   const display=typeof Locale52==='undefined'?n:Locale52.label({n,type:k[0],id:k.slice(1)});
-  const info=mode==='local'?
+  const info=mode==='directory'?
+   link('https://camiler.org'+v[1],'Camiler.org')+' · '+v[2]+' m<br>'+T('Yakın kayıt','Nearby record')+' · '+esc(v[0])+' · '+v[3]+' m<br>'+T('Olası çift kayıt. İsim önerisi inceleme bekliyor.','Possible duplicate. Name pending review.'):
+   mode==='local'?
    link(registry,T('Liste satırı ','Registry row ')+v[0])+' · '+esc(v[1])+'<br>'+
    link('https://www.openstreetmap.org/'+v[3],T('Yerleşim sınırı','Boundary'))+' · '+T('TÜİK kodu ','Locality ID ')+v[4]+'<br>'+
    T('Sınır içinde tek konum · En yakın diğer kayıt ','One mapped site inside · Nearest other record ')+format(v[5])+' m':
@@ -102,7 +109,7 @@ const Names50=(()=>{
  async function show(panel,initial=''){
   const host=panel(T('Cami adları','Mosque names'),'<p role="status">'+T('Kaynaklar yükleniyor…','Loading sources…')+'</p>');
   try{
-   cache??=Promise.all(['names50.json','audit51.json','evidence52.json'].map(path=>fetch(path,{signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error();return r.json()}))).then(([base,audit,added])=>upgrade(base,audit,added));
+   cache??=Promise.all(['names50.json','audit51.json','evidence52.json'].map(path=>fetch(path,{signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error();return r.json()}))).then(([base,audit,added])=>upgrade(base,audit,added,[...verified79,...suggested80]));
    const {rows,stats:s,report}=await cache;
    if(!host.isConnected)return;
    const box=document.createElement('div');box.className='review46 survey49 list50';
@@ -111,7 +118,7 @@ const Names50=(()=>{
     '<p>'+T('≈ işareti önerilen adı gösterir. Yalnızca mesafeye dayanan adaylar haritada kullanılmaz.','≈ marks a suggested name. Proximity candidates stay off the map.')+'</p>'+
     '<div class="chips51">'+[['local',s.methods.local,T('Yeni öneri','New')],['ocr',report.hits,T('Tabela','Signs')],['media',report.sites,T('Fotoğraflı','With photos')]].map(([id,n,t])=>'<button data-mode="'+id+'" aria-pressed="false">'+t+' · '+n+'</button>').join('')+'</div>'+
     '<details><summary>'+T('Adları nasıl eşleştirdik?','How did we match names?')+'</summary><p>'+T('V52 için aynı yerleşim sınırında tek bina, tek liste adresi ve ad kökü arandı. Sınırlar OSM kaynaklıdır.','V52 requires one mapped site, a unique registry address and a matching name stem. Boundaries are from OSM.')+' '+link('https://github.com/topografya/veri','Topografya')+' · '+link('https://opendatacommons.org/licenses/odbl/1-0/','© OpenStreetMap · ODbL')+'</p><p>'+T('Yeni önerilerde Wikidata, harita sınırı ve ilçe listesi veya tabela karşılaştırıldı. 167 konumun 191 fotoğrafı tarandı. × aynı görüntüdeki tekrar sayısıdır. Ayrı kaynak sayılmaz. GPS uzaklığı fotoğraf ile harita kaydı arasındadır.','New suggestions compare Wikidata, outlines and registry or signage. We scanned 191 photos of 167 sites. × counts repeated readings of one image. GPS measures camera to map point.')+'</p><p>'+T('Türkiye’de bina izi, diğer camilere uzaklık, ilçe, tekil liste adı ve adresi, OSM ve GeoNames yerleşimleri karşılaştırıldı. İki yerleşim kaynağı aynı veriden türemiş olabilir. Diğer yöntemler aynı OSM kimliğindeki adları veya açıkça bağlı Wikidata kaydını kullanır. Saha doğrulaması bekleniyor.','Türkiye checks footprints, isolation, district, registry names and addresses against OSM and GeoNames settlements. Sources can overlap. Other matches use the same OSM ID or a linked Wikidata ID. Field checks are pending.')+'</p><small>© OpenStreetMap · ODbL / GeoNames · CC BY 4.0 / Wikidata · CC0 / Microsoft Building Footprints · CDLA</small></details>'+
-    '<div class="set47 controls49"><select aria-label="'+T('Ad eşleşmesi','Name matching')+'">'+['shown','local','cross','ocr','media','outside','reg','pair','tag','wd','near'].map(k=>'<option value="'+k+'">'+(k==='shown'?T('Haritadaki adlar','Map labels'):title(k))+'</option>').join('')+'</select>'+
+    '<div class="set47 controls49"><select aria-label="'+T('Ad eşleşmesi','Name matching')+'">'+['shown','directory','local','cross','ocr','media','outside','reg','pair','tag','wd','near'].map(k=>'<option value="'+k+'">'+(k==='shown'?T('Haritadaki adlar','Map labels'):title(k))+'</option>').join('')+'</select>'+
     '<select aria-label="'+T('Ülke seç','Country')+'"><option value="">'+T('Tüm ülkeler','All regions')+'</option>'+codes.map(k=>'<option value="'+k+'">'+esc(country(k))+'</option>').join('')+'</select></div>'+
     '<input type="search" maxlength="90" aria-label="'+T('Ad veya konum ara','Search names')+'" placeholder="'+T('Ad, il, ilçe veya kayıt kodu','Name, region or ID')+'"><small role="status"></small><section></section><button class="act33">'+T('Daha fazla göster','Show more')+'</button>';
    host.querySelector('p').replaceWith(box);

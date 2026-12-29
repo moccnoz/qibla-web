@@ -21,7 +21,7 @@ function compass7(ask=false){
  <g class="needle7"><path d="M-11 -91L0 -121L11 -91L0 -96Z" fill="currentColor"/><circle cy="-88" r="2.5" fill="currentColor"/></g></svg>
  <div class="aim7"><small></small><strong></strong><span></span></div></div>
  <div class="read7"></div>
- <div class="mapActions76" hidden>${el('nav7:map',ic('map',17)+Location76.show())}${cardOpen&&Routes67.available(p)?el('nav7:route',ic('route67',17)+'<span>'+esc(Locale52.label(p))+'</span>','',Routes67.title()):''}</div>
+ <div class="mapActions76" hidden>${el('nav7:map',ic('map',17)+Location76.show())}${cardOpen&&Routes67.available(p)?el('nav7:route',ic('route67',17)+'<span>'+esc(Locale52.label(p))+'</span>','',Routes67.title()):el('nav7:near',ic('mosque',17)+Routes67.nearest())}</div>
  <label class="manual7">${T('Elle yön ayarı','Manual heading')}<input type="range" min="0" max="359" value="0" aria-label="${T('Yönü elle ayarla','Adjust heading manually')}"></label>
  <div class="act7">${el('nav7:sensor',ic('compass',17)+T('Sensörü aç','Start sensor'))}${el('nav7:gps',ic('center',17)+T('Konumumu kullan','My location'))}</div>
  <div class="status7" role="status"></div><p class="note7">${T('Telefonu düz tut. Kıble gerçek kuzeye göredir. Cihaz manyetik kuzeyi kullanıyorsa yerel sapma sonucu etkiler.','Keep your phone flat. Qibla uses true north. Local declination affects devices using magnetic north.')}</p></div>`;
@@ -91,10 +91,46 @@ const Location76=(()=>{
  const show=()=>t('Haritada göster','Show on map','Auf Karte zeigen','Voir sur la carte','在地图上显示','在地圖上顯示');
  const locating=()=>t('Konum aranıyor…','Locating…','Standortsuche…','Localisation…','定位中…','定位中…');
  const error=e=>e?.code===1?t('Konum izni kapalı. Tarayıcı ayarlarından izin verebilirsin.','Allow location in browser settings.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
- let point=null,expiry,marker,serial=0;
+ let point=null,expiry,marker,serial=0,pair;
+ function endPair(){
+  pair?.node.remove();pair=null
+ }
+ // Only the explicit two-point overview changes zoom. No device location in links.
+ function fit(a,b,w,h,scale){
+  const side=Math.min(97,w*.21),top=Math.min(160,h*.35),bottom=Math.min(134,h*.3);
+  const zoom=Math.max(.00055,Math.min(9,(w-2*side)/Math.max(.00001,Math.abs(a[0]-b[0]))/scale,
+    (h-top-bottom)/Math.max(.00001,Math.abs(a[1]-b[1]))/scale));
+  return {zoom,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2+(bottom-top)/(2*zoom*scale)}
+ }
+ function both(fix,p){
+  if(!fix||get()!==fix||p!==selectedPlace()||!cardOpen||!Routes67.available(p))return toast(error());
+  if(Math.max(Math.abs(p.lat),Math.abs(fix.lat))>85.05)return toast(t('Harita sınırı dışında','Outside map bounds','Außerhalb der Karte','Hors carte','超出地图范围','超出地圖範圍'));
+  if(orbitUI.active)orbitUI.flip(false);
+  stopFly();hideMenus();if(dlg.open)dlg.close();endPair();
+  cardOpen=false;locked=false;layers.pins=true;cardUI();size();
+  const frame=fit(xy5(fix.lat,fix.lng),[p.x,p.y],W,H,S/manualZoom);
+  const node=document.createElement('button'),name=Locale52.label(p)||p.n;
+  node.className='target78';node.setAttribute('aria-label',name);
+  node.innerHTML=ic('mosque',22)+'<span>'+esc(name)+'</span>';
+  node.dataset.a='pick:'+selected;
+  map.append(node);pair={node,p};
+  manualZoom=frame.zoom;zoomChosen69=true;cx=frame.x;cy=frame.y;
+  size();paint();map.focus({preventScroll:true})
+ }
+ function overlay(){
+  if(!pair)return;
+  if(cardOpen||!get()||pair.p!==selectedPlace()){endPair();return}
+  const [x,y]=position(pair.p.x,pair.p.y);
+  const [a,b]=position(...xy5(point.lat,point.lng));
+  const near=Math.hypot(x-a,y-b)<48;
+  pair.node.hidden=x<0||x>W||y<0||y>H;
+  pair.node.classList.toggle('near78',near);
+  pair.node.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,'+(near?'32%':'-50%')+')';
+  return [[x,y,54],[a,b,34]]
+ }
  const get=()=>point&&Date.now()-point.time<300000?point:null;
  function clear(){
-  serial++;clearTimeout(expiry);point=null;marker?.remove();marker=null;
+  endPair();serial++;clearTimeout(expiry);point=null;marker?.remove();marker=null;
   document.querySelector('.gps76')?.remove()
  }
  function request(){
@@ -148,6 +184,7 @@ const Location76=(()=>{
   marker.style.setProperty('--circle76',Math.min(2*Math.hypot(W,H),2*r)+'px')
  }
  function focus(){
+  endPair();
   const p=get();if(!p)return toast(error());
   if(Math.abs(p.lat)>85.05)return toast(t('Harita sınırı dışında','Outside map bounds','Außerhalb der Karte','Hors carte','超出地图范围','超出地圖範圍'));
   if(orbitUI.active)orbitUI.flip(false);
@@ -156,7 +193,7 @@ const Location76=(()=>{
   manualZoom=Math.max(manualZoom,1.9);zoomChosen69=true;
   cardUI();size();[cx,cy]=xy5(p.lat,p.lng);paint();map.focus({preventScroll:true})
  }
- return {get,request,save,clear,focus,draw,t,here,show,locating,error}
+ return {get,request,save,clear,focus,draw,t,here,show,locating,error,fit,both,overlay,endPair,paired:()=>!!pair}
 })();
 function locate7(){
  const v=nav7;if(!v||v.locating)return;
@@ -181,6 +218,7 @@ document.addEventListener('click',e=>{
  if(key==='nav7:sensor')startSensor7();
  if(key==='nav7:gps')locate7();
  if(key==='nav7:map')Location76.focus();
+ if(key==='nav7:near'){exit76();Routes67.open(true)}
  if(key==='nav7:route'){exit76();Routes67.open()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nav7)stopSensor7()});

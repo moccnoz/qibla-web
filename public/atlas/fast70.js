@@ -11,7 +11,7 @@ const Fast70=(()=>{
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  function fetchIndex(file){
-  if(!pending.has(file))pending.set(file,fetch(file+'?v=76',{signal:AbortSignal.timeout(5500)}).then(r=>{
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=80',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
   }).then(data=>{
@@ -76,7 +76,7 @@ const Fast70=(()=>{
  }
  function credit(){
   const title=({tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
-  return '<a class="creator70" href="https://www.guzingoksu.com" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>guzingoksu.com ↗</span></a>'
+  return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.current==='tr'?'/rehber/':'/en/guide/')+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
  }
  return {load,valid,credit,cover72,cover73,source72}
 })();

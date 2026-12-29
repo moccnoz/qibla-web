@@ -30,8 +30,8 @@ const Process68=(()=>{
    if(panel.isConnected&&dlg.open)dlg.close();
    return
   }
-  const a=s.analysis,n=a?.rows?.length||0,done=n||!(s.pending&&!s.mediaDone69||s.computing||s.radar);
-  const phase=n?n+' '+T('olası saf çizgisi bulundu','possible row lines found'):
+  const a=s.analysis,n=a?.rows?.length||0,done=!(s.pending&&!s.mediaDone69||s.computing||s.radar);
+  const phase=!done&&n?tr('Diğer fotoğraflar inceleniyor…','Checking other photos…','Weitere Fotos werden geprüft…','Analyse des autres photos…','正在检查其他照片…','正在檢查其他照片…'):n?n+' '+T('olası saf çizgisi bulundu','possible row lines found'):
    s.computing?T('Halı çizgileri ve mihrap aranıyor…','Looking for carpet lines and a mihrab…'):
    !done?T('İç mekan fotoğrafları aranıyor…','Looking for interior photos…'):
    a?T('Belirgin saf çizgisi bulunamadı','No clear row lines found'):
@@ -39,9 +39,10 @@ const Process68=(()=>{
    s.r?.errors?T('Bazı kaynaklara erişilemedi. Uygun fotoğraf bulunamadı.','Some sources unavailable. No suitable photo found.'):
    T('Uygun iç mekan fotoğrafı bulunamadı','No suitable interior photo found');
   const msg=panel.querySelector('[role=status]');
-  if(session.phase!==phase){
+  if(session.phase!==phase||session.processed!==s.processed){
+   session.processed=s.processed;
    session.phase=phase;
-   msg.innerHTML='<strong>'+phase+'</strong><p>'+(done?(a?.x!=null?T('Mihrap adayı var. ','Possible mihrab. '):'')+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.'):T('İç mekandaki saf çizgilerini ve mihrap izlerini kontrol ediyoruz.','Checking the interior for prayer rows and mihrab cues.'))+'</p>'
+   msg.innerHTML='<strong>'+phase+'</strong><p>'+(done?(a?Multi77.summary(s.samples,Locale52.current)+'<br>':'')+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.'):T('İç mekandaki saf çizgilerini ve mihrap izlerini kontrol ediyoruz.','Checking the interior for prayer rows and mihrab cues.'))+'</p>'
   }
   const elapsed=((performance.now()-time)/1000).toLocaleString(english?'en':'tr',{minimumFractionDigits:2,maximumFractionDigits:2});
   panel.querySelector('.time68').textContent=elapsed+T(' sn',' s')+' · '+(s.processed||0)+T(' fotoğraf işlendi',' photos processed')+(s.manual&&s.joined?T(' · Devam eden tarama',' · Joined active scan'):'');
@@ -54,3 +55,32 @@ const Process68=(()=>{
  }
  return {action,label,start,trigger,refresh}
 })();
+
+// Each image stays in its own camera frame. Never combine slopes or write a bearing.
+const Multi77=(()=>{
+ function usable(o){
+  const t=(o.title||o.file||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/_/g,' ');
+  return !/\b(hazire\w*|mezar\w*|gravestones?|graves?|graveyard|tombstones?|cemetery|burial ground)\b/.test(t)&&
+   (!/\b(minber\w*|minbar\w*|mimber\w*|pulpit)\b/.test(t)||/mihr[ae][bp]|prayer hall|general view|genel gorunum|محراب/.test(t))
+ }
+ function unique(items){
+  const seen=new Set();
+  return items.filter(o=>{
+   if(!usable(o))return false;
+   const ids=[o.hash,o.url,o.img].filter(Boolean);
+   if(!ids.length||ids.some(k=>seen.has(k)))return false;
+   ids.forEach(k=>seen.add(k));return true
+  })
+ }
+ function best(frames){
+  const score=a=>(a.rows.length?100:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
+  return frames.reduce((a,b)=>!a||score(b)>score(a)?b:a,null)
+ }
+ function summary(frames,lang){
+  const n=frames.length,r=frames.filter(a=>a.rows.length).length,m=frames.filter(a=>a.x!=null).length;
+  const [photo,row,niche]=({tr:['Fotoğraf','Saf izi','Mihrap adayı'],de:['Fotos','Reihenspuren','Möglicher Mihrab'],fr:['Photos','Traces de rangs','Mihrab possible'],'zh-Hans':['照片','排线线索','疑似米哈拉布'],'zh-Hant':['照片','排線線索','疑似米哈拉布']})[lang]||['Photos','Row cues','Possible mihrab'];
+  return n?photo+' '+n+' · '+row+' '+r+'/'+n+' · '+niche+' '+m+'/'+n:''
+ }
+ return {usable,unique,best,summary}
+})();
+if(typeof module==='object')module.exports=Multi77;

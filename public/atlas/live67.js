@@ -187,10 +187,48 @@ const Live67=(()=>{
   return !(kind==='exterior'&&rejectedCovers.has(o.hash))&&!held.has(o.hash)&&(!d||d.key===key&&d.kind===kind)&&!(kind==='interior'&&sites.has(key))
  }
  const rear=o=>/entrance side|towards (the )?(entrance|back)|rear wall|back wall|exit side|giris tarafi|giris yonu|arka duvar|entree principale/.test(P.fold(o.title||''));
+ // Manual rejection masks for this batch only. They add no positive evidence.
+ const falseRows77=new Set([
+  '67bb8f5211e91cc4362ddaee44e23bfde9db6947',
+  '5234361f6626316f4dc768d4e6cb4013705f52e7',
+  '6501dc85fdf06a651182b0fa8329487a5551e55f',
+  '77a349e4d1f6f83619c921ce456fec85f69f55d5',
+  '2433cfbeb8d99e8a2d51869305bfb0299613a309'
+ ]);
+ const falseNiche77=new Set([
+  '67bb8f5211e91cc4362ddaee44e23bfde9db6947',
+  '340601848ec45cc72e0ee378f8b599dbd25d9763',
+  '6501dc85fdf06a651182b0fa8329487a5551e55f',
+  '4fcda10c8abc67b7fbaffcd2ee8d1d8af0aa2195',
+  '9b050bd07e1609cebc36e26304e44e6c2beb8ddb',
+  '3648261c1592a5e5722a0b9d0cecc421fa4d9862',
+  '02a82ae69aafd31b871e0c60f37ac3cebaaa4f60',
+  '16cc7d58eb9071a75d8277d136c9ce8961917460'
+ ]);
  function screen(o,pred){
-  const back=rear(o),steps=o.hash==='1e454dad10a5f87c7c96838ecc0a99a2c43127fa';
-  if(!back&&!steps)return pred;
-  return {...pred,x:back?null:pred.x,features11:back?pred.features11?.filter(f=>f.type!=='m')||[]:pred.features11,refs:[],rows:steps?[]:pred.rows,angle:steps?null:pred.angle}
+  if(falseRows77.has(o.hash)||falseNiche77.has(o.hash)){
+   pred={...pred,refs:[],features11:[],features25:[]};
+   if(falseRows77.has(o.hash))Object.assign(pred,{rows:[],angle:null});
+   if(falseNiche77.has(o.hash))pred.x=null
+  }
+  // A pulpit and a niche can coexist. Suppress only a pulpit detail or
+  // a point inside a detected pulpit, never infer a direction from either.
+  const title=P.fold(o.title||o.file||'');
+  const detail=/\b(?:minber\w*|minbar\w*|mimber\w*|pulpit|kanzel|chaire)\b|منبر/.test(title)&&
+   !/mihr[ae][bp]|prayer hall|general view|genel gorunum|محراب/.test(title);
+  const overlap=Number.isFinite(pred.x)&&[...(pred.features25||[]),...(pred.features11||[])].some(f=>{
+   const [x,,w]=f.box||[];
+   return f.type==='b'&&w>0&&Math.abs(pred.x-x)<w*.44
+  });
+  const drop=rear(o)||detail||overlap,steps=detail||o.hash==='1e454dad10a5f87c7c96838ecc0a99a2c43127fa';
+  if(!drop&&!steps)return pred;
+  const out={...pred,refs:[]};
+  if(drop){
+   out.x=null;out.x13=null;
+   for(const k of ['features11','features25'])if(pred[k])out[k]=pred[k].filter(f=>f.type!=='m')
+  }
+  if(steps){out.rows=[];out.angle=null}
+  return out
  }
  const Q=/^Q[1-9]\d{0,12}$/;
  const wiki=(params,host='www.wikidata.org')=>'https://'+host+'/w/api.php?'+new URLSearchParams({format:'json',origin:'*',maxlag:5,...params});
@@ -261,7 +299,7 @@ const Live67=(()=>{
   const data=JSON.parse(raw);if(data.error)throw Error(['maxlag','ratelimited','cirrussearch-too-busy-error'].includes(data.error.code)?'rate':'response');
   return data
  }
- async function resolve(p,language,signal,request=get,emit=()=>{},deep=()=>false,hasCover=()=>false){
+ async function resolve(p,language,signal,request=get,emit=()=>{},deep=()=>false,hasCover=()=>!!p.photos?.length){
   const other=secondary(p);if(!other&&!allowed(p))throw Error('site');
   const lang=language.toLowerCase(),langs=[...new Set([lang,lang.split('-')[0],'en','tr'])].join('|');
   const r={wiki:{},tags:{},interior:[],exterior:[],errors:0,sources:[]};
@@ -305,7 +343,7 @@ const Live67=(()=>{
   const geo={generator:'geosearch',ggscoord:m.lat+'|'+m.lng,ggsradius:other?85:100,ggsnamespace:6,ggslimit:other?12:18};
   if(other)geo.iiprop='url|sha1|size|extmetadata';
   const startGeo=()=>ask(api(geo));
-  const earlyGeo=!id&&!wp&&!m.cat&&!preset&&!hasCover()&&!p.photos?.length&&specific72(m.name)?startGeo():null;
+  const earlyGeo=!id&&!wp&&!m.cat&&!preset&&!hasCover()&&specific72(m.name)?startGeo():null;
   // When a selection is cancelled while resolving its entity, this request may
   // reject before the consumer below has started awaiting it.
   earlyGeo?.catch(()=>{});
@@ -351,7 +389,7 @@ const Live67=(()=>{
   // Secondary records have no OSM endpoint. A failed entity search must not end
   // the photo lookup. Keep geotagged candidates separate from indoor evidence.
   async function nearbyCover(){
-   if(limited||hasCover()||p.photos?.length||r.exterior.length||!specific72(m.name))return;
+   if(limited||hasCover()||r.exterior.length||!specific72(m.name))return;
    const result=await (earlyGeo||startGeo());
    const options=Object.values(result?.query?.pages||{}).map(page=>photos.rank(m,page,classify))
     .filter(o=>o&&permitted(m.key,o.value,'exterior')).sort((a,b)=>b.score-a.score);
@@ -374,20 +412,22 @@ const Live67=(()=>{
    emit(r)
   };
   const extra=async()=>{
-   if(r.mismatch||hasCover()||r.exterior.length||p.photos?.length||!eligible({...p,tags}))return;
+   if(r.mismatch||hasCover()||r.exterior.length||!eligible({...p,tags}))return;
    const name=[r.wiki.en,tags['name:en'],tags.name,r.wiki.tr].find(n=>n&&n.length>=8&&n.length<=100&&D.match(m,n)&&!/unnamed|isimsiz|unknown/.test(P.fold(n)));
    if(!name)return;
    const q=P.fold(name);
    const result=await ask('https://api.openverse.org/v1/images/?q='+encodeURIComponent(name)+'&license=by,by-sa,cc0&category=photograph&page_size=6');
-   const hit=result?.results?.find(v=>v.source==='flickr'&&['by','by-sa','cc0'].includes(v.license)&&v.creator&&!v.mature&&P.fold(clean(v.title))===q&&/^https:\/\/www\.flickr\.com\/photos\/[A-Za-z0-9@_.-]+\/\d+\/?$/.test(v.foreign_landing_url));
-   if(hit){r.open68={url:hit.foreign_landing_url};r.flickr69=profile.flickr(hit,m);emit(r)}
+   const matches=result?.results?.filter(v=>v.source==='flickr'&&['by','by-sa','cc0'].includes(v.license)&&v.creator&&!v.mature&&P.fold(clean(v.title))===q&&/^https:\/\/www\.flickr\.com\/photos\/[A-Za-z0-9@_.-]+\/\d+\/?$/.test(v.foreign_landing_url));
+   // A title-only hit is a link. Prefer an image with a matching locality and usable dimensions.
+   const ready=matches?.map(v=>profile.flickr(v,m)).find(Boolean);
+   if(ready||matches?.length){r.open68={url:ready?.url||matches[0].foreign_landing_url};r.flickr69=ready;emit(r)}
   };
   const media=async()=>{
    const titles=new Map(),seen=new Set();
    for(const [k,kind] of [['P18','exterior'],['P5775','interior']])for(const a of val(entity,k).slice(0,2))if(file(a))titles.set(file(a),kind);
    if(!r.mismatch)for(const a of [p.wiki?.file,/^File:/i.test(tags.image)?tags.image:''])if(file(a)&&!titles.has(file(a)))titles.set(file(a),'exterior');
    async function load(options,category=false){
-    const result=await (options===geo&&earlyGeo?earlyGeo:ask(api(options))),pages=Object.values(result?.query?.pages||{}),sub=[];
+    const result=await (options===geo&&earlyGeo?earlyGeo:ask(api(options))),pages=Object.values(result?.query?.pages||{}),sub=[],batch=[];
     for(const page of pages){
      if(page.ns===14&&/interior|inside|prayer hall|innen|interieur|ic mekan/.test(P.fold(page.title)))sub.push(page.title);
      let o=classify(m,page,titles.get(file(page.title)),category);
@@ -396,21 +436,34 @@ const Live67=(()=>{
       if(hit)o=hit.value;
       else if(p.cc==='TR'&&o?.kind==='exterior')continue
      }
-     if(!o||!permitted(m.key,o,o.kind)||seen.has(o.hash)||r[o.kind].length>=(o.kind==='interior'&&deep()?4:3))continue;
+     if(!o||!permitted(m.key,o,o.kind))continue;
+     const label=P.fold(o.title);
+     if(o.kind==='exterior'&&category&&/\b(?:mezar\w*|hazire\w*|cesme\w*|minare\w*|praying|mimber|pulpit|library|kitabe\w*|cini\w*|gravestones?|museum)\b/.test(label))continue;
+     const priority=titles.get(o.title)===o.kind?1000:o.kind==='interior'?(o.floor?4:0)+(o.front?2:0)-(rear(o)?5:0):
+      (/\b(exterior|facade|dis cephe|disaridan)\b/.test(label)?10:0)+
+      (photos.score(m,page)>0?5:0)-Math.abs(Math.log(o.meta.w/o.meta.h/1.8));
+     batch.push({o,priority})
+    }
+    for(const {o} of batch.sort((a,b)=>b.priority-a.priority)){
+     if(seen.has(o.hash)||r[o.kind].length>=(o.kind==='interior'&&deep()?4:3))continue;
      seen.add(o.hash);if(titles.get(o.title)===o.kind)r[o.kind].unshift(o);else r[o.kind].push(o)
     }
     if(seen.size)emit(r);return sub[0]
    }
    const category=name=>load({generator:'categorymembers',gcmtitle:name,gcmtype:'file|subcat',gcmlimit:24},true);
    async function wikiImage(){
-    if(!entity||r.mismatch||limited||hasCover()||p.photos?.length||r.exterior.length)return;
-    const l=[lang.split('-')[0],'en','tr','fr','de','zh','ar'].find(l=>['en','tr','fr','de','zh','ar'].includes(l)&&r.wiki[l]);
-    if(!l)return;
-    const j=await ask(wiki({action:'query',titles:r.wiki[l],prop:'pageimages|pageprops',piprop:'name',pilicense:'free',ppprop:'wikibase_item'},l+'.wikipedia.org'));
-    const page=Object.values(j?.query?.pages||{}).find(v=>v.pageprops?.wikibase_item===id);
-    const title=file(page?.pageimage);
-    if(!title||titles.has(title)||r.exterior.length)return;
-    titles.set(title,'exterior');await load({titles:'File:'+title})
+    if(!entity||r.mismatch||limited||hasCover()||r.exterior.length)return;
+    const editions=[...new Set([lang.split('-')[0],'en','tr','fr','de','zh','ar'])].filter(l=>r.wiki[l]&&['en','tr','fr','de','zh','ar'].includes(l));
+    const limit=globalThis.navigator?.connection?.saveData?1:2;
+    for(const l of editions.slice(0,limit)){
+     if(limited||hasCover()||r.exterior.length)return;
+     const j=await ask(wiki({action:'query',titles:r.wiki[l],prop:'pageimages|pageprops',piprop:'name',pilicense:'free',ppprop:'wikibase_item'},l+'.wikipedia.org'));
+     const page=Object.values(j?.query?.pages||{}).find(v=>v.pageprops?.wikibase_item===id);
+     const title=file(page?.pageimage);
+     if(!title||titles.has(title))continue;
+     if(limited||hasCover()||r.exterior.length)return;
+     titles.set(title,'exterior');await load({titles:'File:'+title})
+    }
    }
    const direct=titles.size?load({titles:[...titles.keys()].map(s=>'File:'+s).join('|')}):null;
    if(r.mismatch||limited){await direct;return}
@@ -425,13 +478,13 @@ const Live67=(()=>{
     const alt=await category('Category:'+m.cat);
     if(alt&&!r.interior.length)await category(alt)
    }
-   if(!limited&&!hasCover()&&entity&&!r.exterior.length&&!p.photos?.length&&!preset){
+   if(!limited&&!hasCover()&&entity&&!r.exterior.length&&!preset){
     await load({generator:'search',gsrsearch:'haswbstatement:P180='+id,gsrnamespace:6,gsrlimit:10},true)
    }
    if(deep()&&!limited&&r.interior.length<4&&entity&&m.cat&&m.cat.length<150&&!/[|"\\]/.test(m.cat)){
     await load({generator:'search',gsrsearch:'incategory:"'+m.cat+'" (interior OR mihrab OR carpet OR intérieur OR mihrap)',gsrnamespace:6,gsrlimit:12},true)
    }
-   if((!r.exterior.length&&!p.photos?.length||!r.interior.length&&!p.interior?.length)&&!limited){
+   if((!r.exterior.length&&!hasCover()||!r.interior.length&&!p.interior?.length)&&!limited){
     await load(geo)
    }
   };

@@ -46,7 +46,10 @@ function calc(p){
 }
 const valid=p=>!p.aux&&p.delta<=tol, title=p=>Locale52.label(p), selectedPlace=()=>places[selected],inTol=()=>T('Tolerans içinde','In tolerance'),outTol=()=>T('Tolerans dışında','Out of tolerance');
 function topUI(){
- document.documentElement.lang=Locale52.current;document.title=T('Qible · Dünya Kıble Atlası','Qible · World Qibla Atlas');document.body.classList.toggle('dark',dark);
+ document.documentElement.lang=Locale52.current;document.title=T('Qible · Kıble yönü, cami haritası ve canlı pusula','Qible · Qibla direction, mosque map and live compass');
+ const guide79=$('.journal79 a');
+ if(guide79){guide79.textContent=T('Cami rehberi','Mosque guide');guide79.href=Locale52.current==='tr'?'/rehber/':'/en/guide/'}
+ document.body.classList.toggle('dark',dark);
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
@@ -80,7 +83,7 @@ function paint(){
  const layerEnd=measure?performance.now():0;
  const p=selectedPlace(),[a,b]=position(p.x,p.y),mobile=small(),wide=landscape(),r=wide?Math.min(74,H*.205,W*.11):mobile?Math.min(88,W*.214,H*.131):Math.min(H*.157,W*.105,141);
  const beam=wide?Math.min(H*.442,157):mobile?Math.max(r+48,Math.min(H*.30,193,W*.409,H*.61-205)):Math.min(H*.402,348),qx=Math.sin(p.q*rad),qy=-Math.cos(p.q*rad);
- const spots=[],texts=[];
+ const spots=Location76.overlay()||[],texts=[];
  if(cardOpen&&layers.ray&&!p.aux){let [bx,by]=linePoint(p.q+sign(p),r*1.18);spots.push([a+bx,b+by,mobile?52:75])}
  if(cardOpen)spots.push([a,b,layers.ray?r+21:Footprint66.model(p)?r*.8+12:40]);
  function conflicts(x,y){
@@ -108,7 +111,7 @@ function paint(){
   let [x,y]=position(item.x,item.y);if(mobile&&cardOpen&&!wide&&y>H-186||wide&&cardOpen&&y>H-163&&x<264)return;if(x<18||x>W-18||y<19||y>H-20||conflicts(x,y))return;
   if(x>W-174&&y<99||x>W-94&&y>H-245&&!mobile||!mobile&&cardOpen&&x<fx*2-W+102&&y<630||mobile&&y<80)return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<24&&y>b||Math.abs(x-a-qx*beam)<94&&Math.abs(y-b-qy*beam)<41))return;
-  spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?47:74]);
+  spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?(mobile?41:39):74]);
   overlays9.pin(i,item,x,y)
  };
  if(layers.pins){pins28.each(places,cx,cy,W/(2*S),H/(2*S),drawOne20);Turkey20.visible(drawOne20)}
@@ -199,6 +202,7 @@ function stopFly(){cancelAnimationFrame(flyFrame);flyFrame=0}
 // Keep a deliberate pan/zoom level for every subsequent building selection.
 let zoomChosen69=false;
 function moveTo(i,zoom=true){
+ cancelTap78();
  if(i<0)return Turkey20.pick(-1-i);
  stopFly();const fromX=cx,fromY=cy,fromScale=S,was=selected;
 
@@ -218,10 +222,27 @@ function moveTo(i,zoom=true){
  remember5();history.replaceState({},'',location.pathname+location.search+(selectedPlace().type==='point'&&selectedPlace().id===0?'#location':hash5(selectedPlace()))+(orbitUI.interior?'-ic':orbitUI.active?'-3d':''))
 }
 function zoomBy(z,x=screenX,y=screenY,dx=0,dy=0){
- stopFly();zoomChosen69=true;let origX=cx+(x-screenX)/S,origY=cy+(y-screenY)/S;
+ cancelTap78();stopFly();zoomChosen69=true;let origX=cx+(x-screenX)/S,origY=cy+(y-screenY)/S;
  manualZoom=Math.max(.00055,Math.min(9,manualZoom*z));locked=false;S=mapScale22();cx=origX-(x+dx-screenX)/S;cy=origY-(y+dy-screenY)/S;queuePaint()
 }
 let drag=new Map(),gestureBounds22;
+// A short, stationary primary press on the background releases the selection.
+// Keep a small double-click window so zoom gestures never close the card.
+let tap78=null,release78;
+function cancelTap78(){
+ tap78=null;clearTimeout(release78);release78=undefined
+}
+function hasSelection78(){return cardOpen||Location76.paired()}
+function dismiss78(){
+ cancelTap78();
+ if(!hasSelection78())return;
+ Location76.endPair();
+ stopFly();cardOpen=false;locked=false;
+ cardUI();size();paint()
+}
+function within78(e){
+ return tap78&&e.pointerId===tap78.id&&Math.hypot(e.clientX-tap78.x,e.clientY-tap78.y)<=tap78.slop
+}
 // Coalesce all normal paints. A regional batch may arrive while animation
 // callbacks are throttled. Only a stationary, visible map can use the timer.
 let regionalDeadline42;
@@ -242,17 +263,33 @@ function queuePaint(regional){
  }
 }
 map.onpointerdown=e=>{
- hideMenus();if(e.target.closest('button'))return;
+ cancelTap78();
+ const bare=box.hidden&&results.hidden;
+ hideMenus();if(e.target.closest('button,a,input,[role="button"]')||e.button!==0)return;
+ if(bare&&hasSelection78()&&!orbitUI.active&&e.isPrimary!==false&&!drag.size)
+  tap78={id:e.pointerId,x:e.clientX,y:e.clientY,slop:e.pointerType==='touch'?9:5,time:e.timeStamp,index:selected};
  stopFly();gestureBounds22=map.getBoundingClientRect();map.setPointerCapture(e.pointerId);roam28.cancel();drag.set(e.pointerId,[e.clientX,e.clientY]);map.classList.add('dragging');
 };
 map.onpointermove=e=>{
  if(!drag.has(e.pointerId))return;
+ if(within78(e))return;
+ tap78=null;
  let [x,y]=drag.get(e.pointerId);locked=false;
  if(drag.size===1){cx-=(e.clientX-x)/S;cy-=(e.clientY-y)/S;queuePaint()}
  else if(drag.size===2){let [a,b]=Array.from(drag).find(k=>k[0]!==e.pointerId)[1];const bounds=gestureBounds22,len=Math.hypot(a-x,b-y);if(len>8)zoomBy(Math.hypot(a-e.clientX,b-e.clientY)/len,(a+x)/2-bounds.left,(b+y)/2-bounds.top,(e.clientX-x)/2,(e.clientY-y)/2)}
  drag.set(e.pointerId,[e.clientX,e.clientY]);
 };
-map.onpointercancel=map.onlostpointercapture=map.onpointerup=e=>{drag.delete(e.pointerId);if(!drag.size){map.classList.remove('dragging');queuePaint()}};
+map.onpointercancel=map.onlostpointercapture=map.onpointerup=e=>{
+ if(!drag.delete(e.pointerId))return;
+ const hit=e.type==='pointerup'&&!drag.size&&within78(e)&&e.timeStamp-tap78.time<480&&tap78;
+ tap78=null;
+ if(!drag.size){map.classList.remove('dragging');queuePaint()}
+ if(hit)release78=setTimeout(()=>{
+  release78=undefined;
+  if(selected===hit.index&&hasSelection78()&&!drag.size&&!dlg.open&&!labNode.open&&!orbitUI.active&&box.hidden&&results.hidden)dismiss78()
+ },220)
+};
+window.addEventListener('blur',cancelTap78);
 map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-Math.min(110,Math.max(-110,e.deltaY))*.0024),e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)},{passive:false});
 map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)};
 const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -303,21 +340,34 @@ function openModal(id){
 let toastTimer;
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',2000)}
 document.addEventListener('pointerdown',e=>{
+ if(!map.contains(e.target))cancelTap78();
  if(!e.target.closest('#searchbar')&&!results.hidden)hideMenus();
  if(!e.target.closest('#popover,.layer,.lang,#legend')&&!box.hidden)hideMenus();
 });
+// Only predefined event names and modes. Never send map hashes, IDs, coordinates or searches.
+function metric80(event,fields={}){
+ if(!['qible.app','www.qible.app'].includes(location.hostname)||typeof window.gtag!=='function')return;
+ try{window.gtag('event',event,{...fields,page_location:location.origin+location.pathname})}catch{}
+}
 document.addEventListener('click',async e=>{
+ const referral=e.target.closest('a[data-editorial79]');
+ if(referral&&referral.hostname==='guzingoksu.com'){
+  metric80('editorial_outbound_click',{surface:referral.dataset.editorial79,link_domain:referral.hostname})
+ }
  if(e.target===dlg){dlg.close();return}
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
  if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
+ if(a==='feature'&&b==='compass')metric80('live_compass_open');
+ if(a==='tab'&&b==='1')metric80('mosque_profile_open');
+ if(a==='start68')metric80('row_analysis_request');
  if(a==='route67')return Routes67.open();
  if(a==='retry67'){Selected67.activate(selectedPlace(),true);const s=Selected67.state(selectedPlace());if(s)Selected67.redraw(s);return}
  if(a==='start68')return Process68.start(selectedPlace());
- if(a==='preview67')return Selected67.preview();
+ if(a==='preview67')return Selected67.preview(b);
  if(a==='home'){if(orbitUI.active)orbitUI.flip(false);moveTo(0)}
  if(a==='center')moveTo(selected);
- if(a==='closecard'){stopFly();cardOpen=false;locked=false;cardUI();size();paint()}
+ if(a==='closecard')return dismiss78()
  if(a==='plus'||a==='minus'){const stay=locked;zoomBy(a==='plus'?1.28:1/1.28,...(locked&&cardOpen?[fx,fy]:[screenX,screenY]));locked=stay}
  if(a==='save'){
  const was=saved.includes(selected);saved=was?saved.filter(v=>v!==selected):[selected,...saved];write('saved',saved.filter(i=>i<atlasN));write('savedWorld5',saved.filter(i=>i>=atlasN).map(i=>dbKey(places[i])));remember5();cardUI();toast(was?T('Kaydedilenlerden kaldırıldı','Removed from saved'):T('Cami kaydedildi','Mosque saved'))
@@ -334,7 +384,10 @@ document.addEventListener('click',async e=>{
 });
 window.addEventListener('keydown',e=>{
  if(dlg.open||labNode.open||$("#tr20").open)return;
- if(e.key==='Escape'){hideMenus();return}
+ if(e.key==='Escape'){
+  const bare=box.hidden&&results.hidden&&!e.target.matches('input,textarea,select');
+  hideMenus();if(bare&&hasSelection78()&&!orbitUI.active)dismiss78();return
+ }
  if(e.target.matches('input,select'))return;
  if(e.key==='/'){e.preventDefault();$('#query').focus()}
  if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();locked=false;cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*75/S;cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*75/S;paint()}

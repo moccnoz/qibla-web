@@ -94,7 +94,13 @@ const Selected67=(()=>{
  function failure(p,src){
   if(!src||failed(src)||p!==selectedPlace())return;
   bad.set(src,Date.now()+60000);if(bad.size>80)bad.delete(bad.keys().next().value);
-  if(cardOpen){cardUI();street(state(p))}
+  if(cardOpen){
+   const s=state(p);
+   if(s?.auto&&!s.pending&&!s.recovered77&&!s.r?.rate&&!display(p).length&&p.photos?.some(o=>o.img===src)){
+    activate(p,true,false,true);if(active)active.recovered77=true
+   }
+   cardUI();street(state(p))
+  }
  }
  function merge(p,list){
   const s=state(p);
@@ -109,7 +115,7 @@ const Selected67=(()=>{
   const photos=[...(p.interior||[])];
   Media55.merge(p,photos);if(typeof Auto56!=='undefined')Auto56.merge(p,photos);merge(p,photos);
   for(const o of feed9.rows(p))if(!photos.some(a=>a.hash===o.hash||a.url===o.url))photos.push(o);
-  return photos.filter(o=>o?.img&&!o.check56&&!failed(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a))
+  return Multi77.unique(photos.filter(o=>o?.img&&!o.check56&&!failed(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a)))
  }
  function score(o){return (Live67.rear(o)?-10:0)+(o.probe16?.lines?.length?8:0)+(o.probe16?.x!=null?4:0)+(o.img.startsWith('https:')?0:2)+(o.front||o.floor?1:0)}
  async function street(s){
@@ -120,16 +126,17 @@ const Selected67=(()=>{
   if(!o||!current(s)||display(s.p).length)return;
   s.street=o;crops19[o.img]=o.meta;redraw(s)
  }
- function activate(p,force=false,manual=false){
+ function activate(p,force=false,manual=false,keepFailures=false){
   if(!Live67.eligible(p))p=null;
   const id=p?key(p):'';
   if(active&&p===active.p&&id===active.id&&!force)return;
   if(active){if(active.street)delete crops19[active.street.img];active.ctrl.abort();clearTimeout(active.timer);active.task?.terminate();active=null}
   if(!p)return;
-  if(force)bad.clear();
+  if(force&&!keepFailures)bad.clear();
   const cached=cache.get(id),auto=manual||read('live67',true);
   const fresh=!force&&cached&&cached.until>Date.now();
-  const s=active={p,id,manual,ctrl:new AbortController(),r:cached?.r,auto,pending:auto&&!fresh,attempts:new Set(),analysis:fresh?cached.analysis:null};
+  const samples=fresh?[...(cached.samples||[])]:[];
+  const s=active={p,id,manual,ctrl:new AbortController(),r:cached?.r,auto,pending:auto&&!fresh,samples,processed:samples.length,attempts:new Set(samples.map(a=>a.o.img)),analysis:Multi77.best(samples)};
   s.timer=setTimeout(()=>run(s),manual?0:180)
  }
  function redraw(s){
@@ -175,7 +182,7 @@ const Selected67=(()=>{
     if(!current(s))return;
     s.r=r
    }catch{if(!current(s))return;s.r={...s.r,errors:1}}
-   s.pending=false;if(read('live67',true))cache.set(s.id,{r:s.r,analysis:s.analysis,until:Date.now()+(s.r.errors?60000:900000)});
+   s.pending=false;if(read('live67',true))cache.set(s.id,{r:s.r,samples:[...s.samples],until:Date.now()+(s.r.errors?60000:900000)});
    if(cache.size>36){
     const id=cache.keys().next().value;
     const previous=cache.get(id).r;
@@ -203,8 +210,8 @@ const Selected67=(()=>{
   return result
  }
  async function analyze(s){
-  if(!Live67.allowed(s.p)||!current(s)||s.computing||s.analysis?.rows.length||s.attempts.size>=(s.manual?4:2))return;
-  const o=candidates(s.p).find(o=>!s.attempts.has(o.img));if(!o)return;
+  if(!Live67.allowed(s.p)||!current(s)||s.computing||s.attempts.size>=(s.manual?4:globalThis.navigator?.connection?.saveData?1:3))return;
+  const o=candidates(s.p).find(o=>!s.attempts.has(o.img)&&!s.samples.some(a=>o.hash&&o.hash===a.o.hash||o.url&&o.url===a.o.url));if(!o)return;
   s.computing=true;s.attempts.add(o.img);
   const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(10000)]);
   try{
@@ -224,7 +231,7 @@ const Selected67=(()=>{
    const width=cv.width=Math.round(w*size),height=cv.height=Math.round(h*size),ctx=cv.getContext('2d');
    ctx.drawImage(im,0,0,width,height);
    const pixels=ctx.getImageData(0,0,width,height).data;
-   const task=s.task=new Worker('worker14.js?v=76');
+   const task=s.task=new Worker('worker14.js?v=80');
    let pred=await new Promise((resolve,reject)=>{
     signal.addEventListener('abort',()=>reject(Error('stop')),{once:true});
     task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])
@@ -234,8 +241,8 @@ const Selected67=(()=>{
    else if(o.probe16?.x!=null)pred={...pred,x:o.probe16.x};
    s.processed=(s.processed||0)+1;
    const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
-   if(!s.analysis||a.rows.length||a.x!=null)s.analysis=a;
-   if(cache.has(s.id)&&!s.pending)cache.get(s.id).analysis=s.analysis
+   s.samples.push(a);s.analysis=Multi77.best(s.samples);
+   if(cache.has(s.id)&&!s.pending)cache.get(s.id).samples=[...s.samples]
   }catch{if(current(s))s.analysisError=true}
   finally{s.task?.terminate();s.task=null;s.computing=false;if(current(s)){analyze(s);redraw(s)}}
  }
@@ -256,11 +263,12 @@ const Selected67=(()=>{
   (r.missing69?.length?'<small class="caption69">'+T('Eksik yanıt','No response')+' · '+esc([...new Set(r.missing69)].join(', '))+'</small>':'')+
   (r.open68?'<p>'+link(r.open68.url,'Openverse · Flickr · '+T('Fotoğraf adayı','Photo candidate')+' ↗')+'</p>':'')+
   (Live67.allowed(p)&&!a?.rows?.length?Process68.trigger():'')+
-  (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+
+  (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+Multi77.summary(s.samples,Locale52.current)+'</p><p>'+
    (a.rows.length?T('Saf çizgisi','Row lines')+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
    (a.x!=null?' · '+T('Mihrap adayı','Mihrab candidate'):'')+'</p>'+
    (a.fit?'<p>'+T('Ön duvar bina eksenine uyarsa tahmini saf yönü','Estimated bearing if the front wall follows the building axis')+' '+format(a.fit.axis)+' ±'+format(a.fit.uncertainty)+'</p>':'')+
-   '<small>'+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.')+'</small>'+link(a.o.url,esc(a.o.by||'Commons')+' · '+esc(a.o.license)+' ↗')+(!p.aux?el('preview67',labName()+' ↗','subaction'):'')+'</div>':
+   '<small>'+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.')+'</small>'+link(a.o.url,esc(a.o.by||'Commons')+' · '+esc(a.o.license)+' ↗')+(!p.aux&&!p.unknown?(s.samples.length>1?'<div class="frames77">'+s.samples.map((frame,i)=>el('preview67:'+i,
+    '<span>'+ic('scan',16)+' '+(i+1)+'</span><span>'+esc([frame.rows.length?T('Saf izi','Row cues')+' · '+frame.rows.length:'',frame.x!=null?T('Mihrap adayı','Possible mihrab'):''].filter(Boolean).join(' / ')||T('İz bulunamadı','No cues'))+'</span>'+ic('next',16),'frame77')).join('')+'</div>':el('preview67',labName()+' ↗','subaction')):'')+'</div>':
    '<p class="muted">'+(s.computing?waiting():s.analysisError?T('Görüntü analizi açılamadı','Image analysis unavailable'):T('İç mekan kanıtı bekleniyor','Interior evidence pending'))+'</p>')
  }
  document.addEventListener('change',e=>{
@@ -269,6 +277,6 @@ const Selected67=(()=>{
   if(active)redraw(active)
  });
  function stop(){activate(null)}
- function preview(){if(!active)return;const a=active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
+ function preview(index){if(!active)return;const a=active.samples[Number(index)]||active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
  return {activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
 })();

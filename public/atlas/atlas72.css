@@ -41,3 +41,26 @@ body:not(.noCard) .fix76 span{display:none}
 .trip67 details .choices67{margin-top:14px}
 #dialog.compass7 .shell6{padding-bottom:18px}
 @media(max-height:815px){#dialog.compass7 .dialWrap7{width:min(100%,32dvh,298px)}}
+.trip67 .pending77{display:flex;justify-content:space-between;gap:10px;padding:11px 0;color:var(--muted);font-size:14px}
+.pending77 b{white-space:nowrap}
+.trip67 .choices67 button.show77{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;background:var(--ink);color:var(--paper);font-weight:600;border-radius:13px;margin-top:12px}
+.frames77{margin-top:12px;display:grid;gap:5px}
+.frames77 button.frame77{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin:0;text-align:left;background:var(--paper);border-radius:11px;padding:9px 12px;min-height:44px;color:var(--ink);font-size:13px}
+.frames77 .frame77 span:first-child{display:flex;align-items:center;gap:6px;color:var(--nav67);font-weight:600}
+.frames77 button.frame77:hover{background:var(--wash67)}
+.trip67 button.both78{width:100%;margin-top:10px;font-weight:600;color:var(--nav67);background:var(--wash67)}
+#map .target78{position:absolute;left:0;top:0;z-index:3;width:44px;height:44px;border:3px solid var(--paper);border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);box-shadow:var(--big);transition:none}
+.target78 span{position:absolute;bottom:calc(100% + 9px);max-width:min(40vw,185px);padding:6px 10px;border-radius:10px;color:var(--ink);background:var(--paper);box-shadow:var(--big);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;font-weight:600}
+.target78.near78 span{top:calc(100% + 9px);bottom:auto}
+.intro79{padding:24px}.intro79 a,.guideLink79{color:var(--nav67)}.guideLink79{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.journal79{display:none}
+@media(min-width:1180px){
+ .journal79{position:absolute;z-index:8;left:178px;top:0;height:var(--header);display:flex;align-items:center;gap:12px}
+ .journal79 a{font-size:13px;font-weight:550;text-decoration:none;color:var(--soft);padding:10px 1px}
+ .journal79 a+a{padding-left:12px;border-left:1px solid var(--line)}
+ .journal79 a:hover,.journal79 a:focus-visible{color:var(--nav67);text-decoration:underline;text-underline-offset:4px}
+}
+@media(min-width:1180px) and (max-width:1439px){
+ .journal79 a:first-child{display:none}
+ .journal79 a+a{padding-left:0;border:0}
+}

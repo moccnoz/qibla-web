@@ -200,6 +200,6 @@ const Geo30=(()=>{
   const i=add(row);if(i<0)throw Error('invalid');
   return i
  }
- return {read,wanted,motion,visibleFirst,anticipate,locate37,follow,search,open,add45:add,retry:()=>{failed=false;showResults()}}
+ return {loaded:id=>done.has(id),read,wanted,motion,visibleFirst,anticipate,locate37,follow,search,open,add45:add,retry:()=>{failed=false;showResults()}}
 })();
 if(typeof module==='object')module.exports=Geo30;
