@@ -53,7 +53,7 @@ function topUI(){
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
- $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('center','center',T('Seçili camiye dön','Recenter on selected mosque'),'floater loc',22);
+ $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('locate87','center',T('Konumumu kullan','My location'),'floater loc locate87',22);
  legendUI()
 }
 function legendUI(){
@@ -328,7 +328,7 @@ function openModal(id){
  hideMenus();modal=id;if(id==='detail'){showDetail();return}dlg.classList.remove('review');
  let p=selectedPlace(),h='',s='';
  if(id==='bookmarks'){h=T('Kaydedilenler','Saved');s=saved.length?saved.map(entry).join(''):'<p>'+T('Cami kartındaki yer imi simgesine dokunarak favorilerini bu cihazda saklayabilirsin.','Use the bookmark on a mosque card to save it to this device.')+'</p>'}
- if(id==='compare')return compare6(true,true);
+ if(id==='compare')return Tools87.open('compare');
  if(id==='about'){
  const intro=Locale52.intro;
  h=intro[3];s='<p class="intro84">'+intro[1]+'</p><p class="intro84">'+intro[2]+'</p>'+Fast70.credit()+'<details class="method84"><summary>'+intro[4]+'</summary><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft Global ML Building Footprints</a> · <a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA Permissive 2.0</a></p></details>'
@@ -339,7 +339,7 @@ function openModal(id){
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 let toastTimer;
-function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',2000)}
+function toast(t,duration=2000){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',duration)}
 document.addEventListener('pointerdown',e=>{
  if(!map.contains(e.target))cancelTap78();
  if(!e.target.closest('#searchbar')&&!results.hidden)hideMenus();
@@ -367,6 +367,7 @@ document.addEventListener('click',async e=>{
  if(a==='start68')return Process68.start(selectedPlace());
  if(a==='preview67')return Selected67.preview(b);
  if(a==='home'){if(orbitUI.active)orbitUI.flip(false);moveTo(0)}
+ if(a==='locate87')return Location76.mapRequest();
  if(a==='center')moveTo(selected);
  if(a==='closecard')return dismiss78()
  if(a==='plus'||a==='minus'){const stay=locked;zoomBy(a==='plus'?1.28:1/1.28,...(locked&&cardOpen?[fx,fy]:[screenX,screenY]));locked=stay}

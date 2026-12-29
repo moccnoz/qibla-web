@@ -4,11 +4,13 @@ function heading7(e,angle=0){
  if([e.beta,e.gamma].some(v=>Number.isFinite(v)&&Math.abs(v)>24))return {error:'tilt'};
  const apple=Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0;
  if(apple&&Number.isFinite(e.webkitCompassAccuracy)&&(e.webkitCompassAccuracy<0||e.webkitCompassAccuracy>30))return {error:'weak'};
- const value=apple?e.webkitCompassHeading:e.absolute===true&&Number.isFinite(e.alpha)?-e.alpha:null;
+ const value=apple?e.webkitCompassHeading:(e.absolute===true||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha)?-e.alpha:null;
  return value===null?null:{angle:Optics.wrap(value+angle),accuracy:apple&&Number.isFinite(e.webkitCompassAccuracy)?e.webkitCompassAccuracy:null}
 }
 const smooth7=(prev,next,f=.28)=>prev===null?next:prev+Optics.diff(next,prev)*f;
 function compass7(ask=false){
+ if(nav7)exit76();
+ if(typeof Tools87!=='undefined')Tools87.leave();
  hideMenus();modal='compass';dlg.classList.remove('review');dlg.classList.add('compass7');
  const p=selectedPlace(),v=nav7={point:p,heading:0,live:false,waiting:false,gps:false,version:0,accuracy:null,rotation:0};
  dlg.innerHTML=`<div class="shell6"><div class="heading6"><h2>${T('Kıble pusulası','Qibla compass')}</h2>${ib('close','x',T('Kapat','Close'))}</div>
@@ -24,26 +26,33 @@ function compass7(ask=false){
  <div class="mapActions76" hidden>${el('nav7:map',ic('map',17)+Location76.show())}${cardOpen&&Routes67.available(p)?el('nav7:route',ic('route67',17)+'<span>'+esc(Locale52.label(p))+'</span>','',Routes67.title()):el('nav7:near',ic('mosque',17)+Routes67.nearest())}</div>
  <label class="manual7">${T('Elle yön ayarı','Manual heading')}<input type="range" min="0" max="359" value="0" aria-label="${T('Yönü elle ayarla','Adjust heading manually')}"></label>
  <div class="act7">${el('nav7:sensor',ic('compass',17)+T('Sensörü aç','Start sensor'))}${el('nav7:gps',ic('center',17)+T('Konumumu kullan','My location'))}</div>
- <div class="status7" role="status"></div><p class="note7">${T('Telefonu düz tut. Kıble gerçek kuzeye göredir. Cihaz manyetik kuzeyi kullanıyorsa yerel sapma sonucu etkiler.','Keep your phone flat. Qibla uses true north. Local declination affects devices using magnetic north.')}</p></div>`;
+ <div class="status7" role="status"></div>
+ <button data-a="nav7:center" class="fallback87" hidden>${ic('map',16)}${T('Harita merkezini kullan','Use map center')}</button><p class="note7">${T('Telefonu düz tut. Kıble gerçek kuzeye göredir. Cihaz manyetik kuzeyi kullanıyorsa yerel sapma sonucu etkiler.','Keep your phone flat. Qibla uses true north. Local declination affects devices using magnetic north.')}</p></div>`;
  $('.manual7 input').oninput=e=>{v.manual=v.heading=+e.target.value;renderCompass7()};
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
- renderCompass7();if(ask)locate7()
+ renderCompass7();
+ if(ask){
+  // Both permissions originate in the click, before any awaited work.
+  if(window.DeviceOrientationEvent||'ondeviceorientationabsolute' in window)startSensor7();
+  else v.status=T('Pusula sensörü bulunamadı. Yönü elle ayarlayabilirsin.','No compass sensor. Set your heading manually.');
+  locate7()
+ }
 }
 function renderCompass7(){
  const v=nav7;if(!v||!dlg.open)return;
  const p=v.point,ok=Number.isFinite(v.heading),a=ok?v.heading:0,d=Optics.diff(p.q,a),near=metric6(p,{lat:21.4225,lng:39.8262}).m<=Math.max(1,v.geoAcc||0);
  const live=v.live||v.waiting;
- $('.point7 span').textContent=v.gps?T('Konumum','My location')+' · ±'+range6(v.geoAcc):Locale52.label(p)+' · '+(loc5(p)||coords(p));
- const label=near?T('Konum belirsiz','Uncertain position'):!ok?T('Ölçüm bekleniyor','Awaiting reading'):Math.abs(d)<2?T('Hizada','Aligned'):d>0?T('Sağa dön','Turn right'):T('Sola dön','Turn left');
- $('.aim7 small').textContent=!live?T('ELLE AYAR','MANUAL'):v.live?T('SENSÖR','SENSOR'):T('BEKLENİYOR','WAITING');
- $('.aim7 strong').textContent=ok&&!near?format(Math.abs(d)):'—';
+ $('.point7 span').textContent=v.gps?T('Konumum','My location')+' · ±'+range6(v.geoAcc):(p.type==='point'?p.n:Locale52.label(p))+' · '+(loc5(p)||coords(p));
+ const label=v.locating?Location76.locating():near?T('Konum belirsiz','Uncertain position'):!live&&v.manual==null?T('Kuzeyden saat yönünde','Clockwise from north'):!ok?T('Ölçüm bekleniyor','Awaiting reading'):Math.abs(d)<2?T('Hizada','Aligned'):d>0?T('Sağa dön','Turn right'):T('Sola dön','Turn left');
+ $('.aim7 small').textContent=!live?v.manual==null?T('KIBLE','QIBLA'):T('ELLE AYAR','MANUAL'):v.live&&ok?T('SENSÖR','SENSOR'):T('KIBLE','QIBLA');
+ $('.aim7 strong').textContent=!v.locating&&!near?format(!ok||!live&&v.manual==null?p.q:Math.abs(d)):'—';
  $('.aim7 span').textContent=label;
  const needle=$('.needle7');
- needle.style.opacity=ok&&!near?1:0;needle.style.color=Math.abs(d)<2?'var(--good)':'var(--bad)';
+ needle.style.opacity=!v.locating&&ok&&!near?1:0;needle.style.color=Math.abs(d)<2?'var(--good)':'var(--bad)';
  v.rotation=smooth7(v.rotation,d,1);needle.style.transform='rotate('+v.rotation+'deg)';
  $('.wheel7').style.transform='rotate('+(-a)+'deg)';
  const data=(name,val)=>`<div>${name}<b>${val}</b></div>`;
- $('.read7').innerHTML=data(T('Kıble','Qibla'),near?'—':format(p.q))+data(T('Yön','Heading'),ok?format(Optics.wrap(a)):'—')+data(T('Kabe’ye','Distance'),range6(metric6(p,{lat:21.4225,lng:39.8262}).m));
+ $('.read7').innerHTML=data(T('Kıble','Qibla'),near?'—':format(p.q))+data(T('Yön','Heading'),ok&&(live||v.manual!=null)?format(Optics.wrap(a)):'—')+data(T('Kabe’ye','Distance'),range6(metric6(p,{lat:21.4225,lng:39.8262}).m));
  $('.manual7 input').disabled=live;
  $('.manual7 input').value=Math.round(Optics.wrap(a))%360;
  const toggle=$('[data-a="nav7:sensor"]');toggle.innerHTML=ic('compass',17)+(live?T('Elle ayarla','Manual'):T('Sensörü aç','Start sensor'));
@@ -51,6 +60,7 @@ function renderCompass7(){
  gps.disabled=!!v.locating;
  const actions=$('.mapActions76');actions.hidden=!v.gps;
  gps.innerHTML=ic('center',17)+(v.locating?Location76.locating():v.gps?Location76.t('Konumu kapat','Clear location','Standort löschen','Effacer la position','清除位置','清除位置'):T('Konumumu kullan','My location'));
+ $('.fallback87').hidden=!v.failed87||v.locating||v.gps;
  $('.status7').textContent=[v.status,v.geoMessage].filter(Boolean).join(' · ')
 }
 function stopSensor7(message=''){
@@ -61,7 +71,9 @@ function stopSensor7(message=''){
 }
 function sensor7(e){
  const v=nav7;if(!v||!dlg.open||!v.live)return;
- const sample=heading7(e,screen.orientation?.angle??window.orientation??0);if(!sample)return;
+ const sample=heading7(e,window.screen?.orientation?.angle??window.orientation??0);if(!sample)return;
+ if(e.type==='deviceorientation'&&v.absolute87&&!Number.isFinite(e.webkitCompassHeading))return;
+ if(e.type==='deviceorientationabsolute'&&!sample.error)v.absolute87=true;
  const now=performance.now();if(now-v.tick<55)return;v.tick=now;
  clearTimeout(v.timer);v.timer=setTimeout(()=>{if(v===nav7)stopSensor7(T('Sensör durdu. Elle ayar açık.','Sensor stopped. Manual mode.'))},5000);
  if(sample.error){v.heading=null;v.status=sample.error==='tilt'?T('Cihazı yatay tut.','Hold the phone flat.'):T('Manyetik parazitten uzaklaş.','Move away from magnetic interference.')}
@@ -76,10 +88,15 @@ async function startSensor7(){
  if(v.live||v.waiting)return stopSensor7();
  const token=++v.version;v.heading=null;v.waiting=true;v.status=T('Sensör bekleniyor…','Waiting for sensor…');renderCompass7();
  try{
-  if(!window.isSecureContext||!window.DeviceOrientationEvent)throw Error();
-  if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission(true)!=='granted')throw Error();
+  if(window.isSecureContext===false||!window.DeviceOrientationEvent&&!('ondeviceorientationabsolute' in window))throw Error();
+  const device=window.DeviceOrientationEvent;
+  if(typeof device?.requestPermission==='function'){
+   let grant;
+   try{grant=await device.requestPermission(true)}catch(e){if(e.name!=='TypeError')throw e;grant=await device.requestPermission()}
+   if(grant!=='granted')throw Error()
+  }
   if(nav7!==v||!dlg.open||token!==v.version)return;
-  v.live=true;v.waiting=false;v.tick=-Infinity;
+  v.live=true;v.waiting=false;v.absolute87=false;v.tick=-Infinity;renderCompass7();
   window.addEventListener('deviceorientationabsolute',sensor7,true);window.addEventListener('deviceorientation',sensor7,true);
   v.timer=setTimeout(()=>{if(nav7===v)stopSensor7(T('Mutlak yön alınamadı. Elle ayar açık.','Absolute heading unavailable. Manual mode.'))},5500)
  }catch{if(nav7===v&&token===v.version)stopSensor7(T('Sensör veya izin yok. Elle ayar açık.','Sensor unavailable or permission denied. Manual mode.'))}
@@ -90,7 +107,7 @@ const Location76=(()=>{
  const here=()=>t('Konumum','My location','Mein Standort','Ma position','我的位置','我的位置');
  const show=()=>t('Haritada göster','Show on map','Auf Karte zeigen','Voir sur la carte','在地图上显示','在地圖上顯示');
  const locating=()=>t('Konum aranıyor…','Locating…','Standortsuche…','Localisation…','定位中…','定位中…');
- const error=e=>e?.code===1?t('Konum izni kapalı. Tarayıcı ayarlarından izin verebilirsin.','Allow location in browser settings.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
+ const error=e=>e?.code===4?T('Konum için sayfayı HTTPS üzerinden ayrı sekmede aç.','Open this page over HTTPS in its own tab.'):e?.code===5?T('Tarayıcı konum hizmeti sunmuyor.','Location services unavailable in this browser.'):e?.code===3?T('Konum zaman aşımına uğradı. Cihaz konumunu açıp tekrar dene.','Location timed out. Enable location and retry.'):e?.code===1?t('Konum izni kapalı. Tarayıcı ayarlarından izin verebilirsin.','Allow location in browser settings.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
  let point=null,expiry,marker,serial=0,pair;
  function endPair(){
   pair?.node.remove();pair=null
@@ -131,21 +148,54 @@ const Location76=(()=>{
  const get=()=>point&&Date.now()-point.time<300000?point:null;
  function clear(){
   endPair();serial++;clearTimeout(expiry);point=null;marker?.remove();marker=null;
-  document.querySelector('.gps76')?.remove()
+  const btn=document.querySelector('.locate87');
+  if(btn){btn.classList.remove('found87');btn.title=T('Konumumu kullan','My location');btn.setAttribute('aria-label',btn.title)}
  }
  function request(){
   const id=++serial;
   return new Promise((resolve,reject)=>{
-   const fail=e=>{if(id===serial&&e?.code===1)clear();reject(e)};
-   if(!navigator.geolocation)return fail();
-   navigator.geolocation.getCurrentPosition(({coords:c,timestamp})=>{
+   let timer,done=false;
+   const finish=(ok,value)=>{
+    if(done)return;done=true;clearTimeout(timer);
     if(id!==serial)return reject(Error('cancelled'));
-    if(!c||![c.latitude,c.longitude,c.accuracy].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0)return fail();
-    const time=Math.min(Date.now(),timestamp||Date.now());
-    if(Date.now()-time>60000)return fail();
-    resolve({lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time})
-   },fail,{enableHighAccuracy:true,timeout:10000,maximumAge:20000})
+    if(!ok&&value?.code===1)clear();
+    (ok?resolve:reject)(value)
+   };
+   if(globalThis.isSecureContext===false)return finish(false,{code:4});
+   if(!navigator.geolocation)return finish(false,{code:5});
+   function attempt(precise){
+    let returned=false;
+    const fail=e=>{
+     if(done||returned)return;
+     returned=true;clearTimeout(timer);
+     if(id===serial&&precise&&(e?.code===2||e?.code===3))return attempt(false);
+     finish(false,e)
+    };
+    timer=setTimeout(()=>fail({code:3}),precise?14000:8000);
+    try{navigator.geolocation.getCurrentPosition(({coords:c,timestamp}={})=>{
+     if(returned||done)return;
+     if(!c||![c.latitude,c.longitude,c.accuracy].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0)return fail();
+     const time=Math.min(Date.now(),timestamp||Date.now());
+     if(!Number.isFinite(time)||Date.now()-time>60000)return fail();
+     finish(true,{lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time})
+    },fail,{enableHighAccuracy:precise,timeout:precise?9000:6000,maximumAge:precise?20000:55000})}
+    catch(e){fail(e?.name==='SecurityError'?{code:1}:e)}
+   }
+   attempt(true)
   })
+ }
+ async function mapRequest(){
+  const btn=document.querySelector('.locate87');
+  if(btn?.disabled)return;
+  const at=selected;
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+  toast(locating());
+  try{
+   const fix=await request();
+   if(selected!==at||dlg.open)return;
+   save(fix);focus();toast(here()+' · ±'+range6(fix.accuracy))
+  }catch(e){if(e?.message!=='cancelled'&&!dlg.open)toast(error(e),6000)}
+  finally{if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
  }
  function save(fix){
   clearTimeout(expiry);point=fix;
@@ -165,17 +215,13 @@ const Location76=(()=>{
    marker=document.createElement('div');marker.className='fix76';
    marker.setAttribute('role','img');marker.innerHTML='<i></i><span></span>';map.append(marker)
   }
-  let control=$('.gps76');
-  if(!control){
-   control=document.createElement('button');control.className='floater loc gps76';
-   control.innerHTML=ic('center',21);control.onclick=()=>focus();
-   $('#tools').append(control)
-  }
+  const control=$('.locate87');
+  control?.classList.toggle('found87',true);
   const label=here()+' · ±'+range6(p.accuracy);
   if(marker.getAttribute('aria-label')!==label){
    marker.setAttribute('aria-label',label);marker.lastElementChild.textContent=label
   }
-  if(control.title!==label){control.title=label;control.setAttribute('aria-label',label)}
+  if(control&&control.title!==label){control.title=label;control.setAttribute('aria-label',label)}
   const [x,y]=position(...xy5(p.lat,p.lng));
   marker.hidden=orbitUI.active||!Number.isFinite(x+y)||x<0||y<0||x>W||y>H;
   if(marker.hidden)return;
@@ -193,12 +239,12 @@ const Location76=(()=>{
   manualZoom=Math.max(manualZoom,1.9);zoomChosen69=true;
   cardUI();size();[cx,cy]=xy5(p.lat,p.lng);paint();map.focus({preventScroll:true})
  }
- return {get,request,save,clear,focus,draw,t,here,show,locating,error,fit,both,overlay,endPair,paired:()=>!!pair}
+ return {get,request,mapRequest,save,clear,focus,draw,t,here,show,locating,error,fit,both,overlay,endPair,paired:()=>!!pair}
 })();
 function locate7(){
  const v=nav7;if(!v||v.locating)return;
  if(v.gps){Location76.clear();v.point=selectedPlace();v.gps=false;v.geoAcc=0;v.geoMessage='';return renderCompass7()}
- v.locating=true;v.geoMessage=Location76.locating();renderCompass7();
+ v.failed87=false;v.locating=true;v.geoMessage=Location76.locating();renderCompass7();
  const active=()=>nav7===v&&dlg.open&&modal==='compass';
  Location76.request().then(fix=>{
   if(!active())return;
@@ -207,7 +253,7 @@ function locate7(){
   v.geoAcc=fix.accuracy;v.gps=true;v.geoMessage='';v.locating=false;renderCompass7()
  },e=>{
   if(!active())return;
-  v.locating=false;v.geoMessage=Location76.error(e);renderCompass7()
+  v.failed87=true;v.locating=false;v.geoMessage=Location76.error(e)+' '+T('Seçili nokta kullanılıyor.','Using the selected point.');renderCompass7()
  })
 }
 function exit76(){
@@ -218,8 +264,16 @@ document.addEventListener('click',e=>{
  if(key==='nav7:sensor')startSensor7();
  if(key==='nav7:gps')locate7();
  if(key==='nav7:map')Location76.focus();
+ if(key==='nav7:center'&&nav7?.failed87){
+  const p={lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180,axis:0,n:T('Harita merkezi','Map center'),type:'point',foreign:true};
+  calc(p);nav7.point=p;nav7.failed87=false;nav7.geoMessage=T('Harita merkezi kullanılıyor.','Using the map center.');renderCompass7()
+ }
  if(key==='nav7:near'){exit76();Routes67.open(true)}
  if(key==='nav7:route'){exit76();Routes67.open()}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&nav7)stopSensor7()});
+document.addEventListener('visibilitychange',()=>{
+ if(!nav7)return;
+ if(document.hidden&&nav7.live){nav7.resume87=true;stopSensor7()}
+ else if(!document.hidden&&nav7.resume87&&dlg.open){nav7.resume87=false;startSensor7()}
+});
 dlg.addEventListener('close',()=>{if(nav7&&!dlg.open){exit76()}});

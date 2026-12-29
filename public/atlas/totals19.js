@@ -140,7 +140,7 @@ const Totals19=(()=>{
    return `<section class="countPane19"><div class="pick19"><span aria-hidden="true">${esc(o.name)}</span><select data-idx="${i}" aria-label="${T('Konum','Location')} ${i+1}">${opts}</select>${ic('down',17)}</div>
     <small>${subtitle}</small><div class="data44">
     <div class="number19 ${pretty(nums[i],unit).length>7?'wide43':''}">${o.local&&unit==='count'&&nums[i]!=null?'≥ ':o.estimate&&unit!=='pop'&&nums[i]!=null?'≈ ':''}${pretty(nums[i],unit)}</div><div class="unit19">${caption}</div>
-    <div class="track19"><i style="width:${100*(nums[i]??0)/max}%"></i></div>
+    ${mixed||anyMissing?'':`<div class="track19"><i style="width:${100*(nums[i]??0)/max}%"></i></div>`}
     ${o.local?line(T('Yerel kayıt','Local records'),o.total):unit==='count'?'':line(label,metric(o,k))}
     ${unit==='pop'?'':line(T('Nüfus','Population')+' · 2025',o.pop)}
     ${unit==='rate'?'':line(density,value(o,k,'rate'),'rate')}
@@ -155,7 +155,7 @@ const Totals19=(()=>{
     ${atlas?details44(o):''}</div>
     </section>`
   };
-  const mixed=unit!=='pop'&&(s.mode==='countries'&&pair.includes('TR')||atlas&&(selected[0].by!==selected[1].by||selected[0].date!==selected[1].date||selected.some(o=>o.local)));
+  const mixed=unit!=='pop'&&(s.mode==='countries'&&pair.includes('TR')||atlas&&(selected[0].by!==selected[1].by||selected[0].date!==selected[1].date||selected.some(o=>o.local||o.estimate)||selected[0].kind!==selected[1].kind));
   const anyMissing=nums.includes(null);
   const byValue=(a,b)=>Number(a.local&&unit!=='pop'||!a.pop)-Number(b.local&&unit!=='pop'||!b.pop)||(value(b,k,unit)??-1)-(value(a,k,unit)??-1)||alpha(a,b);
   const row=o=>`<button data-a="counts19:item:${esc(o.id)}"><span>${esc(o.name)}${atlas?'<small class="scope44">'+(o.local||!o.by?description(o):esc(o.by)+' · '+o.date.slice(0,4)+' · '+description(o))+'</small>':''}</span><span>${fmt(o.pop)}</span><span>${metric(o,k)==null?'':o.local?'≥ ':o.estimate?'≈ ':''}${fmt(metric(o,k))}</span><span>${pretty(value(o,k,'rate'),'rate')}</span><span>${pretty(value(o,k,'per'))}</span></button>`;
@@ -256,7 +256,7 @@ const Totals19=(()=>{
   const kind=o.world?'OSM · ':o.id==='TR'?'Qible · ':'';
   return el('total19:'+o.id,ic('compare',19)+'<span>'+esc(o.name)+' · '+kind+fmt(o.m+o.r)+T(' kayıt',' records')+'<small>'+fmt(o.m)+T(' cami · ',' mosques · ')+fmt(o.r)+T(' mescit',' prayer rooms')+(o.linked==null?T(' · Kısmi',' · Partial'):T(' · Ön veri',' · Provisional'))+'</small></span>'+ic('next',15),'searchrow countLink19')
  }
- return {initial,draw,action,match,suggestion,entries,metric,diff,value}
+ return {initial,draw,action,match,suggestion,entries,metric,diff,value,description}
 })();
 function heading19(v){
  return `<div class="heading6"><h2>${T('Karşılaştır','Compare')}</h2><div class="switch6">${control6('mode:2',T('Sayılar','Counts'),!!v.totals)}${control6('mode:0',T('Çevre','Area'),!v.totals&&v.city)}${control6('mode:1',T('Cami','Mosque'),!v.totals&&!v.city)}</div>${ib('close','x',T('Kapat','Close'))}</div>`
@@ -264,6 +264,7 @@ function heading19(v){
 document.addEventListener('click',e=>{
  const [a,k,id]=e.target.closest('[data-a]')?.dataset.a.split(':')||[];
  if(a==='counts19')Totals19.action(k,id);
+ if(a==='total19'&&typeof Tools87!=='undefined')return Tools87.open(counts19.provinces.some(([name])=>name===k)?'provinces':'countries',k);
  if(a==='total19'){hideMenus();modal='compare';dlg.classList.remove('review');compare6(true,true,k)}
 });
 if(typeof window!=='undefined'&&typeof location!=='undefined'&&location.search?.includes('kiyas=')){
