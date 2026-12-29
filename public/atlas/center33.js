@@ -11,6 +11,7 @@ const Center33=(()=>{
  function guide(){
   const p=selectedPlace(),known=Trust33.grade(p).located,empty=known&&/^(İsimsiz|Unnamed|Unbenannte|Mosquée sans nom|未命名)/.test(p.n);
   const copy={
+   ko:['','지도 둘러보기','장소를 검색한 뒤 모스크를 눌러 정보를 확인하세요.','키블라 찾기','위치와 센서를 켜고 휴대전화를 수평으로 든 채 화살표를 맞추세요.','결과 읽기','건물 방향과 실내 예배 대열은 다를 수 있습니다. ≈는 제안된 이름입니다.','이름 제안','지도 검색','근거 보기'],
    tr:['Qible, bulunduğun noktadan Kabe yönünü bulmana ve camilerin yönünü incelemene yardımcı olur.','Haritada keşfet','Bir yer ara veya haritayı kaydır. Bir camiye dokunarak kartını aç.','Kıbleyi bul','Konumunu kullan ve sensörü aç. Telefonunu düz tutup ok hizalanana kadar dön.','Sonucu yorumla','Sapma bina ekseniyle kıble arasındaki açıdır. İçerideki saf yönü farklı olabilir. ≈ önerilen adı gösterir.','Ad öner','Haritada ara','Kanıtları incele'],
    en:['Qible shows the direction of the Kaaba and helps you explore how mosques are oriented.','Explore the map','Search or pan, then tap a mosque to open its card.','Find the Qibla','Use your location and start the sensor. Hold your phone flat and turn until aligned.','Read the result','Deviation compares the building axis with the Qibla. Prayer rows may differ. ≈ marks a suggested name.','Suggest a name','Search map','View evidence'],
    de:['Qible zeigt die Richtung zur Kaaba und die Ausrichtung von Moscheen.','Karte erkunden','Suche einen Ort oder verschiebe die Karte. Tippe auf eine Moschee.','Qibla finden','Standort und Sensor aktivieren. Halte das Handy flach und drehe dich, bis der Pfeil ausgerichtet ist.','Ergebnis lesen','Die Abweichung vergleicht Gebäudeachse und Qibla. Gebetsreihen können anders verlaufen. ≈ steht für einen Namensvorschlag.','Name vorschlagen','Karte durchsuchen','Belege ansehen'],
@@ -18,7 +19,7 @@ const Center33=(()=>{
    'zh-Hans':['Qible 帮助你找到天房的方向，并查看清真寺的建筑朝向。','浏览地图','搜索地点或移动地图，轻触清真寺查看详情。','寻找朝向','启用定位和传感器，将手机水平放置，转身直到箭头对准。','理解结果','偏差表示建筑轴线与礼拜方向的夹角。室内礼拜行列的方向可能不同。≈ 表示建议名称。','建议名称','搜索地图','查看依据'],
    'zh-Hant':['Qible 助你找出天房方向，並查看清真寺的建築朝向。','瀏覽地圖','搜尋地點或移動地圖，輕觸清真寺查看詳情。','尋找朝向','啟用定位及感應器，平放手機並轉身，直至箭頭對準。','了解結果','偏差指建築軸線與禮拜方向之間的夾角。室內禮拜行列的方向可能不同。≈ 表示建議名稱。','建議名稱','搜尋地圖','查看依據']
   }[Locale52.current];
-  const host=panel(T('Nasıl kullanılır?','How to use Qible'),'<p>'+copy[0]+'</p>'+
+  const host=panel(Locale52.intro[0],'<p class="intro84">'+Locale52.intro[1]+'</p>'+
    ['map','compass','angle'].map((k,i)=>'<div class="step52"><i>'+ic(k,21)+'</i><div><b>'+copy[1+i*2]+'</b><p>'+copy[2+i*2]+'</p></div></div>').join('')+
    '<div class="context52"><small>'+esc(Locale52.label(p))+'</small>'+button(known?'trust':'find52',known?copy[9]:copy[8],known?'analysis':'search')+'</div>'+
    button('live52',T('Canlı kıble','Live Qibla'),'compass',true)+

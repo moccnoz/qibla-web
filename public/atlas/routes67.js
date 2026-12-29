@@ -1,7 +1,7 @@
 // Create the external route only on an explicit mode click.
 const Routes67=(()=>{
  const languages=['tr','en','de','fr','zh-Hans','zh-Hant'];
- const t=(...a)=>a[languages.indexOf(Locale52.current)]||a[1];
+ const t=(...a)=>Locale52.current==='ko'?Locale52.t(a[0],a[1]):a[languages.indexOf(Locale52.current)]||a[1];
  const title=()=>t('Yol tarifi','Directions','Route','Itinéraire','路线','路線');
  const nearest=()=>t('En yakın cami','Nearest mosque','Nächste Moschee','Mosquée la plus proche','最近的清真寺','最近的清真寺');
  const here=()=>t('Konumum','My location','Mein Standort','Ma position','我的位置','我的位置');

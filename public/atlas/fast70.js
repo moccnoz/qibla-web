@@ -11,7 +11,7 @@ const Fast70=(()=>{
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  function fetchIndex(file){
-  if(!pending.has(file))pending.set(file,fetch(file+'?v=80',{signal:AbortSignal.timeout(5500)}).then(r=>{
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=84',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
   }).then(data=>{
@@ -67,17 +67,27 @@ const Fast70=(()=>{
     (!p.tags?.wikidata||p.tags.wikidata===live.qid)&&
     Math.hypot((p.lat-live.lat)*111200,(p.lng-live.lng)*84000)<=55&&
     /^https:\/\/kulturenvanteri\.com\/asset\/[a-z0-9-]+\/?$/.test(live.url))return live.url.replace(/\/$/,'');
-  if(!h?.source72&&h?.guide73&&/^\/istanbul\/[a-z-]+\/[a-z0-9-]{2,125}$/.test(h.guide73)&&
-    h.guideName73===photoTools.core(p.n)&&Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=25)
-   return 'https://camiler.org'+h.guide73;
   if(!h?.source72||!/^[a-z0-9-]{1,160}$/.test(h.source72)||!h.q||!h.k)return;
   if(s.r?.keId69&&s.r.keId69!==h.k)return;
   return 'https://kulturenvanteri.com/asset/'+h.source72
  }
- function credit(){
-  const title=({tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
-  return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.current==='tr'?'/rehber/':'/en/guide/')+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
+ function directory81(p,s){
+  const h=valid(p,s),m=h?.directory81;
+  if(!m||m.record!==key(p)||!m.name||!h.guideName73||h.guideName73!==photoTools.core(p.n))return;
+  if(s.r?.tags?.name&&h.guideName73!==photoTools.core(s.r.tags.name))return;
+  if(m.q&&[h.q,p.tags?.wikidata,s.r?.tags?.wikidata].some(q=>q&&q!==m.q))return;
+  if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=25)return m
  }
- return {load,valid,credit,cover72,cover73,source72}
+ function profile81(p,s){
+  const h=valid(p,s),m=h?.profile81;
+  if(!m||!m.q||m.q!==h.q||!m.name||m.name!==photoTools.core(p.n)||!Number.isSafeInteger(m.id)||m.id<1)return;
+  if(s.r?.tags?.name&&photoTools.core(s.r.tags.name)!==m.name)return;
+  return m
+ }
+ function credit(){
+  const title=({ko:'개발자',tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
+  return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.guidePath())+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
+ }
+ return {load,valid,directory81,profile81,credit,cover72,cover73,source72}
 })();
 if(typeof module==='object')module.exports=Fast70;

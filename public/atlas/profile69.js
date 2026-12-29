@@ -6,7 +6,7 @@ const Profile69=(()=>{
   'way:689588138':{
    lat:41.1067756,lng:29.0821493,qid:'Q127418205',district:'Beykoz',neighborhood:'Çubuklu',
    address:'Mektep Sokak No. 8',alias:'Çubuklu Merkez Halil Ağa Camii',culture:'Osmanlı',
-   links:[[inventory,'Kültür Envanteri'],['https://camiler.org/istanbul/beykoz/cubuklu-halilaga-cami','Camiler.org']],
+   links:[[inventory,'Kültür Envanteri']],
 
   },
   'way:397794442':{

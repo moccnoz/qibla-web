@@ -12,7 +12,7 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
  const shapes=new Map(),number=p=>lookup.get(id(p));
  const provenance=p=>rows[number(p)]?credit(rows[number(p)]):licenses.w;
  const cell=(x,y)=>x*10000+y;
- const name50=r=>r[1]||(typeof Names50!=='undefined'&&Names50.label(r[0]))||'';
+ const name50=r=>r[1]&&!/^camii?$/i.test(r[1])?r[1]:(typeof Names50!=='undefined'&&Names50.label(r[0]))||r[1]||'';
  function bind(p,i){
   const j=number(p);if(j==null)return;
   const old=bound.get(j);

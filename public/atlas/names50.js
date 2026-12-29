@@ -1,13 +1,14 @@
 // Display labels only. Keep identity, source tags, geometry and photo matches independent.
 const Names50=(()=>{
- const kinds={n:'node',w:'way',r:'relation'};
+ const kinds={n:'node',w:'way',r:'relation',e:'eren'};
  const key=p=>p?.type&&kinds[p.type[0]]===p.type?p.type[0]+p.id:'';
  const extra=typeof Labels51==='undefined'?{}:Labels51;
  const local=typeof Labels52==='undefined'?{}:Labels52;
  // Direct tags validated against the original way and its full geometry.
  const verified79=[['w1564754180','Molla Gürani Cami','tag','TR',41.027777,29.118307,[73872,'İstanbul','Ümraniye'],['OSM v3 · 2026-12-29',2.8],null]];
  const suggested80=[["r7399608","Florya Camii","directory","TR",40.970138,28.803171,[69883,"İstanbul","Bakırköy"],["e2154595","/istanbul/bakirkoy/florya-cami",8,8],null],["w315612673","Hazreti Halit Cami","directory","TR",40.997683,28.677168,[70521,"İstanbul","Beylikdüzü"],["e3004616","/istanbul/beylikduzu/hz-halit-cami",7,26],null],["w317476214","Karaağaç Mahallesi Camii","directory","TR",41.108219,28.590169,[70802,"İstanbul","Büyükçekmece"],["e1454127","/istanbul/buyukcekmece/karaagac-mahallesi-cami",16,16],null],["w561174208","Nuray Artam Camii","directory","TR",41.16826,28.989369,[73000,"İstanbul","Sarıyer"],["w1524030492","/istanbul/sariyer/bahcekoy-nuray-artam-cami",14,13],null],["w316801508","Bahşayiş Camii","directory","TR",41.111404,28.542335,[73688,"İstanbul","Çatalca"],["e2349644","/istanbul/catalca/bahsayis-cami",17,17],null],["w527756709","Kalfaköy Cami","directory","TR",41.288989,28.439593,[73691,"İstanbul","Çatalca"],["e4027303","/istanbul/catalca/kalfakoy-mahallesi-cami",18,18],null]];
- const fresh79=Object.fromEntries([...verified79,...suggested80].map(([k,n,m,c,y,x])=>[k,[n,m,c,y,x]]));
+ const suggested82=[["w697661084","Hacı Salih Sultan Cami","directory","TR",41.224577,28.682035,[69466,"İstanbul","Arnavutköy"],["e2041455","/istanbul/arnavutkoy/haci-salih-sultan-cami",16,16],null],["e1992047","Ali Rıza Efendi Cami","directory","TR",41.026645,28.59177,[70825,"İstanbul","Büyükçekmece"],["w391661573","/istanbul/buyukcekmece/ali-riza-efendi-cami",4,14],null],["w498837579","Ulubatlı Hasan Cami","directory","TR",41.086612,28.936932,[71170,"İstanbul","Eyüpsultan"],["e2645921","/istanbul/eyupsultan/ulubatli-hasan-cami",10,27],null],["w1184927712","Yerebatan Üskübi İbrahim Ağa Camii","directory","TR",41.00922,28.977412,[71331,"İstanbul","Fatih"],["w307332872","/istanbul/fatih/yerebatan-cami-uskubi-ibrahim-aga-cami",21,15],null],["e556741","Uzun Yusuf Camii","directory","TR",41.010637,28.928164,[71411,"İstanbul","Fatih"],["w1320388064","/istanbul/fatih/uzun-yusuf-cami",18,16],null],["w1252025643","Siteler Fatih Camii","directory","TR",41.084134,28.875203,[73414,"İstanbul","Sultangazi"],["w1252023750","/istanbul/sultangazi/siteler-fatih-cami",12,12],null],["e799930","Huzur Cami","directory","TR",41.028771,29.184148,[73793,"İstanbul","Çekmeköy"],["w499614467","/istanbul/cekmekoy/huzur-cami",9,14],null],["w305839895","Medine Cami","directory","TR",41.024642,29.093637,[73873,"İstanbul","Ümraniye"],["w1486245272","/istanbul/umraniye/medine-cami",4,4],null],["w307003274","Halilurrahman Camii","directory","TR",41.017832,29.109623,[73874,"İstanbul","Ümraniye"],["w761324240","/istanbul/umraniye/halilurrahman-cami",10,3],null],["w854977028","Hafız Mustafa Efendi Camii Şerifi","directory","TR",40.997615,29.141769,[73875,"İstanbul","Ümraniye"],["e4169413","/istanbul/umraniye/hafiz-mustafa-efendi-cami",19,19],null],["w1433582797","İmrenli Köyü Cami","directory","TR",41.145889,29.739085,[74362,"İstanbul","Şile"],["w1433582796","/istanbul/sile/imrenli-koyu-cami",15,12],null]];
+ const fresh79=Object.fromEntries([...verified79,...suggested80,...suggested82].map(([k,n,m,c,y,x])=>[k,[n,m,c,y,x]]));
  const lookup=k=>Object.hasOwn(fresh79,k)?fresh79[k]:Object.hasOwn(local,k)?local[k]:Object.hasOwn(extra,k)?extra[k]:typeof Labels50!=='undefined'&&Object.hasOwn(Labels50,k)?Labels50[k]:null;
  function upgrade(base,audit,added={rows:[]},batch=[]){
   const rows=base.rows.map(r=>{
@@ -73,7 +74,7 @@ const Names50=(()=>{
   const [k,n,mode,cc,y,x,tr,v,wd]=r;
   const display=typeof Locale52==='undefined'?n:Locale52.label({n,type:k[0],id:k.slice(1)});
   const info=mode==='directory'?
-   link('https://camiler.org'+v[1],'Camiler.org')+' · '+v[2]+' m<br>'+T('Yakın kayıt','Nearby record')+' · '+esc(v[0])+' · '+v[3]+' m<br>'+T('Olası çift kayıt. İsim önerisi inceleme bekliyor.','Possible duplicate. Name pending review.'):
+   'Camiler.org'+' · '+v[2]+' m<br>'+T('Yakın kayıt','Nearby record')+' · '+esc(v[0])+' · '+v[3]+' m<br>'+T('Olası çift kayıt. İsim önerisi inceleme bekliyor.','Possible duplicate. Name pending review.'):
    mode==='local'?
    link(registry,T('Liste satırı ','Registry row ')+v[0])+' · '+esc(v[1])+'<br>'+
    link('https://www.openstreetmap.org/'+v[3],T('Yerleşim sınırı','Boundary'))+' · '+T('TÜİK kodu ','Locality ID ')+v[4]+'<br>'+
@@ -86,7 +87,7 @@ const Names50=(()=>{
    link('https://www.openstreetmap.org/node/'+v[1],T('OSM yerleşimi','OSM locality'))+' '+v[2]+' m · '+link('https://www.geonames.org/'+v[3],'GeoNames')+' '+v[4]+' m'+(wd?' · '+link(wiki(wd),'Wikidata'):''):
    mode==='tag'?T('Aynı OSM kaydı','Same OSM ID')+' · '+esc(v[0])+' · '+v[1]+' m':
    link(wiki(v[0]),'Wikidata · '+v[0])+' · '+v[1]+' m';
-  return '<article><small>'+esc(locationOf(r))+' · '+title(mode)+'</small><h3 dir="auto">'+esc(display)+'</h3><div>'+(display===n?'':esc(n)+'<br>')+info+detail(r[9])+'</div><footer>'+link(osm(k),'OSM · '+k)+(mode==='near'?'':'<button class="act33" data-focus="'+k+'">'+T('Haritada aç','View on map')+'</button>')+'</footer></article>'
+  return '<article><small>'+esc(locationOf(r))+' · '+title(mode)+'</small><h3 dir="auto">'+esc(display)+'</h3><div>'+(display===n?'':esc(n)+'<br>')+info+detail(r[9])+'</div><footer>'+(k.startsWith('e')?'erenfazlioglu · '+esc(k):link(osm(k),'OSM · '+k))+(mode==='near'?'':'<button class="act33" data-focus="'+k+'">'+T('Haritada aç','View on map')+'</button>')+'</footer></article>'
  }
  async function focus(k){
   const v=lookup(k);if(!v)return;
@@ -109,7 +110,7 @@ const Names50=(()=>{
  async function show(panel,initial=''){
   const host=panel(T('Cami adları','Mosque names'),'<p role="status">'+T('Kaynaklar yükleniyor…','Loading sources…')+'</p>');
   try{
-   cache??=Promise.all(['names50.json','audit51.json','evidence52.json'].map(path=>fetch(path,{signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error();return r.json()}))).then(([base,audit,added])=>upgrade(base,audit,added,[...verified79,...suggested80]));
+   cache??=Promise.all(['names50.json','audit51.json','evidence52.json'].map(path=>fetch(path,{signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error();return r.json()}))).then(([base,audit,added])=>upgrade(base,audit,added,[...verified79,...suggested80,...suggested82]));
    const {rows,stats:s,report}=await cache;
    if(!host.isConnected)return;
    const box=document.createElement('div');box.className='review46 survey49 list50';

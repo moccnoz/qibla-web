@@ -48,7 +48,7 @@ const valid=p=>!p.aux&&p.delta<=tol, title=p=>Locale52.label(p), selectedPlace=(
 function topUI(){
  document.documentElement.lang=Locale52.current;document.title=T('Qible · Kıble yönü, cami haritası ve canlı pusula','Qible · Qibla direction, mosque map and live compass');
  const guide79=$('.journal79 a');
- if(guide79){guide79.textContent=T('Cami rehberi','Mosque guide');guide79.href=Locale52.current==='tr'?'/rehber/':'/en/guide/'}
+ if(guide79){guide79.textContent=T('Cami rehberi','Mosque guide');guide79.href=Locale52.guidePath()}
  document.body.classList.toggle('dark',dark);
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
@@ -132,7 +132,7 @@ function paint(){
  focusEl.hidden=!cardOpen;
  if(cardOpen){
   focusEl.style.transform=`translate(${a}px,${b}px)`;
-  const stamp=[selected,archiveFor(p).length,p.axis,p.unknown,p.aux,p.q,p.delta,tol,r,beam,layers.ray,Locale52.current,dark,W,H].join('_');
+  const stamp=[selected,Footprint66.context(p)?.path,archiveFor(p).length,p.axis,p.unknown,p.aux,p.q,p.delta,tol,r,beam,layers.ray,Locale52.current,dark,W,H].join('_');
   if(stamp!==focusEl.dataset.stamp||focusEl.path66!==p.outline){focusEl.path66=p.outline;focusEl.dataset.stamp=stamp;focusEl.innerHTML=heading(p,r,beam,qx,qy)}
  }
  $('[data-a=plus]').disabled=manualZoom>=9;$('[data-a=minus]').disabled=manualZoom<=.00055;
@@ -146,8 +146,8 @@ function paint(){
  }
 }
 function heading(p,r,beam,qx,qy){
- const shape=Footprint66.model(p),building=Footprint66.svg(shape,r);
- const label=shape?esc([Locale52.label(p),({de:'Gebäudeumriss',fr:'Emprise du bâtiment','zh-Hans':'建筑轮廓','zh-Hant':'建築輪廓'}[Locale52.current]||T('Bina izi','Building footprint')),qLabel()+' '+format(p.q),bLabel()+' '+format(p.axis),diffLabel()+' '+format(p.delta),statusName(p)].join(' · ')):'';
+ const provisional=Footprint66.context(p),shape=Footprint66.model(p)||provisional,building=Footprint66.svg(shape,r);
+ const label=provisional?esc(Locale52.label(p)+' · '+T('Bina izi adayı','Possible building footprint')+' · '+qLabel()+' '+format(p.q)):shape?esc([Locale52.label(p),({de:'Gebäudeumriss',fr:'Emprise du bâtiment','zh-Hans':'建筑轮廓','zh-Hant':'建築輪廓'}[Locale52.current]||T('Bina izi','Building footprint')),qLabel()+' '+format(p.q),bLabel()+' '+format(p.axis),diffLabel()+' '+format(p.delta),statusName(p)].join(' · ')):'';
  const dial=shape?'class="dial dial66" role="img" aria-label="'+label+'"':'class="dial"';
  const line=2*Math.hypot(W,H),cap=r<76?10:small()?11:13;
  let d='';
@@ -330,7 +330,8 @@ function openModal(id){
  if(id==='bookmarks'){h=T('Kaydedilenler','Saved');s=saved.length?saved.map(entry).join(''):'<p>'+T('Cami kartındaki yer imi simgesine dokunarak favorilerini bu cihazda saklayabilirsin.','Use the bookmark on a mosque card to save it to this device.')+'</p>'}
  if(id==='compare')return compare6(true,true);
  if(id==='about'){
- h=T('Qible hakkında','About Qible');s=Fast70.credit()+'<p>'+T('Kıble Atlası, şehir ve cami aramasını yapı izleri ve saf ölçümleriyle birleştirir.','The atlas combines worldwide search with mapped buildings and interior measurements.')+'</p><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth</p>'
+ const intro=Locale52.intro;
+ h=intro[3];s='<p class="intro84">'+intro[1]+'</p><p class="intro84">'+intro[2]+'</p>'+Fast70.credit()+'<details class="method84"><summary>'+intro[4]+'</summary><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft Global ML Building Footprints</a> · <a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA Permissive 2.0</a></p></details>'
  }
  if(id==='about')s+='<p><a href="'+(english?'/en/qibla-direction/':'/tr/kible-yonu/')+'">'+T('Şehir rehberleri','City guides')+'</a> · <a href="'+(english?'/en/data-sources/':'/tr/veri-kaynaklari/')+'">'+T('Veri kaynakları','Data sources')+'</a> · <a href="/classic/">'+T('Klasik harita','Classic map')+'</a></p>';
  if(id==='share')return showReport8();
@@ -397,7 +398,7 @@ function preferredLanguage(){
  const path=location.pathname.match(/^\/(tr|en)(?:\/|$)/i);
  const q=new URLSearchParams(location.search);
  const lang=path?.[1]||q.get('hl')||q.get('lang');
- return ['tr','en','fr','de','zh-Hans','zh-Hant'].includes(lang)?lang:null
+ return ['tr','en','fr','de','zh-Hans','zh-Hant','ko'].includes(lang)?lang:null
 }
 // Old Qible and guide links use #city/lat/lng/zoom, even without a city name.
 function legacyView(){

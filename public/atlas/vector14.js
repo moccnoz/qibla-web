@@ -204,7 +204,15 @@ const Vector14=(()=>{
   result.blob=canvas.convertToBlob?await canvas.convertToBlob():await new Promise(resolve=>canvas.toBlob(resolve));
   return result
  }
- return {decode,draw,render}
+ async function buildings(suffix,abort){
+  if(!/^14\/\d{1,5}\/\d{1,5}\.pbf$/.test(suffix))return [];
+  const signal=AbortSignal.any([abort,AbortSignal.timeout(6000)]),url=(await source())+suffix;
+  signal.throwIfAborted();
+  const bytes=await read(url,signal);signal.throwIfAborted();
+  const data=decode(bytes);remember42(url,bytes);
+  return data.building||[]
+ }
+ return {decode,draw,render,buildings}
 })();
 if(typeof module==='object')module.exports=Vector14;
 else if(typeof importScripts==='function'){

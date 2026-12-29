@@ -1,6 +1,6 @@
 const Process68=(()=>{
  let timer,session;
- const tr=(...a)=>a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
+ const tr=(...a)=>Locale52.current==='ko'?Locale52.t(a[0],a[1]):a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
  const label=()=>tr('Saf analizini başlat','Start row analysis','Reihenanalyse starten','Analyser les rangs','开始排线分析','開始排線分析');
  const trigger=(compact=false)=>el('start68',ic('scan',20)+(compact?'':label()),compact?'secondary rowIcon69':'start68 secondary',label());
  function action(p){
@@ -72,8 +72,43 @@ const Multi77=(()=>{
    ids.forEach(k=>seen.add(k));return true
   })
  }
+ // Ignore a resized or recompressed copy of the same photograph in a single
+ // mosque session. Retain the original source and never vote on a compass axis.
+ function signature(pixels,w,h){
+  if(w<32||h<32||pixels.length!==w*h*4)return;
+  const cells=new Float32Array(144),n=new Uint16Array(144);
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+   const k=Math.floor(y*12/h)*12+Math.floor(x*12/w),i=(y*w+x)*4;
+   cells[k]+=pixels[i]*.299+pixels[i+1]*.587+pixels[i+2]*.114;n[k]++
+  }
+  let mean=0;
+  for(let k=0;k<144;k++){cells[k]/=n[k];mean+=cells[k]/144}
+  const sigma=Math.sqrt(cells.reduce((s,x)=>s+(x-mean)**2,0)/144);
+  if(sigma<12)return;
+  return {aspect:w/h,mean,sigma,cells}
+ }
+ function samePhoto(a,b){
+  if(!a||!b||Math.abs(a.aspect/b.aspect-1)>.012||Math.abs(a.mean-b.mean)>12||Math.abs(a.sigma-b.sigma)>9)return false;
+  let d=0;
+  for(let k=0;k<144;k++)d+=((a.cells[k]-a.mean)/a.sigma-(b.cells[k]-b.mean)/b.sigma)**2;
+  return d/144<.012
+ }
+ // Distinct row segments must be separated on the floor, not just two
+ // copies of one carpet edge. Preserve single traces for human inspection.
+ function repeated(rows){
+  const lines=[];
+  for(const l of rows||[]){
+   if(!Array.isArray(l)||l.length!==4||!l.every(Number.isFinite))continue;
+   const [x,y,u,v]=l;if(Math.abs(u-x)<.18)continue;
+   const slope=(v-y)/(u-x),mid=y+slope*(.5-x);
+   if(mid<.42||mid>1.02)continue;
+   if(lines.some(([z,s])=>Math.abs(z-mid)>.028&&Math.abs(Math.atan(s)-Math.atan(slope))<.22))return true;
+   lines.push([mid,slope])
+  }
+  return false
+ }
  function best(frames){
-  const score=a=>(a.rows.length?100:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
+  const score=a=>(a.rows.length?100:0)+(repeated(a.rows)?30:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
   return frames.reduce((a,b)=>!a||score(b)>score(a)?b:a,null)
  }
  function summary(frames,lang){
@@ -81,6 +116,6 @@ const Multi77=(()=>{
   const [photo,row,niche]=({tr:['Fotoğraf','Saf izi','Mihrap adayı'],de:['Fotos','Reihenspuren','Möglicher Mihrab'],fr:['Photos','Traces de rangs','Mihrab possible'],'zh-Hans':['照片','排线线索','疑似米哈拉布'],'zh-Hant':['照片','排線線索','疑似米哈拉布']})[lang]||['Photos','Row cues','Possible mihrab'];
   return n?photo+' '+n+' · '+row+' '+r+'/'+n+' · '+niche+' '+m+'/'+n:''
  }
- return {usable,unique,best,summary}
+ return {usable,unique,best,summary,signature,samePhoto,repeated}
 })();
 if(typeof module==='object')module.exports=Multi77;

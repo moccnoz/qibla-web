@@ -9,7 +9,7 @@ const Selected67=(()=>{
   if(bad.get(url)>Date.now())return true;
   bad.delete(url);return false
  }
- const say=(...a)=>a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
+ const say=(...a)=>Locale52.current==='ko'?Locale52.t(a[0],a[1]):a[['tr','en','de','fr','zh-Hans','zh-Hant'].indexOf(Locale52.current)]||a[1];
  const current=s=>s===active&&cardOpen&&selectedPlace()===s.p&&!s.ctrl.signal.aborted;
  const state=p=>active?.p===p?active:null;
  const key=p=>[dbKey(p),p.lat,p.lng,p.tags?.wikidata,Locale52.current,read('live67',true)].join('/');
@@ -71,16 +71,17 @@ const Selected67=(()=>{
   if(s?.street&&!failed(s.street.img)&&!local.length)return [s.street];
   return local
  }
+ function inline81(p){
+  const data=Fast70.directory81(p,state(p));
+  if(!data?.address)return '';
+  return '<button type="button" class="address81" data-a="tab:1" aria-label="'+esc(profileLabel()+' · '+data.address)+'">'+ic('location',18)+'<span>'+esc(data.address)+'</span></button>'
+ }
  function photoSource(p){
   const url=Lookup74.page(p,state(p));
-  if(!url)return '';
+  if(!url)return inline81(p);
   if(url.startsWith('https://yandex.com.tr/')){
    const title=say('Fotoğraflara bak','View photos','Fotos ansehen','Voir les photos','查看照片','查看相片');
    return link(url,ic('photo',19)+'<span>'+title+' ↗</span><small>Yandex Maps</small>','photoSource72')
-  }
-  if(url.startsWith('https://camiler.org/')){
-   const text=say('Cami rehberinde aç','Open mosque guide','Moscheeführer öffnen','Ouvrir le guide','打开清真寺指南','開啟清真寺指南');
-   return link(url,ic('photo',19)+'<span>'+text+' ↗</span><small>Camiler.org</small>','photoSource72')
   }
   const title=say('Fotoğrafları kaynağında gör','View photos at source','Fotos bei der Quelle','Photos sur le site source','前往来源查看照片','前往來源查看相片');
   return link(url,ic('photo',19)+'<span>'+title+' ↗</span><small>Kültür Envanteri</small>','photoSource72')
@@ -147,7 +148,8 @@ const Selected67=(()=>{
   const prev=card.querySelector('img.facade19,.pending65 img')?.getAttribute('src');
   const next=display(s.p)[0]?.img;
   const src72=next?null:Lookup74.page(s.p,s);
-  const changed72=(card.querySelector('.photoSource72')?.getAttribute('href')||'')!==(src72||'');
+  const expected81=!next&&!src72&&Fast70.directory81(s.p,s)?.address||'';
+  const changed72=(card.querySelector('.address81 span')?.textContent||'')!==expected81||(card.querySelector('.photoSource72')?.getAttribute('href')||'')!==(src72||'');
   if(changed72||(prev!==next&&((!next&&prev)||crops19[next])&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
   const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=placeholder(s.p);
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
@@ -168,6 +170,11 @@ const Selected67=(()=>{
     if(h&&current(s)&&h!==s.hint){s.hint=h;redraw(s)}
    };
    Fast70.load(s.p,showHint).then(showHint);
+   if(s.p.unknown&&typeof Footprint66!=='undefined'&&typeof Vector14!=='undefined'){
+    Footprint66.lookup(s.p,s.ctrl.signal,Vector14.buildings).then(shape=>{
+     if(shape&&current(s)){cardUI();paint()}
+    }).catch(()=>{})
+   }
    if(Live67.allowed(s.p)){
    s.radar=true;analyze(s);
    radar12.load().catch(()=>{}).finally(()=>{s.radar=false;if(current(s)){analyze(s);redraw(s)}});
@@ -200,7 +207,7 @@ const Selected67=(()=>{
   const rows=pred.rows||[],x=pred.x;
   const slopes=rows.map(([a,b,c,d])=>Optics.ax(Math.atan2((d-b)*h,(c-a)*w)*180/Math.PI)).filter(Number.isFinite);
   const result={o,rows,x,slope:slopes.length?Optics.med(slopes):null};
-  if(!p.aux&&Number.isFinite(p.axis)&&o.f>=12&&o.f<=250&&pred.refs?.length===3&&rows.length>=2){
+  if(!p.aux&&Multi77.repeated(rows)&&Number.isFinite(p.axis)&&o.f>=12&&o.f<=250&&pred.refs?.length===3&&rows.length>=2){
    try{
     const lines=[...pred.refs,...rows].map(l=>l.map((v,i)=>v*(i%2?h:w)));
     const estimate=Optics.solve({w,h,f:o.f,ref:Optics.wrap(baseBearing(p)),err:3,lines});
@@ -231,7 +238,11 @@ const Selected67=(()=>{
    const width=cv.width=Math.round(w*size),height=cv.height=Math.round(h*size),ctx=cv.getContext('2d');
    ctx.drawImage(im,0,0,width,height);
    const pixels=ctx.getImageData(0,0,width,height).data;
-   const task=s.task=new Worker('worker14.js?v=80');
+   const signature=Multi77.signature(pixels,width,height);
+   if(signature&&s.samples.some(frame=>Multi77.samePhoto(signature,frame.signature))){
+    s.processed=(s.processed||0)+1;return
+   }
+   const task=s.task=new Worker('worker14.js?v=84');
    let pred=await new Promise((resolve,reject)=>{
     signal.addEventListener('abort',()=>reject(Error('stop')),{once:true});
     task.onmessage=e=>resolve(e.data);task.onerror=reject;task.postMessage({width,height,pixels},[pixels.buffer])
@@ -241,7 +252,7 @@ const Selected67=(()=>{
    else if(o.probe16?.x!=null)pred={...pred,x:o.probe16.x};
    s.processed=(s.processed||0)+1;
    const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
-   s.samples.push(a);s.analysis=Multi77.best(s.samples);
+   a.signature=signature;s.samples.push(a);s.analysis=Multi77.best(s.samples);
    if(cache.has(s.id)&&!s.pending)cache.get(s.id).samples=[...s.samples]
   }catch{if(current(s))s.analysisError=true}
   finally{s.task?.terminate();s.task=null;s.computing=false;if(current(s)){analyze(s);redraw(s)}}
@@ -264,7 +275,7 @@ const Selected67=(()=>{
   (r.open68?'<p>'+link(r.open68.url,'Openverse · Flickr · '+T('Fotoğraf adayı','Photo candidate')+' ↗')+'</p>':'')+
   (Live67.allowed(p)&&!a?.rows?.length?Process68.trigger():'')+
   (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+Multi77.summary(s.samples,Locale52.current)+'</p><p>'+
-   (a.rows.length?T('Saf çizgisi','Row lines')+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
+   (a.rows.length?(Multi77.repeated(a.rows)?T('Tekrarlanan saf izleri','Repeated row cues'):T('İncelenecek çizgi','Line for review'))+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
    (a.x!=null?' · '+T('Mihrap adayı','Mihrab candidate'):'')+'</p>'+
    (a.fit?'<p>'+T('Ön duvar bina eksenine uyarsa tahmini saf yönü','Estimated bearing if the front wall follows the building axis')+' '+format(a.fit.axis)+' ±'+format(a.fit.uncertainty)+'</p>':'')+
    '<small>'+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.')+'</small>'+link(a.o.url,esc(a.o.by||'Commons')+' · '+esc(a.o.license)+' ↗')+(!p.aux&&!p.unknown?(s.samples.length>1?'<div class="frames77">'+s.samples.map((frame,i)=>el('preview67:'+i,

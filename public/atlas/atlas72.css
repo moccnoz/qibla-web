@@ -64,3 +64,13 @@ body:not(.noCard) .fix76 span{display:none}
  .journal79 a:first-child{display:none}
  .journal79 a+a{padding-left:0;border:0}
 }
+#card .address81{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;color:var(--ink);background:var(--wash67);font-size:13px;line-height:1.45;text-align:left;padding:14px 16px;border-radius:12px;min-height:48px}
+#card .address81 svg{flex:none;color:var(--nav67)}
+#card .address81 span{overflow-wrap:anywhere}
+#card .geo5>.address81{margin-bottom:14px}
+#card .cover>.address81{height:100%;padding:22px 40px}
+@media(max-width:760px){#card .cover>.address81{padding:0}#card .cover>.address81 span{display:none}}
+
+.dialogbody p.intro84{font-size:1rem;line-height:1.55;color:var(--ink);margin:14px 0}
+.method84 summary{cursor:pointer;padding:14px 0;font-weight:600;font-size:.95rem}
+.footprint84{line-height:1.5;overflow-wrap:anywhere}
