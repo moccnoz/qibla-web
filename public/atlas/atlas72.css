@@ -39,6 +39,13 @@ body:not(.noCard) .fix76 span{display:none}
 .rev-main .facts>div{overflow-wrap:anywhere}
 .profile89{font-size:13px;line-height:1.5;color:var(--soft);margin:0 0 8px}
 .profile89:empty{display:none}
+.turn93{display:block;text-align:right;color:var(--soft);margin:5px 0;font-size:13px}
+.frames93{padding:0;margin:8px 0;list-style:none}
+.frames93 li{border-top:1px solid var(--line)}
+.frames93 small{display:block;font-size:13px;line-height:1.45;margin-top:3px;color:var(--soft)}
+.frames93 .inspect93{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:11px 3px;text-align:left;font-size:13px;white-space:normal}
+.frames93 svg{flex:none}
+.frames93 .inspect93:hover,.frames93 .inspect93:focus-visible{background:var(--line)}
 .directions92{border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0;color:var(--ink);font-size:14px;line-height:1.45}
 .directions92 h3{font-size:16px;letter-spacing:-.03em;margin:0 0 9px}
 .directions92>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}

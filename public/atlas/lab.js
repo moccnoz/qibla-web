@@ -21,7 +21,8 @@ const num=(id,v,min,max,ph='')=>`<input type="number" inputmode="decimal" id="${
 const field=(s,id,v,min,max,ph)=>lbl(s,num(id,v,min,max,ph));
 const photoTitle=o=>o.title||o.file?.replace('File:','')||T('Cihazdaki görsel','Local image');
 const summaryLine=p=>{const a=archiveFor(p),e=resultFor(p);return !a.length?'':`<div class="saf-note ${e.kind}">${e.kind==="conflict"?"":"▪ "}${labName()} · ${stateLabel(e.kind)}${e.axis!=null?' · '+format(e.gap):''}</div>`};
-function startLab(p,initialMode=0,hash55=''){
+function startLab(p,initialMode=0,hash55='',scan93=null){
+ const frame93=scan93?.o;
  if(p.aux)return;
  const photos=[...(sourcesByIndex[selected]||[]),...(selected===2?[]:p.interior)];
  if(selected===0){photos.reverse();photos[0]={...photos[0],date:'2007-09-19'};photos[1]={...photos[1],date:'2011-09-15'}}
@@ -36,7 +37,13 @@ function startLab(p,initialMode=0,hash55=''){
  if(dbKey(p)==='way:437812893'&&!inspection10.paris(p).length){
   const w=work;inspection10.read().then(()=>{if(work!==w)return;feed9.merge(w);if(w.index<0&&w.photos.length&&w.mode===0)pickPhoto(0);else if(w.mode===3&&$('#candidates'))$('#candidates').innerHTML=cards4()}).catch(()=>{})
  }
- feed9.merge(work);if(photos.length)pickPhoto(hash55?Math.max(0,photos.findIndex(o=>o.hash===hash55)):0,false);work.mode=initialMode;
+ feed9.merge(work);
+ let target=frame93?photos.findIndex(o=>o.img===frame93.img): -1;
+ if(target<0&&hash55)target=photos.findIndex(o=>o.hash===hash55);
+ if(target<0&&frame93)target=photos.push(frame93)-1;
+ if(photos.length)pickPhoto(Math.max(0,target),false);
+ if(scan93?.preview93)Object.assign(work,{lines:[],which:0,show10:true,pred10:structuredClone(scan93.preview93)});
+ work.mode=initialMode;
  renderLab();if(!labNode.open)labNode.showModal();feed9.start();radar12.attach(work);if(typeof Auto56!=='undefined')Auto56.attach(work)
 }
 function pickPhoto(index,redraw=true){

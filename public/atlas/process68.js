@@ -158,6 +158,18 @@ const Multi77=(()=>{
    unstable:T('Perspektif çözümü kararsız.','Unstable perspective fit.')
   })[a.reason]||''
  }
+ // A relative fit belongs to one wall in one frame. Count capture groups
+ // for coverage only, since different walls need not have the same yaw.
+ function coverage(frames){
+  const fits=frames.filter(a=>a.fit),dated=fits.filter(({o})=>{
+   const day=Date.parse(o.date+'T00:00:00Z');
+   return (o.hash||o.url||o.video)&&Number.isFinite(day)&&new Date(day).toISOString().slice(0,10)===o.date&&day<=Date.now()
+  });
+  // Group before filtering so a repeated video or date can bridge two fits.
+  const eligible=new Set(dated.map(a=>a.o));
+  const groups=Optics.groups(frames.map(a=>a.o)).filter(g=>g.some(o=>eligible.has(o))).length;
+  return {fits:fits.length,groups}
+ }
  function best(frames){
   const score=a=>(a.rows.length?100:0)+(a.rows.length>=2?30:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
   return frames.reduce((a,b)=>!a||score(b)>score(a)?b:a,null)
@@ -167,6 +179,6 @@ const Multi77=(()=>{
   const [photo,row,niche]=({tr:['Fotoğraf','Saf izi','Mihrap adayı'],de:['Fotos','Reihenspuren','Möglicher Mihrab'],fr:['Photos','Traces de rangs','Mihrab possible'],'zh-Hans':['照片','排线线索','疑似米哈拉布'],'zh-Hant':['照片','排線線索','疑似米哈拉布']})[lang]||['Photos','Row cues','Possible mihrab'];
   return n?photo+' '+n+' · '+row+' '+r+'/'+n+' · '+niche+' '+m+'/'+n:''
  }
- return {usable,unique,best,summary,signature,samePhoto,repeated,family,inspect,describe}
+ return {coverage,usable,unique,best,summary,signature,samePhoto,repeated,family,inspect,describe}
 })();
 if(typeof module==='object')module.exports=Multi77;

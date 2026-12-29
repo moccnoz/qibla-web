@@ -284,7 +284,7 @@ const Selected67=(()=>{
     if(saved?.hash===o.hash){pred=saved;archived=true}
    }
    const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
-   a.archived=archived;
+   a.preview93=Live67.screen(o,pred);a.archived=archived||!!o.probe16?.lines?.length;
    a.signature=signature;s.samples.push(a);s.analysis=Multi77.best(s.samples);
    if(cache.has(s.id)&&!s.pending)cache.get(s.id).samples=[...s.samples]
   }catch{if(current(s))s.analysisError=true}
@@ -321,6 +321,8 @@ const Selected67=(()=>{
   if(active)redraw(active)
  });
  function stop(){activate(null)}
- function preview(index){if(!active)return;const a=active.samples[Number(index)]||active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
+ function preview(index){if(!active)return;const a=index==null||index===''?active.analysis:active.samples[Number(index)];
+  if(active.p.aux||active.p.unknown)return;
+  dlg.close();startLab(active.p,0,a?.o.hash,a)}
  return {local91:p=>local91(state(p)),national:p=>national(state(p)),infobox:p=>national(state(p))?.box,activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
 })();

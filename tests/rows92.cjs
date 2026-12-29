@@ -17,6 +17,7 @@ await wait(1150);
 const assert=require('node:assert/strict');
 const examples=fs.readdirSync('public/atlas/photos').filter(n=>/^(floor|in\d|v10-)/.test(n));
 const results=await page.evaluate(async names=>{
+ const manifest=await (await fetch('samples10.json')).json();
  const result=[],worker=new Worker('worker14.js?v=84');
  for(const name of names){
   const image=new Image();image.src='photos/'+name;await image.decode();
@@ -27,13 +28,13 @@ const results=await page.evaluate(async names=>{
   const pred=await new Promise((resolve,reject)=>{
    worker.onmessage=e=>resolve(e.data);worker.onerror=reject;worker.postMessage({pixels,width,height},[pixels.buffer])
   });
-  const o=Object.values(sourcesByIndex).flat().find(o=>o.img===image.getAttribute('src'))||{};
+  const o=[...Object.values(sourcesByIndex).flat(),...places.slice(0,3).flatMap(p=>p.interior||[])].find(o=>o.img===image.getAttribute('src'))||manifest.find(x=>'v10-'+x.id+'.jpg'===name)||{};
   const a=Selected67.calculate(places[6],o,Live67.screen(o,pred),w,h);
   result.push([name,pred.rows?.length,a.rows.length,a.reason,a.fit?.delta,a.slope]);
  }
  worker.terminate();return result
 },examples);
-console.log(JSON.stringify(results));assert(results.length>=10);assert(results.filter(r=>r[2]>=2).length>=7);
+console.log(JSON.stringify(results));assert.equal(results.find(r=>r[0]==='v10-p7.jpg')[3],'relative');assert(results.length>=10);assert(results.filter(r=>r[2]>=2).length>=7);
 await ev("moveTo(6);showDetail(0)");await page.waitForFunction(()=>Selected67.state(selectedPlace())?.samples?.some(a=>a.o.img==='photos/floor6-0.webp'),null,{timeout:10000});
 await wait(800);
 const scan=await ev("Selected67.state(selectedPlace()).analysis");
@@ -41,10 +42,16 @@ assert(scan.archived&&scan.fit&&scan.rows.length>=2&&!('axis' in scan.fit));
 assert(await ev("!archiveFor(selectedPlace()).length&&resultFor(selectedPlace()).axis===null"));
 console.log(await ev('[dlg.innerText,Selected67.state(selectedPlace())?.samples.map(a=>[a.o.img,a.rows.length,a.reason])]'));
 const shot=async name=>{if(process.env.PREVIEW92)await page.screenshot({path:process.env.PREVIEW92+name+'.png'})};
-await ev('dlg.querySelector(".directions92").scrollIntoView({block:"center"})');await shot('analysis');
+await ev('dlg.querySelector(".directions92").scrollIntoView({block:"center"})');await ev("dlg.querySelector('#auto92').scrollIntoView({block:'end'})");await wait(350);await shot('analysis');
+assert(await ev("dlg.querySelector('.turn93').innerText.includes('saat yönünde')&&dlg.querySelectorAll('.frames93 li').length===2&&dlg.scrollWidth<=dlg.clientWidth+1"));
+await page.locator('#auto92 [data-a="preview67:1"]').click({timeout:3000});await wait(500);
+assert(await ev("work.photos[work.index].img==='photos/floor6-4.webp'"));
+await ev('closeLab();showDetail(0)');await wait(400);
 await page.locator('#auto92 [data-a=preview67]').click({timeout:2000});await wait(1200);
 console.log(await ev('labNode.innerText.slice(0,920)'));await shot('lab');
-assert(await ev("!document.querySelector('#bearing').value&&document.querySelector('#saveLab').disabled&&work.result&&resultFor(work.p).axis===null"));
+assert(await ev("!document.querySelector('#bearing').value&&document.querySelector('#saveLab').disabled&&work.show10&&!work.lines.length&&work.pred10&&resultFor(work.p).axis===null"));
+await page.locator('[data-a="v10:apply"]').click({timeout:2500});
+assert(await ev("!work.result&&Math.abs(Optics.solve({...work,ref:0,err:.1}).delta-Selected67.state(work.p).analysis.fit.delta)<.01&&work.autoWall10===work.lines[2]"));
 await page.locator('[data-key="confirmed"]').check();
 assert(await page.locator('#saveLab').isDisabled());
 await page.locator('[data-a="lab-mode:1"]').click();

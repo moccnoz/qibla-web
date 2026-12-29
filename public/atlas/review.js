@@ -211,7 +211,9 @@ function reviewLink48(p){
 // The footprint is an undirected axis. A verified prayer bearing is directed.
 function directions92(p){
  const e=resultFor(p),s=Selected67.state(p);
- const outer=Number.isFinite(p.axis)?Math.abs(Optics.ax(p.axis-p.q)):null;
+ const turn=Number.isFinite(p.axis)&&Number.isFinite(p.q)?Optics.ax(p.q-p.axis):null;
+ const outer=turn==null?null:Math.abs(turn);
+ const rotation=outer==null||outer<.05||outer>=89.95?'':turn>0?T('saat yönünde','clockwise'):T('saat yönünün tersine','counterclockwise');
  const measured=Number.isFinite(e.axis);
  const row=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
  const note=measured?T('Ölçüm aralığı','Measurement range')+' '+format(e.low)+' – '+format(e.high):
@@ -221,6 +223,7 @@ function directions92(p){
   T('İbadet yönü için saha ölçümü veya bağımsız kuzey referanslı fotoğraflar gerekli.','Use a field reading or photos with an independent north reference.');
  return '<section class="directions92"><h3>'+T('Bina ve ibadet yönü','Building and prayer direction')+'</h3>'+
   row(T('Bina ekseni ↔ kıble','Building axis vs. qibla'),outer==null?'—':format(outer))+
+  (rotation?'<small class="turn93">'+T('Eksenden kıbleye','From axis to qibla')+' · '+rotation+'</small>':'')+
   row(T('Ölçülen ibadet yönü','Measured prayer bearing'),measured?format(e.axis)+' ±'+format(e.width):'—')+
   row(T('İbadet yönü ↔ kıble','Prayer bearing vs. qibla'),measured?format(e.gap):'—')+
   (measured&&outer!=null?row(T('İbadet yönü ↔ bina ekseni','Prayer bearing vs. building axis'),format(Math.abs(Optics.ax(e.axis-p.axis)))):'')+
@@ -230,10 +233,18 @@ function auto92(s){
  if(!s)return '';
  const a=s.analysis;
  if(!a)return s.computing?'<p class="muted">'+T('Saf çizgileri aranıyor…','Detecting rows…')+'</p>':'';
+ const frames=s.samples,stats=Multi77.coverage(frames);
+ const list=frames.map((frame,i)=>{
+  const date=/^\d{4}-\d\d-\d\d$/.test(frame.o.date)?frame.o.date:'';
+  const info=[T('Kare ','Frame ')+(i+1),date,frame.archived?T('Arşiv çizgileri','Archived lines'):T('Otomatik','Automatic')].filter(Boolean).join(' · ');
+  const content='<span><b>'+info+'</b><small>'+frame.rows.length+' '+T('çizgi','lines')+' · '+Multi77.describe(frame)+'</small></span>';
+  return s.p.aux||s.p.unknown?'<li>'+content+'</li>':'<li>'+el(frame===a?'preview67':'preview67:'+i,content+ic('next',16),'inspect93')+'</li>'
+ }).join('');
  return '<section class="directions92 photo92"><h3>'+T('Fotoğraf analizi','Photo analysis')+'</h3><p>'+
-  Multi77.summary(s.samples,Locale52.current)+(a.archived?' · '+T('Arşiv çizgileri','Archived lines'):'')+'</p><b>'+Multi77.describe(a)+'</b><p>'+
-  T('Fotoğraftaki çizgiler tek başına kuzeyi göstermez.','Image lines alone cannot establish north.')+'</p>'+
-  (a.rows.length?el('preview67',ic('scan',16)+T('Çizgileri incele','Inspect lines'),'subaction'):'')+'</section>'
+  Multi77.summary(frames,Locale52.current)+'</p><ol class="frames93">'+list+'</ol><p>'+
+  T('Saf–duvar açısı','Row-to-wall angle')+' · '+stats.fits+'/'+frames.length+' '+T('kare','frames')+
+  (stats.fits?' · '+stats.groups+' '+T('tarihli çekim grubu','dated capture groups'):'')+'</p><p>'+
+  T('Fotoğraftaki çizgiler tek başına kuzeyi göstermez.','Image lines alone cannot establish north.')+'</p></section>'
 }
 function analysisView(p){
  if(!p.aux&&!Number.isFinite(p.axis))return directions92(p)+labAction()+sourcesView(p);

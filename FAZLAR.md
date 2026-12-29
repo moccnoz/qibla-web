@@ -1,4 +1,4 @@
-# Qible V92 · Saf analizi ve geliştirme planı
+# Qible V93 · Saf analizi ve geliştirme planı
 
 ## Ölçümleri nasıl okumalı?
 
@@ -29,7 +29,7 @@ Saha ölçümünde mihraba bakarken soldan sağa ölçülen saf çizgisinden 90�
 - Her fotoğrafın piksel eğimini kendi kamera açısında değerlendir. Arşiv çizgileri kullanıldığında kaynağı ayrıca göster.
 - **Çıkış ölçütü** — Aynı çizginin ters sırada girilmiş kopyası, kesişen çizgiler ve birbirinden kopuk parçalar tek başına ölçüm oluşturamaz. İnternete bağlanmadan yerel fotoğraflar ve yapay perspektifler test edilebilir.
 
-### Faz 3 · Saha doğrulaması ve çoklu fotoğraf — sıradaki öncelik
+### Faz 3 · Saha doğrulaması ve çoklu fotoğraf — kare karşılaştırması hazır, saha doğrulaması açık
 
 - Bina dış sınırları ile halı düzeni farklı olan camileri de kapsayan ayrı bir doğrulama kümesi hazırla. Her konumda bağımsız kuzey referansı, çekim tarihi, odak bilgisi ve ölçüm belirsizliği kaydet.
 - Aynı gün, kare, dosya veya videodan türetilmiş tekrarları tek grupta tut. V92’deki mevcut birleştirme kuralını saha sonuçlarıyla denetle. Tek fotoğrafı kesin coğrafi sonuç olarak gösterme.
@@ -51,7 +51,30 @@ Saha ölçümünde mihraba bakarken soldan sağa ölçülen saf çizgisinden 90�
 - Geometrik ekseni olan yapıları, yalnız fotoğraf adayı bulunanları ve bağımsız yön ölçümü olanları farklı paydalarda say. Kapsamı düşük bölgeleri belirt.
 - **Çıkış ölçütü** — Bir şehir veya ilçenin oranı, aynı filtreyle listelenen yapı sayılarından yeniden hesaplanabilir. Ölçümü olmayan camiler doğru ya da hatalı ibadet yönü sınıfına eklenmez.
 
-## V92 test bulguları
+## V93 · Kare karşılaştırması ve doğrulama
+
+Analiz ekranı, bina ekseninin kıbleye en yakın ucundan kıbleye dönüşü gösterir. Saat yönü ifadesi harita üzerindeki dönüşü anlatır. Kişinin bulunduğu yerde hangi yöne dönmesi gerektiğini belirtmez. Fark yuvarlandığında 0° veya 90° oluyorsa dönüş yönü yazılmaz.
+
+Fotoğraf listesinde her karenin çizgi sayısı, kaynağı, varsa tarihi ve açı elde edilememe nedeni bulunur. Kareye dokununca aynı görüntü ve aynı çizgiler açılır. Örnek çizimleri geri yüklemek ayrı bir işlemdir. Otomatik duvar çizgisi kontrol edilip yeniden işaretlenmeden ölçüm kaydedilemez. Çekim grubu sayısı yalnız göreli açısı hesaplanabilen tarihli kaynakları kapsar. Aynı tarih, dosya, video veya kaynakla bağlanan kareler bir kez sayılır. Farklı duvarlara ait olabilecek açılar ortalanmaz.
+
+### Piksel testi
+
+V92 testinin iki yerel JPEG için atladığı odak bilgisi arşiv manifestosundan alındı. Güncel testte 13 kareden 7’sinde en az iki uyumlu çizgi bulundu. Üçünde odak eksik, üçünde perspektif kararsız. Paris p7 karesinin saf–duvar farkı yaklaşık −0,04° çıktı. Kalan 6 karede çizgi yetersiz. Tek sonuç sahada doğrulanmadı. Bu değişim test girdilerinin düzeltilmesinden kaynaklanıyor.
+
+### Arşiv filtresi testi
+
+Sekiz camiye ait 89 karede results23.json dosyasındaki önceden üretilmiş çizgilere yeniden filtre uygulandı. Görüntü boyutları bulunmadığı için en/boy oranları 0,5, 2/3, 1, 1,5 ve 2 olarak ayrı ayrı denendi. Sonuçlar arşiv etiketlerine göre hesaplandı.
+
+| Gösterge | Sonuç |
+|---|---|
+| Görünür saf bulunan 36 karede eşleşen aday | 28–29 (%77,8–80,6) |
+| Görünür saf bulunan karede yanlış aday | 2/36 |
+| Saf görünmeyen karede yanlış aday | 2/53 (%3,8) |
+| Yeterli çizgi çifti olmayan kare | 56–57/89 |
+
+Bunlar aynı arşivdeki adayların filtrelenmesine ait sonuçlardır. Yeni camilerde gerçek yön doğruluğunu ölçmez. Sıradaki doğrulamada camileri ayar ve değerlendirme gruplarına ayırıp her çekim için gerçek boyut, odak, bağımsız kuzey ve saha belirsizliği kaydedilmeli. Açısal hata için henüz bağımsız saha verisi yok.
+
+## V92 test bulguları · Odak bilgisi sayıları V93’te güncellendi
 
 Doğrudan görüntü işleyicisi 13 yerel kareden 7’sinde iki veya daha fazla uyumlu çizgi adayı buldu. Bu 7 karede 5 odak eksikliği ve 2 kararsız perspektif nedeniyle yalnız piksel taramasından güvenilir bir saf–duvar açısı üretilemedi. Altı karede yeterli çizgi yoktu. Bu sayılar doğruluk oranı değildir.
 
@@ -65,6 +88,7 @@ Proje kökünde Node.js ile aşağıdaki testler çalıştırılır. Tarayıcı 
 
 ```sh
 node tests/geometry92.cjs
+node tests/archive93.cjs
 node tests/rows92.cjs
 node tests/profile89.cjs
 python3 -m http.server 8080 --directory public --bind 127.0.0.1
