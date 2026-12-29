@@ -18,7 +18,7 @@ const Local71=(()=>{
  function preview(){return undefined}
  function extra(p,s){
   const h=Fast70.valid(p,s),m=match(p);
-  if(!s?.auto||s.r?.mismatch||['private','no'].includes(s.r?.tags?.access))return {};
+  if(!s||s.r?.mismatch||['private','no'].includes(s.r?.tags?.access))return {};
   return {area:h?.area,book:h?.book||Fast70.directory81(p,s)?.archive,site:m&&!s.r?.tags?.wikidata?m:null}
  }
  function notes(o){

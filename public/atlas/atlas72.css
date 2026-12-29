@@ -34,6 +34,11 @@ body:not(.noCard) .fix76 span{display:none}
 .trip67 .modes67 button.mode67{flex-direction:column;justify-content:center;text-align:center;color:var(--nav67);background:var(--wash67);min-width:0;padding:13px 2px;margin:0;font-size:13px;font-weight:600}
 .trip67 .modes67 button.mode67:hover,.mapActions76 button:hover{background:var(--ink);color:var(--paper)}
 #card .route67[data-a=route67]{min-height:38px}
+#card .location .route67[data-a="tab:1"]{width:auto;min-height:38px}
+.rev-main .facts{margin-top:0}
+.rev-main .facts>div{overflow-wrap:anywhere}
+.profile89{font-size:13px;line-height:1.5;color:var(--soft);margin:0 0 8px}
+.profile89:empty{display:none}
 @media(max-width:760px){#tools .gps76{right:calc(var(--gutter) + 48px)}.mapActions76 button,.trip67 .modes67 button.mode67{font-size:12px}}
 #map{isolation:isolate}
 .trip67 summary{font-weight:620;font-size:14px;cursor:pointer;min-height:40px;padding:9px 0}

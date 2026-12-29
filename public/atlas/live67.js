@@ -315,26 +315,30 @@ const Live67=(()=>{
    catch(e){signal.throwIfAborted();r.errors++;(r.missing69??=[]).push(host===globalThis.location?.hostname?'Kültür Envanteri':host);if(e.message==='rate'){if(request===get)cooldown.set(host,Date.now()+90000);paused.add(host);if(host==='commons.wikimedia.org')r.rate=limited=true}}
   }
   const key=p.type+':'+p.id;
-  let tags=other?{name:p.n}:{...p.tags};
+  let tags=other?{name:p.n,wikidata:p.tags?.wikidata}:{...p.tags};
   async function osm(){
    const o=(await ask('https://api.openstreetmap.org/api/0.6/'+p.type+'/'+p.id+'.json'))?.elements?.find(o=>o.type===p.type&&String(o.id)===String(p.id));
+   if(o?.tags&&['private','no'].includes(o.tags.access)){
+    r.tags.access=o.tags.access;tags={...tags,access:o.tags.access};return
+   }
    if(o?.tags&&P.kind(o.tags)&&!(p.type==='node'&&!(gap(p,o.lat,o.lon)<70))){
     if(Q.test(tags.wikidata)&&Q.test(o.tags.wikidata)&&tags.wikidata!==o.tags.wikidata){r.mismatch=true;return}
     for(const k of ['wikidata','wikipedia','wikimedia_commons','start_date','building:start_date','architect','building:architect','architectural_style','building:style','operator','patron','renovated','access','name','name:en','name:tr','image','alt_name','official_name','name:ar','name:fr','name:de','old_name',
      'addr:city','addr:district','addr:suburb','addr:neighbourhood','addr:street','addr:housenumber','addr:postcode','addr:full',
-     'building:material','building:levels','capacity','heritage','historic:period','denomination','religion','wheelchair','restoration_date','founder','builder','owner','building'])if(clean(o.tags[k]))r.tags[k]=clean(o.tags[k]);
+     'building:material','building:levels','capacity','heritage','historic:period','denomination','religion','wheelchair','restoration_date','founder','owner','building','opening_date','construction_date','sponsor','architect:tr','architect:en'])if(clean(o.tags[k]))r.tags[k]=clean(o.tags[k]);
     tags={...tags,...r.tags};r.sources.push('OSM');
     if(!eligible({...p,tags}))return r
    }
   }
   const osmJob=other?Promise.resolve():osm().catch(()=>{r.errors++});
   if(!Q.test(tags.wikidata))await osmJob;
-  if(!eligible({...p,tags}))return r;
+  if(!eligible({...p,tags})||r.mismatch)return r;
+  if(r.sources.includes('OSM'))emit(r);
   const row=typeof Turkey20!=='undefined'&&Turkey20.region70(p);
   if(!tags.name&&p.n)tags.name=p.n;
   const m=other?{key,lat:p.lat,lng:p.lng,aliases:[p.n],name:p.n,city:row.area[0],cat:'',wd:''}:D.site({...p,aux:false,tags}),wp=tags.wikipedia?.match(/^([a-z]{2,3}):([^|]{1,190})$/);
   const preset=profile.known({...p,tags});
-  let id=m.wd||preset?.qid,entity,matched69;
+  let id=m.wd||(other&&Q.test(tags.wikidata)?tags.wikidata:'')||preset?.qid,entity,matched69;
   const props69={props:'claims|sitelinks|labels|aliases',languages:langs,sitefilter:'trwiki|enwiki|commonswiki|frwiki|dewiki|zhwiki|arwiki'};
   if(row)m.aliases.push(...row.aliases.filter(x=>typeof x==='string'&&x.length<110));
   m.aliases.push(...[tags.alt_name,tags.official_name,tags.old_name,tags['name:fr'],tags['name:de'],preset?.alias].filter(Boolean));

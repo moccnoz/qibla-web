@@ -16,6 +16,15 @@ const Selected67=(()=>{
  const profileLabel=()=>say('Künye','Profile','Profil','Fiche','详情','詳情');
  const missing=()=>say('Fotoğraf bulunamadı','No photo found','Kein Foto','Photo indisponible','暂无照片','暫無相片');
  const waiting=()=>say('Kaynaklar taranıyor…','Checking sources…','Quellen werden geprüft…','Recherche en cours…','正在查询…','正在查詢…');
+ function national(s){
+  if(!s?.national||s.r?.mismatch||!Live67.allowed({...s.p,tags:{...s.p.tags,...s.r?.tags}}))return;
+  const h=s.national;
+  if([s.p.tags?.wikidata,s.r?.tags?.wikidata,s.hint?.q].some(q=>q&&q!==h.q))return;
+  return h
+ }
+ function profileId(s){
+  return s.p.tags?.wikidata||Fast70.valid(s.p,s)?.q||national(s)?.q
+ }
  function view(p){
   const s=state(p),r=s?.r;
   const wiki={...p.wiki},tags={...p.tags};
@@ -25,6 +34,11 @@ const Selected67=(()=>{
    for(const [k,v] of Object.entries(h.t||{}))tags[k]||=v;
    if(h.q)tags.wikidata||=h.q;
    if(h.n)tags.alt_name||=h.n
+  }
+  const record=national(s);
+  if(record){
+   tags.wikidata||=record.q;
+   for(const [k,v] of Object.entries(record.f))wiki[k]||=v
   }
   if(r){
    for(const k in r.wiki)if(r.wiki[k])wiki[k]=r.wiki[k];
@@ -39,6 +53,7 @@ const Selected67=(()=>{
   if(pin&&!failed(pin.img)){crops19[pin.img]=pin.meta;return [pin]}
   const featured=Local71.preview(p,s);
   if(featured&&!failed(featured.img)){crops19[featured.img]=featured.meta;return [featured]}
+  if(!s?.auto)return local;
   const reviewed=Fast70.valid(p,s)?.cover||Fast70.cover72(p,s)||Fast70.cover73(p,s);
   if(reviewed&&!failed(reviewed.img)&&Evidence9.photo(reviewed.img)&&Live67.permitted(dbKey(p),reviewed,'exterior')){
    crops19[reviewed.img]=reviewed.meta;
@@ -137,7 +152,7 @@ const Selected67=(()=>{
   const cached=cache.get(id),auto=manual||read('live67',true);
   const fresh=!force&&cached&&cached.until>Date.now();
   const samples=fresh?[...(cached.samples||[])]:[];
-  const s=active={p,id,manual,ctrl:new AbortController(),r:cached?.r,auto,pending:auto&&!fresh,samples,processed:samples.length,attempts:new Set(samples.map(a=>a.o.img)),analysis:Multi77.best(samples)};
+  const s=active={p,id,manual,localPending:true,ctrl:new AbortController(),r:cached?.r,auto,pending:auto&&!fresh,samples,processed:samples.length,attempts:new Set(samples.map(a=>a.o.img)),analysis:Multi77.best(samples)};
   s.timer=setTimeout(()=>run(s),manual?0:180)
  }
  function redraw(s){
@@ -155,7 +170,7 @@ const Selected67=(()=>{
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
   if(dlg.open&&modal==='detail'&&section===1){
    const main=dlg.querySelector('.rev-main');
-   if(main){const scroll=main.scrollTop;main.innerHTML=facts(s.p);main.scrollTop=scroll;if(!s.pending)wikiRead(view(s.p))}
+   if(main){const scroll=main.scrollTop;main.innerHTML=facts(s.p);main.scrollTop=scroll;if(!s.pending&&s.auto)wikiRead(view(s.p))}
   }
   if(work?.p===s.p&&labNode.open){
    const n=work.photos.length;merge(s.p,work.photos);
@@ -165,11 +180,15 @@ const Selected67=(()=>{
  }
  async function run(s){
   if(!current(s))return;
-  if(s.auto){
-   const showHint=h=>{
+  // Same-origin inventory remains useful with third-party lookups disabled.
+  const showHint=h=>{
     if(h&&current(s)&&h!==s.hint){s.hint=h;redraw(s)}
    };
-   Fast70.load(s.p,showHint).then(showHint);
+  const local=Promise.allSettled([
+   Fast70.load(s.p,showHint).then(showHint),
+   Fast70.national(s.p).then(h=>{if(h&&current(s)){s.national=h;redraw(s)}})
+  ]).then(()=>{if(current(s)){s.localPending=false;redraw(s)}});
+  if(s.auto){
    if(s.p.unknown&&typeof Footprint66!=='undefined'&&typeof Vector14!=='undefined'){
     Footprint66.lookup(s.p,s.ctrl.signal,Vector14.buildings).then(shape=>{
      if(shape&&current(s)){cardUI();paint()}
@@ -180,9 +199,13 @@ const Selected67=(()=>{
    radar12.load().catch(()=>{}).finally(()=>{s.radar=false;if(current(s)){analyze(s);redraw(s)}});
    }
    if(!s.pending){redraw(s);street(s);return}
+   if(!s.p.tags?.wikidata)await Promise.race([local,new Promise(done=>setTimeout(done,350))]);
+   if(!current(s))return;
+   const q=profileId(s);
+   const site=q?{...s.p,tags:{...s.p.tags,wikidata:q}}:s.p;
    const signal=AbortSignal.any([s.ctrl.signal,AbortSignal.timeout(26000)]);
    try{
-    const r=await Live67.resolve(s.p,Locale52.current,signal,undefined,partial=>{
+    const r=await Live67.resolve(site,Locale52.current,signal,undefined,partial=>{
      if(!current(s))return;
      s.r=partial;s.mediaDone69=partial.mediaDone69;analyze(s);redraw(s)
     },()=>s.manual,()=>current(s)&&!!display(s.p).length);
@@ -265,7 +288,7 @@ const Selected67=(()=>{
   const s=state(p);if(!s)return '';
   const r=s.r||{},a=s.analysis;
   const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):!r.errors&&Live67.secondary(p)&&!r.tags?.wikidata&&!Fast70.valid(p,s)?.q&&!Local71.match(p)?T('Güvenilir eşleşme bulunamadı','No reliable match'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
-  const h=Fast70.valid(p,s),q=r.sources?.includes('Wikidata')?r.tags.wikidata:h?.q;
+  const h=Fast70.valid(p,s),q=r.sources?.includes('Wikidata')?r.tags.wikidata:h?.q||national(s)?.q;
   const sources=[Live67.allowed(p)?link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'):'',
    q?link('https://www.wikidata.org/wiki/'+q,'Wikidata ↗'):'',
    h?.k&&!r.keId69?link('https://kulturenvanteri.com/?p='+h.k,'Kültür Envanteri ↗'):''].filter(Boolean).join(' ');

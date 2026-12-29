@@ -2,12 +2,12 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const coords=p=>p.lat.toFixed(6)+', '+p.lng.toFixed(6);
 const auxMessage=()=>selectedPlace().unknown?T('Yapı izi olmadan bina ekseni hesaplanamaz.','No footprint to estimate a building axis.'):T('Minare kaydı. Bu yapı için ibadet yönü hesaplanmaz.','Minaret record. Prayer orientation is unavailable.');
-const statusColor=p=>p.aux?'#777b81':valid(p)?'var(--good)':'var(--bad)';
+const statusColor=p=>p.aux||!Number.isFinite(p.delta)?'#777b81':valid(p)?'var(--good)':'var(--bad)';
 const sign=p=>((p.axis-p.q+450)%180)-90;
 const where=p=>p.foreign?loc5(p):[p.d,p.tags['addr:neighbourhood'],'İstanbul'].filter(Boolean).join(', ');
 const direction=p=>p.delta<.05?T('Aynı yönde','Aligned'):sign(p)<0?T('sola','left'):T('sağa','right');
 const dbKey=p=>p.type+':'+p.id;
-const statusName=p=>valid(p)?inTol():outTol();
+const statusName=p=>p.aux||!Number.isFinite(p.delta)?T('Yön bilinmiyor','Bearing unknown'):valid(p)?inTol():outTol();
 const linePoint=(a,r)=>[r*Math.sin(a*rad),-r*Math.cos(a*rad)];
 const svgPoint=([x,y])=>x.toFixed(3)+' '+y.toFixed(3);
 function sector(p,r,detail=false){
@@ -79,21 +79,28 @@ function facts(original){
  const info81=Fast70.profile81(original,Selected67.state(original));
  const revisions=[...new Set([historical80?.id,info81?.id].filter(Boolean))];
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
- let t=p.tags,w=p.wiki,dates=time7(p),year=Selected67.state(original)?.r?.wiki?.year||dates.label,yr=year7(year),c=yr&&yr<2027?Math.ceil(yr/100):null;
+ const state=Selected67.state(original),t=p.tags,w=p.wiki,dates=time7(p);
+ const combine=(...values)=>[...new Set(values.filter(Boolean).flatMap(v=>String(v).split(' / ')))].join(' / ');
+ const year=combine(dates.label,w.year,t.construction_date),opening=combine(dates.open,w.open,t.opening_date);
+ const yr=year7(year),c=yr?Math.ceil(yr/100):null;
+ const architect=w.architect||t.architect||t['building:architect']||t[english?'architect:en':'architect:tr']||t['architect:tr']||t['architect:en']||ke?.architect;
+ const patron=w.patron||t.patron||t.founder;
+ const history=year||opening||architect||patron||ke?.patron||ke?.date||extra.book?.year||historical80?.architect||historical80?.completed||info81?.architect||info81?.completed||info81?.started||info81?.opened;
+ const notice=history?'':state?.localPending||state?.pending?T('Künye bilgileri aranıyor…','Looking up profile details…'):T('Mevcut kaynaklarda yapım tarihi, mimar veya bani bilgisi bulunamadı.','No date, architect or patron found in the available records.');
  const [city70,district70]=Turkey20.region70(p)?.area||[];
- const patron=w.patron||t.patron||t.builder||t.founder||t.sponsor;
  const rows=[
  [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Rehberdeki ad','Directory name'),directory?.name&&directory.name!==p.n&&directory.name!==t.alt_name?directory.name:null],
  [T('Yapım / kuruluş','Construction / inception'),year],
- [T('Tarih kaynağı','Date source'),live?.wiki?.year?'Wikidata':dates.ref],[T('Açılış','Opening'),Selected67.state(original)?.r?.wiki?.open||dates.open||w.open],[T('Mimar','Architect'),w.architect||t.architect||t['building:architect']||ke?.architect],
- [T('Mimar (Vikipedi)','Architect (Wikipedia)'),w.architect||t.architect||t['building:architect']||ke?.architect?null:historical80?.architect||info81?.architect],
+ [T('Tarih kaynağı','Date source'),[dates.ref,t.construction_date&&!dates.ref.includes('OSM')?'OSM':''].filter(Boolean).join(' · ')],[T('Açılış','Opening'),opening],[T('Mimar','Architect'),architect],
+ [T('Mimar (Vikipedi)','Architect (Wikipedia)'),architect?null:historical80?.architect||info81?.architect],
  [T('Tamamlanma (Vikipedi)','Completion (Wikipedia)'),historical80?.completed||info81?.completed],
  [T('İnşaat başlangıcı (Vikipedi)','Construction began (Wikipedia)'),info81?.started],
- [T('Açılış yılı (Vikipedi)','Opening year (Wikipedia)'),live?.wiki?.open||dates.open||w.open?null:info81?.opened],
+ [T('Açılış yılı (Vikipedi)','Opening year (Wikipedia)'),opening?null:info81?.opened],
  [T('Minare sayısı','Minarets'),info81?.minarets],
  [T('Kubbe sayısı','Domes'),info81?.domes],
  [T('Banisi','Patron'),patron||ke?.patron],
+ [T('Yüklenici','Builder'),t.builder],[T('Sponsor','Sponsor'),t.sponsor],
  [T('Kültür','Culture'),ke?.culture||pin?.culture||(extra.site?T('Cumhuriyet','Republic era'):'')],
  [T('Arşivdeki tarih (İstanbul Camileri I)','Archive date (İstanbul Camileri I)'),extra.book?.year],
  [T('Tarihçe','History'),extra.site?T('Mihrişah Sultan’ın Taksim Topçu Kışlası’ndaki camisinin bedeliyle Reşitpaşa’da yeniden inşa edildi.','Rebuilt in Reşitpaşa using proceeds from Mihrişah Sultan’s mosque at the Taksim Artillery Barracks.'):''],
@@ -117,12 +124,14 @@ function facts(original){
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p);
- return `${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
+ return `<div class="profile89" role="status">${notice}</div>
+ ${dataRows(rows)}
+ ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
  ${Profile69.sources(p,live)}
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}
- ${dataRows(rows)}${directory?'<p class="muted">'+T('Rehber kaynağı','Directory source')+' · Camiler.org</p>':''}${revisions.map(id=>link('https://tr.wikipedia.org/w/index.php?oldid='+id,T('Künye kaynağı · Vikipedi','Profile source · Wikipedia'),'subaction')).join('')}${Local71.notes(extra)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
+ ${directory?'<p class="muted">'+T('Rehber kaynağı','Directory source')+' · Camiler.org</p>':''}${revisions.map(id=>link('https://tr.wikipedia.org/w/index.php?oldid='+id,T('Künye kaynağı · Vikipedi','Profile source · Wikipedia'),'subaction')).join('')}${Local71.notes(extra)}<p class="muted">${T('Tarihler farklı yapım evrelerine ait olabilir. Kaynaklarda doğrulanamayan bilgiler boş bırakılır.','Dates may refer to different phases of construction. Unverified details are omitted.')}</p>
  ${wurl?`<div id="excerpt"></div>${link(wurl,T('Wikipedia’da oku','Read on Wikipedia'),'subaction')}`:''}
  ${Live67.allowed(p)?action('lookup','search',T('Ad ve kaynak ara','Look up name and sources')):Turkey20.badge(p)}<div id="resolve"></div>`
 }
@@ -241,7 +250,7 @@ function showDetail(n=0){
  <div class="rev-main">${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
- if(n===1)wikiRead(Selected67.view(p));
+ if(n===1&&Selected67.state(p)?.auto&&!Selected67.state(p)?.pending)wikiRead(Selected67.view(p));
  if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}
  if(n===5){guidePoints=[];$('#trace').onclick=traceInput;$('[data-a=acceptdraw]').disabled=true}
 }

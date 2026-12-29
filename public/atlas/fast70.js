@@ -5,7 +5,7 @@ const Fast70=(()=>{
  const key=p=>p.type[0]+p.id;
  function valid(p,s){
   const h=s?.hint,r=s?.r;
-  if(!s?.auto||!h||r?.mismatch||!Live67.eligible(p)||['no','private'].includes(r?.tags?.access))return;
+  if(!s||!h||r?.mismatch||!Live67.eligible(p)||['no','private'].includes(r?.tags?.access))return;
   if(h.q&&[p.tags?.wikidata,r?.tags?.wikidata].some(q=>q&&h.q!==q))return;
   if(h.match&&Profile69.normalized(p.n)!==h.match)return;
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
@@ -19,6 +19,13 @@ const Fast70=(()=>{
    return data
   }).catch(()=>{pending.delete(file);return {}}));
   return pending.get(file)
+ }
+ // The national file is keyed by exact OSM object, never by a mosque name.
+ async function national(p){
+  if(!Live67.allowed(p)||p.lat<35||p.lat>43||p.lng<25||p.lng>45)return;
+  const h=(await fetchIndex('profiles89.json'))[key(p)];
+  if(!h||!/^Q[1-9]\d+$/.test(h.q))return;
+  if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  async function load(p,partial){
   if(!Live67.eligible(p)||p.lat<40.75||p.lat>41.65||p.lng<27.8||p.lng>30.1)return;
@@ -88,6 +95,6 @@ const Fast70=(()=>{
   const title=({ko:'개발자',tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
   return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.guidePath())+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
  }
- return {load,valid,directory81,profile81,credit,cover72,cover73,source72}
+ return {national,load,valid,directory81,profile81,credit,cover72,cover73,source72}
 })();
 if(typeof module==='object')module.exports=Fast70;
