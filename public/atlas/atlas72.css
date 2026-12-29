@@ -39,6 +39,15 @@ body:not(.noCard) .fix76 span{display:none}
 .rev-main .facts>div{overflow-wrap:anywhere}
 .profile89{font-size:13px;line-height:1.5;color:var(--soft);margin:0 0 8px}
 .profile89:empty{display:none}
+.directions92{border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0;color:var(--ink);font-size:14px;line-height:1.45}
+.directions92 h3{font-size:16px;letter-spacing:-.03em;margin:0 0 9px}
+.directions92>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.directions92 b{font-variant-numeric:tabular-nums}
+.directions92>div>b{white-space:nowrap}
+.directions92 p{font-size:13px;color:var(--soft);margin:10px 0 0}
+.photo92{background:var(--wash67);border-color:transparent}
+.photo92 h3,.photo92 p{margin:0 0 6px}
+.photo92 .subaction{margin:10px 0 0}
 .refs91{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
 .refs91 strong,.refs91 small{width:100%;font-size:13px;line-height:1.5}
 .refs91 small{color:var(--soft);margin-top:6px}

@@ -1,0 +1,68 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+(async()=>{
+const b=await chromium.launch({});
+try{
+const page=await b.newPage({viewport:{width:390,height:844},locale:'tr-TR'});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('qible-live67','true'));
+let missing=new Set,requests=[];
+await page.route('**/*',route=>{
+ let u=new URL(route.request().url()),f=path.resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+ if(u.host==='qible.app'&&fs.existsSync(f))return route.fulfill({path:f});
+ if(u.host==='qible.app')missing.add(u.pathname);else requests.push(u.host);
+ return route.abort()
+});
+await page.goto('https://qible.app/tr/',{waitUntil:'domcontentloaded'});
+const wait=ms=>page.waitForTimeout(ms),ev=s=>page.evaluate(s);
+await wait(1150);
+const assert=require('node:assert/strict');
+const examples=fs.readdirSync('public/atlas/photos').filter(n=>/^(floor|in\d|v10-)/.test(n));
+const results=await page.evaluate(async names=>{
+ const result=[],worker=new Worker('worker14.js?v=84');
+ for(const name of names){
+  const image=new Image();image.src='photos/'+name;await image.decode();
+  const w=image.naturalWidth,h=image.naturalHeight,scale=Math.min(1,480/Math.max(w,h));
+  const c=document.createElement('canvas'),width=c.width=Math.round(w*scale),height=c.height=Math.round(h*scale);
+  const ctx=c.getContext('2d');ctx.drawImage(image,0,0,width,height);
+  const pixels=ctx.getImageData(0,0,width,height).data;
+  const pred=await new Promise((resolve,reject)=>{
+   worker.onmessage=e=>resolve(e.data);worker.onerror=reject;worker.postMessage({pixels,width,height},[pixels.buffer])
+  });
+  const o=Object.values(sourcesByIndex).flat().find(o=>o.img===image.getAttribute('src'))||{};
+  const a=Selected67.calculate(places[6],o,Live67.screen(o,pred),w,h);
+  result.push([name,pred.rows?.length,a.rows.length,a.reason,a.fit?.delta,a.slope]);
+ }
+ worker.terminate();return result
+},examples);
+console.log(JSON.stringify(results));assert(results.length>=10);assert(results.filter(r=>r[2]>=2).length>=7);
+await ev("moveTo(6);showDetail(0)");await page.waitForFunction(()=>Selected67.state(selectedPlace())?.samples?.some(a=>a.o.img==='photos/floor6-0.webp'),null,{timeout:10000});
+await wait(800);
+const scan=await ev("Selected67.state(selectedPlace()).analysis");
+assert(scan.archived&&scan.fit&&scan.rows.length>=2&&!('axis' in scan.fit));
+assert(await ev("!archiveFor(selectedPlace()).length&&resultFor(selectedPlace()).axis===null"));
+console.log(await ev('[dlg.innerText,Selected67.state(selectedPlace())?.samples.map(a=>[a.o.img,a.rows.length,a.reason])]'));
+const shot=async name=>{if(process.env.PREVIEW92)await page.screenshot({path:process.env.PREVIEW92+name+'.png'})};
+await ev('dlg.querySelector(".directions92").scrollIntoView({block:"center"})');await shot('analysis');
+await page.locator('#auto92 [data-a=preview67]').click({timeout:2000});await wait(1200);
+console.log(await ev('labNode.innerText.slice(0,920)'));await shot('lab');
+assert(await ev("!document.querySelector('#bearing').value&&document.querySelector('#saveLab').disabled&&work.result&&resultFor(work.p).axis===null"));
+await page.locator('[data-key="confirmed"]').check();
+assert(await page.locator('#saveLab').isDisabled());
+await page.locator('[data-a="lab-mode:1"]').click();
+await page.locator('#direct').fill('241.6');
+await page.locator('#bound').fill('2');
+await page.locator('[data-key="date"]').fill('2025-08-01');
+await page.locator('[data-key="row"]').check();
+await page.locator('[data-key="confirmed"]').check();
+await page.locator('#saveLab').click({timeout:2500});
+assert(await ev("Math.abs(resultFor(work.p).axis-151.6)<.01&&Math.abs(work.p.axis-138.2)<.2"));
+await ev("closeLab()");await wait(350);await ev("showDetail(0);dlg.querySelector('.directions92').scrollIntoView({block:'center'})");
+console.log('field test',await ev("dlg.querySelector('.directions92').innerText"));
+assert(await ev("dlg.querySelector('.directions92').innerText.includes('151,6°')"));
+await shot('field');
+await page.setViewportSize({width:1366,height:860});
+await wait(300);
+assert(await ev("dlg.scrollWidth<=dlg.clientWidth+1"));
+console.log(errors, [...missing].slice(0,8));
+assert.equal(errors.length,0);
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

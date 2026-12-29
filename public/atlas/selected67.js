@@ -135,7 +135,8 @@ const Selected67=(()=>{
   }
  }
  function candidates(p){
-  const photos=[...(p.interior||[])];
+  const localIndex=typeof sourcesByIndex==='undefined'?-1:places.indexOf(p);
+  const photos=[...(localIndex>=0?sourcesByIndex[localIndex]||[]:[]),...(p.interior||[])];
   Media55.merge(p,photos);if(typeof Auto56!=='undefined')Auto56.merge(p,photos);merge(p,photos);
   for(const o of feed9.rows(p))if(!photos.some(a=>a.hash===o.hash||a.url===o.url))photos.push(o);
   return Multi77.unique(photos.filter(o=>o?.img&&!o.check56&&!failed(o.img)&&(!o.key||o.key===dbKey(p))&&Live67.permitted(dbKey(p),o,'interior')).sort((a,b)=>score(b)-score(a)))
@@ -175,6 +176,10 @@ const Selected67=(()=>{
   if(changed72||(prev!==next&&((!next&&prev)||crops19[next])&&!card.querySelector('[data-origin67]'))||(!s.pending&&s.p.unknown&&!s.updated)){s.updated=true;cardUI()}
   const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=placeholder(s.p);
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
+  if(dlg.open&&modal==='detail'&&section===0){
+   const node=dlg.querySelector('#auto92'),html=auto92(s);
+   if(node&&node.innerHTML!==html)node.innerHTML=html
+  }
   if(dlg.open&&modal==='detail'&&section===1){
    const main=dlg.querySelector('.rev-main');
    if(main){const scroll=main.scrollTop;main.innerHTML=facts(s.p);main.scrollTop=scroll;if(!s.pending&&s.auto)wikiRead(view(s.p))}
@@ -232,20 +237,8 @@ const Selected67=(()=>{
    analyze(s);redraw(s);street(s)
   }else redraw(s)
  }
- // Only a photograph with lens metadata and three reference lines can yield
- // a conditional ground-plane estimate. It never enters saved measurements.
  function calculate(p,o,pred,w,h){
-  const rows=pred.rows||[],x=pred.x;
-  const slopes=rows.map(([a,b,c,d])=>Optics.ax(Math.atan2((d-b)*h,(c-a)*w)*180/Math.PI)).filter(Number.isFinite);
-  const result={o,rows,x,slope:slopes.length?Optics.med(slopes):null};
-  if(!p.aux&&Multi77.repeated(rows)&&Number.isFinite(p.axis)&&o.f>=12&&o.f<=250&&pred.refs?.length===3&&rows.length>=2){
-   try{
-    const lines=[...pred.refs,...rows].map(l=>l.map((v,i)=>v*(i%2?h:w)));
-    const estimate=Optics.solve({w,h,f:o.f,ref:Optics.wrap(baseBearing(p)),err:3,lines});
-    if(!estimate.unstable&&estimate.uncertainty<=12)result.fit=estimate
-   }catch{}
-  }
-  return result
+  return {o,...Multi77.inspect(pred,w,h,o.f)}
  }
  async function analyze(s){
   if(!Live67.allowed(s.p)||!current(s)||s.computing||s.attempts.size>=(s.manual?4:globalThis.navigator?.connection?.saveData?1:3))return;
@@ -282,7 +275,16 @@ const Selected67=(()=>{
    if(o.probe16?.lines?.length)pred={...pred,x:o.probe16.x,rows:o.probe16.lines};
    else if(o.probe16?.x!=null)pred={...pred,x:o.probe16.x};
    s.processed=(s.processed||0)+1;
+   // Use the same archived annotations as the lab only on an exact hash.
+   let archived=false;
+   if(o.hash&&o.img.startsWith('photos/')&&typeof inspection10!=='undefined'){
+    await Promise.race([inspection10.read().catch(()=>{}),stop]);
+    if(!current(s)||signal.aborted)return;
+    const saved=inspection10.photoData(o);
+    if(saved?.hash===o.hash){pred=saved;archived=true}
+   }
    const a=calculate(s.p,o,Live67.screen(o,pred),w,h);
+   a.archived=archived;
    a.signature=signature;s.samples.push(a);s.analysis=Multi77.best(s.samples);
    if(cache.has(s.id)&&!s.pending)cache.get(s.id).samples=[...s.samples]
   }catch{if(current(s))s.analysisError=true}
@@ -306,9 +308,9 @@ const Selected67=(()=>{
   (r.open68?'<p>'+link(r.open68.url,'Openverse · Flickr · '+T('Fotoğraf adayı','Photo candidate')+' ↗')+'</p>':'')+
   (Live67.allowed(p)&&!a?.rows?.length?Process68.trigger():'')+
   (a?'<div class="model67"><b>'+T('Otomatik ön analiz','Automatic preview')+'</b><p>'+Multi77.summary(s.samples,Locale52.current)+'</p><p>'+
-   (a.rows.length?(Multi77.repeated(a.rows)?T('Tekrarlanan saf izleri','Repeated row cues'):T('İncelenecek çizgi','Line for review'))+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
+   (a.rows.length?(a.rows.length>=2?T('Tekrarlanan saf izleri','Repeated row cues'):T('İncelenecek çizgi','Line for review'))+' · '+a.rows.length+' · '+T('Fotoğraftaki eğim','Image slope')+' '+signed(a.slope):T('Saf izi bulunamadı','No row cue'))+
    (a.x!=null?' · '+T('Mihrap adayı','Mihrab candidate'):'')+'</p>'+
-   (a.fit?'<p>'+T('Ön duvar bina eksenine uyarsa tahmini saf yönü','Estimated bearing if the front wall follows the building axis')+' '+format(a.fit.axis)+' ±'+format(a.fit.uncertainty)+'</p>':'')+
+   '<p>'+Multi77.describe(a)+'</p>'+
    '<small>'+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.')+'</small>'+link(a.o.url,esc(a.o.by||'Commons')+' · '+esc(a.o.license)+' ↗')+(!p.aux&&!p.unknown?(s.samples.length>1?'<div class="frames77">'+s.samples.map((frame,i)=>el('preview67:'+i,
     '<span>'+ic('scan',16)+' '+(i+1)+'</span><span>'+esc([frame.rows.length?T('Saf izi','Row cues')+' · '+frame.rows.length:'',frame.x!=null?T('Mihrap adayı','Possible mihrab'):''].filter(Boolean).join(' / ')||T('İz bulunamadı','No cues'))+'</span>'+ic('next',16),'frame77')).join('')+'</div>':el('preview67',labName()+' ↗','subaction')):'')+'</div>':
    '<p class="muted">'+(s.computing?waiting():s.analysisError?T('Görüntü analizi açılamadı','Image analysis unavailable'):T('İç mekan kanıtı bekleniyor','Interior evidence pending'))+'</p>')

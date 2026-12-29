@@ -4,7 +4,7 @@ paths.back='M10 5l-7 7 7 7M3 12h18';
 paths.next='M5 12h14M13 6l6 6-6 6';
 paths.photo='M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 8h.1';
 const safDB=read('saf-3',{}),archiveFor=p=>safDB[dbKey(p)]||[];
-const baseBearing=p=>p.q+Optics.ax(p.baseAxis-p.q);
+const baseBearing=p=>Number.isFinite(p.baseAxis)?p.q+Optics.ax(p.baseAxis-p.q):null;
 const stateLabel=k=>({
  empty:T('Kanıt bekleniyor','Awaiting evidence'),unknown:T('Doğrulama gerekli','Check required'),inside:inTol(),outside:outTol(),boundary:T('Sınırda','Near threshold'),conflict:T('Çelişkili ölçümler','Conflicting readings')
 })[k];
@@ -14,13 +14,6 @@ const resultFor=(p,t=tol)=>Optics.combine(archiveFor(p).map(Optics.check22),p.q,
 const signed=x=>(x<-.05?'−':x>.05?'+':'')+format(Math.abs(x));
 const labNode=$('#lab');
 const trial=[[141,60,77,484],[791,5,858,437],[49,547,368,510],[5,594,554,509],[32,634,610,526],[360,636,694,550]];
-let archiveEstimate6=null;
-function historic6(p){
- if(p!==places[6]||archiveFor(p).length)return null;
- const ref=+baseBearing(p).toFixed(2);
- if(archiveEstimate6?.ref!==ref)archiveEstimate6={ref,...Optics.solve({lines:trial,w:960,h:639,f:17,ref,err:3})};
- return archiveEstimate6.unstable?null:archiveEstimate6
-}
 let work=null;
 const lb=(id,body,cls='',title='')=>el('lab-'+id,body,cls,title);
 const lbl=(s,t)=>`<label>${s}${t}</label>`;
@@ -35,7 +28,7 @@ function startLab(p,initialMode=0,hash55=''){
  if(typeof Media55!=='undefined')Media55.merge(p,photos);
  if(typeof Auto56!=='undefined')Auto56.merge(p,photos);
  if(typeof Selected67!=='undefined')Selected67.merge(p,photos);
- work={p,photos,index:-1,mode:0,lines:[],which:0,local:[],tmp:null,dirty:false,ref:+baseBearing(p).toFixed(2),err:3};
+ work={p,photos,index:-1,mode:0,lines:[],which:0,local:[],tmp:null,dirty:false,ref:'',err:3};
  const prior=read('commons5',{})[dbKey(p)];
  if(prior&&Date.now()-prior.at<86400000)for(const x of prior.rows||[]){
  if(!photos.some(o=>o.url===x.url)&&Evidence9.photo(String(x.img).split('?')[0]))photos.push(x)
@@ -48,7 +41,7 @@ function startLab(p,initialMode=0,hash55=''){
 }
 function pickPhoto(index,redraw=true){
  const o=work.photos[index],sample=o.img==='photos/floor6-0.webp';
- Object.assign(work,{index,sample,niche16:false,pred10:null,assisted11:false,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:+baseBearing(work.p).toFixed(2),err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
+ Object.assign(work,{index,sample,niche16:false,pred10:null,assisted11:false,autoWall10:null,show10:false,lines:sample?trial.map(l=>l.slice()):[],which:sample?3:0,tmp:null,undo:null,w:0,h:0,mode:0,zoom:false,f:o.f||'',side:false,flip:false,confirmed:false,ref:'',err:3,source:o.url||'',date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',direct:'',error:'',note:''});
  work.changed=false;if(redraw)renderLab()
 }
 function renderLab(){
@@ -78,7 +71,7 @@ function renderLab(){
  const upload=$('#fromdevice');if(upload)upload.onchange=()=>loadLocal(upload.files[0]);
  labNode.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>{
   work[i.dataset.key]=i.type==='checkbox'?i.checked:i.type==='number'&&i.value!==''?Number(i.value):i.value;
-  if(!['confirmed','niche16','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(['f','side'].includes(i.dataset.key))inspection10.render()}
+  if(!['confirmed','niche16','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(i.dataset.key==='side'){renderLab();return}if(i.dataset.key==='f')inspection10.render()}
   recalc()
  });
  recalc();
@@ -111,13 +104,13 @@ function bindInput(html,key){return html.replace('<input',`<input data-key="${ke
 function check(key,s){return `<label class="lab-check"><input type="checkbox" data-key="${key}" ${work[key]?'checked':''}>${s}</label>`}
 function photoInputs(){
  const w=work;
- return `<div class="lab-fields">${bindInput(field(T('Odak · 35 mm eşd.','35 mm equiv.'),'focal',w.f,12,250,'mm'),'f')}${bindInput(field(T('Bina yönü °','Bearing °'),'bearing',w.ref,0,359.99),'ref')}${bindInput(field(T('Yön hatası ±°','Error ±°'),'bound',w.err,.1,90),'err')}</div>
- <div class="tip">${T('Bina yönü başlangıçta harita tahminidir. ±3° örnek hata payını ve 35 mm eşdeğerini kaynağa göre düzenle.','Initial bearing comes from the map. Set the assumed ±3° error and 35 mm equivalent from the source.')}</div>
+ return `<div class="lab-fields">${bindInput(field(T('Odak · 35 mm eşd.','35 mm equiv.'),'focal',w.f,12,250,'mm'),'f')}${bindInput(field(T('Bağımsız yön °','True bearing °'),'bearing',w.ref,0,359.99),'ref')}${bindInput(field(T('Yön hatası ±°','Error ±°'),'bound',w.err,.1,90),'err')}</div>
+ <div class="tip">${T('Yön boşken yalnızca saf ile duvar arasındaki açı hesaplanır. Coğrafi yön için mihrap duvarına dik yönü gerçek kuzeyden ölçüp hata payını gir.','Leave bearing blank for a relative angle. For a geographic result, independently measure the front wall normal from true north and enter its uncertainty.')}</div>
  ${check('side',T('Referans kenarı yan duvarda','Reference is on the side wall'))}${check('flip',T('Mihrap karşı yönde · 180°','Reverse facing · 180°'))}`
 }
 function commonInputs(){
  const w=work;return `<div class="lab-fields pair">${lbl(T('Çekim / ölçüm','Observed'),`<input data-key="date" type="date" value="${esc(w.date||'')}">`)}${lbl(T('Kaynak','Source'),`<input data-key="source" type="url" value="${esc(w.source||'')}" placeholder="https://…">`)}</div>
- ${w.mode===0&&!w.side?check('niche16',T('Mavi çizgi mihrap duvarında. Duvara dik yönü haritadan bağımsız kontrol edip bina yönü alanına girdim.','The blue line marks the mihrab wall. I independently verified its normal and entered the bearing.')):''}
+ ${w.mode===0?check('niche16',w.side?T('Yan duvara paralel ibadet yönünü bağımsız olarak ölçtüm.','I independently measured the facing parallel to the side wall.'):T('Mihrap duvarına dik yönü bina tahmininden bağımsız ölçtüm.','I measured the wall normal independently of the footprint.')):''}
  ${check('confirmed',T('Yapıyı, kuzey referansını ve mihrabın hangi tarafta olduğunu kontrol ettim.','I checked the site, true north and direction of the mihrab.'))}
  <button class="primary" id="saveLab" data-a="lab-save">${ic('bookmark',17)}${T('Ölçümü kaydet','Save reading')}</button><div id="save-message" role="status"></div>`
 }
@@ -131,14 +124,14 @@ function directView(){
 function recordsView(p){
  let list=archiveFor(p);
  return `<div class="reader"><h3>${T('İç mekan kayıtları','Interior readings')}</h3><p>${T('Kayıtlar bu tarayıcıda tutulur. Farklı tarihlerdeki halı düzenleri değişmiş olabilir.','Records are local. Carpet layouts can change over time.')}</p>
- ${confidence11(p)}${seriesView22(p)}${compareView16(p)}${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${format(r.axis)} ± ${format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
+ ${confidence11(p)}${seriesView22(p)}${compareView16(p)}${list.length?list.map((r,i)=>`<div class="obsrow"><div><strong>${Optics.check22(r).relative92?T('Bağımsız yön eksik','No independent bearing'):format(r.axis)+' ± '+format(r.uncertainty)}</strong><small>${esc(r.date)} · ${r.frame!=null?T('Video','Video')+' · '+Number(r.frame).toFixed(2)+' s':r.lines?T('Fotoğraf','Photo'):T('Saha','Field')} ${link(r.source||'',T('Kaynak ↗','Source ↗'))}</small><small>${esc(r.note||r.title||'')}</small></div>${lb('delete:'+i,ic('x',17),'',T('Ölçümü kaldır','Remove reading'))}</div>`).join(''):`<p>${T('Henüz bir ölçüm kaydetmedin.','No readings saved yet.')}</p>`}
  ${lb('mode:0',ic('plus',17)+T('Fotoğrafı incele','Measure photo'),'subaction')}${lb('mode:1',ic('compass',17)+T('Ölçüm gir','Field reading'),'subaction')}</div>`
 }
 
 
 function methodInfo(){
  return `<details class="explain"><summary>${T('Nasıl hesaplanıyor?','How it works')}</summary>
- <p>${T('İki düşeyin kaçış noktası ile 35 mm eşdeğerinden zemin normali tahmin edilir. Her çizginin kamera düzlemi bu normale dik zeminle kesiştirilir. Duvarla saf arasındaki düzeltilmiş fark, kuzeye göre bina yönüne eklenir. Saf çizgisi iki yönlüdür. Hangi yöne bakıldığını mihrap belirler.','Two verticals and a 35 mm equivalent focal length define the floor normal. Intersecting each viewing plane with the floor gives its direction. The row-to-wall rotation adjusts the building bearing. Use the mihrab to resolve the 180° ambiguity.')}</p>
+ <p>${T('İki düşeyin kaçış noktası ile 35 mm eşdeğerinden zemin normali tahmin edilir. Her çizginin kamera düzlemi bu normale dik zeminle kesiştirilir. Saf ile duvar arasındaki düzeltilmiş fark, bağımsız ölçülen referans yönüne eklenir. Saf çizgisi iki yönlüdür. Hangi yöne bakıldığını mihrap belirler.','Two verticals and a 35 mm equivalent focal length define the floor normal. Intersecting each viewing plane with the floor gives its direction. The row-to-wall rotation adjusts the independently measured reference bearing. Use the mihrab to resolve the 180° ambiguity.')}</p>
  <p>${T('Düz lens, merkezde optik eksen, yatay zemin ve bina ekseniyle uyumlu bir duvar varsayılır. Kırpılmış, panoramik, balık gözü veya perspektifi düzeltilmiş fotoğraflar uygun olmayabilir. Çizgiler kullanıcı tarafından işaretlenir.','Assumes a rectilinear lens, centered principal point, level floor and an aligned reference wall. Avoid cropped, panoramic, fisheye or perspective-corrected images. Mark lines by hand.')}</p>
  <p>${T('Safların ortancası kullanılır. 480 denemede uç noktalar ±%0,3 (en az 1,5 px), görüntü merkezi ±%1 ve odak ±%5 oynatılır. En büyük deneysel değişim, saflar arası en büyük fark ve referans hatası toplanır. Bu bir duyarlılık deneyi, istatistiksel güven düzeyi vermez.','Uses the median row rotation. 480 tests perturb endpoints by ±0.3% (at least 1.5 px), center by ±1% and focus by ±5%. The largest observed change, row spread and reference error are added. This sensitivity range has no statistical confidence level.')}</p>
  <p>${T('Kayıtlarda her kaynağın aralığı korunur. Aralıklar ayrışırsa karar durdurulur. ±','Across saved sources we keep the full range. Disjoint ranges suspend classification. ±')}${tol}° ${T('eşiği uygulama tercihidir. Tarihli bir ölçüm bugünkü düzeni kanıtlamaz.','is a display setting. A dated photo cannot establish today’s layout.')}</p>
@@ -170,7 +163,7 @@ function dialView(p,axis){
  const ray=(a,l,c,style='')=>`<path d="M0 0 L${m(a,l)}" stroke="${c}" stroke-width="2" stroke-linecap="round" ${style}/>`;
  const ticks=Array.from({length:37},(_,i)=>`<path d="M${m(q+i*5-90,81)} L${m(q+i*5-90,i%3?85:90)}" stroke="currentColor" opacity=".42"/>`).join('');
  return `<svg class="meter" viewBox="${axis!=null&&Math.abs(Optics.diff(axis,q))>108?'-151 -115 302 201':'-151 -115 302 146'}" aria-hidden="true">${ticks}<path d="M${m(q-tol,77)} A77 77 0 0 1 ${m(q+tol,77)} L0 0Z" fill="currentColor" opacity=".055"/><path d="M-94 0H94" stroke="currentColor" opacity=".14"/>
- ${ray(q,97,'currentColor')}<path d="M0 -104L5 -94H-5Z" fill="currentColor"/>${ray(b,78,'var(--blue)','stroke-dasharray="4 4"')}
+ ${ray(q,97,'currentColor')}<path d="M0 -104L5 -94H-5Z" fill="currentColor"/>${b==null?'':ray(b,78,'var(--blue)','stroke-dasharray="4 4"')}
  ${axis==null?'':ray(axis,70,'#fc5b43','opacity=".98"')+`<circle transform="translate(${m(axis,70)})" r="4" fill="#fc5b43"/>`}
  <circle r="4" fill="currentColor" stroke="var(--light)" stroke-width="2"/></svg>`
 }
@@ -181,21 +174,22 @@ function recalc(){
   if(w.tmp||w.lines.length<4||w.which>=w.lines.length)issue=T('İki düşey, bir duvar ve en az bir saf çiz.','Mark two verticals, a wall and a row.');
   else if(w.lines[2]===w.autoWall10)issue=T('Mavi çizgiyi kontrol et. Duvarı seç ve mihrap duvarına paralel iki noktayı işaretle.','Check the blue line. Select Wall and mark two points parallel to the mihrab wall.');
   else if(!w.f)issue=T('35 mm eşdeğer odak uzaklığı gerekli.','35 mm equivalent focal length required.');
-  else if(w.w)try{a=Optics.solve(w)}catch(e){issue=({input:T('Odak 12–250 mm, yön 0–360° ve hata 0,1–90° olmalı.','Check lens, bearing and error.'),length:T('Daha uzun çizgiler seç.','Use longer lines.'),vertical:T('İki ayrı düşey kenar seç.','Choose distinct vertical edges.')})[e.message]||T('Perspektif çözülemedi. Çizgileri kontrol et.','Unstable geometry. Check lines.')}
+  else if(w.w)try{const input={...w,ref:w.ref===''?0:w.ref};a=Optics.solve(input);if(!Optics.plan(input))a={...a,unstable:true}}catch(e){issue=({input:T('Odak 12–250 mm, yön 0–360° ve hata 0,1–90° olmalı.','Check lens, bearing and error.'),length:T('Daha uzun çizgiler seç.','Use longer lines.'),vertical:T('İki ayrı düşey kenar seç.','Choose distinct vertical edges.')})[e.message]||T('Perspektif çözülemedi. Çizgileri kontrol et.','Unstable geometry. Check lines.')}
  }else if(w.mode===1){
   if(Number.isFinite(w.direct)&&w.direct>=0&&w.direct<360&&w.directErr>=.1&&w.directErr<=90)a={axis:Optics.wrap(w.direct-(w.row?90:0)+(w.flip?180:0)),uncertainty:w.directErr};
   else issue=T('Açı ve ölçüm hata payını gir.','Enter a reading and its uncertainty.')
  }
  w.result=a;
- const e=w.mode===2?resultFor(p):Optics.evaluate(a?[{...a,confirmed:w.confirmed||(w.mode===0&&w.sample&&!w.changed)}]:[],p.q,tol);
- const axis=e.kind==='conflict'?null:e.axis;
+ const relative=w.mode===0&&a&&(!w.niche16||!Number.isFinite(w.ref));
+ const e=w.mode===2?resultFor(p):relative?{kind:'unknown'}:Optics.evaluate(a?[{...a,confirmed:w.confirmed}]:[],p.q,tol);
+ const axis=e.kind==='conflict'||e.kind==='unknown'?null:e.axis;
  const cells=[[T('Kıble','Qibla'),p.q],[T('Dış eksen','Exterior'),baseBearing(p)],[T('İç yön','Interior'),axis]];
  $('#outcome').innerHTML=`<div class="lab-meter">${dialView(p,axis)}
  <div class="lab-headings">${cells.map(([s,v])=>`<div><small>${s}</small><strong>${v==null?'—':format(v)}</strong></div>`).join('')}</div></div>
  <div class="verdict ${e.kind}"><b>${stateLabel(e.kind)}</b><span>±${tol}°</span></div>
  ${axis!=null?`<div class="reading"><span>${T('İç yönün kıbleden sapması','Interior deviation')}</span><strong>${format(e.gap)}</strong></div>
  <div class="reading"><span>${T('Sapma aralığı','Deviation range')}</span><b>${format(e.low)} – ${format(e.high)}</b></div>
- <div class="reading"><span>${T('İç yön − dış eksen','Inside − outside')}</span><b>${signed(Optics.diff(axis,baseBearing(p)))}</b></div>`:''}
+ <div class="reading"><span>${T('İç yön − dış eksen','Inside − outside')}</span><b>${Number.isFinite(p.baseAxis)?signed(Optics.ax(axis-p.baseAxis)):'—'}</b></div>`:''}
  ${a?.values?`<div class="tip">${T('Duvara göre saf farkları','Rows vs. wall')} · ${a.values.map(signed).join(' / ')}<br>${T('Duyarlılık','Sensitivity')} ±${format(a.uncertainty)} · 480 ${T('deneme','trials')}</div>`:''}
  ${a?.values? `<div class="tip"><b>${T('Zemin · üstten görünüm','Floor · overhead view')}</b>
  <canvas id="plane14" width="540" height="238" style="width:100%;border-radius:12px;margin:8px 0" aria-label="${T('Mavi referans, mercan saf çizgileri','Blue reference, coral rows')}"></canvas>
@@ -203,9 +197,9 @@ function recalc(){
  ${w.mode===0&&w.sample?`<div class="tip sample">${T('2008 arşiv fotoğrafı. Mihrap önündeki basamağın duvara paralel olduğu varsayıldı. Güncel saha doğrulaması gerekir.','2008 archive photo with preset lines and a map reference. Current field verification is needed.')}</div>`:''}
  ${issue?`<div class="tip">${issue}</div>`:''}`;
  if(a?.values)floorPlan14(w);
- const quick=$('#quickRead');if(quick)quick.innerHTML=axis==null?'':`<div class="verdict ${e.kind}"><b>${stateLabel(e.kind)}</b><span>${T('İç yön','Interior')} ${format(axis)} · ${diffLabel()} ${format(e.gap)}</span></div>`;
- const save=$('#saveLab');if(save)save.disabled=!a||!w.confirmed||!!a.unstable;
- const msg=$('#save-message');if(msg)msg.textContent=a?.unstable?T('Çizgi uyumu yetersiz. Referansları kontrol et.','Unstable fit. Recheck lines.'):'';
+ const quick=$('#quickRead');if(quick)quick.innerHTML=relative&&!a.unstable?'<div class="tip">'+(w.sample&&!w.changed?T('Örnek çizimler','Preset lines'):T('Seçili çizimler','Current marks'))+' · '+T('Saf − duvar','Row vs. wall')+' '+signed(a.delta)+' · '+T('Kuzey referansı yok','No north reference')+'</div>':axis==null?'':`<div class="verdict ${e.kind}"><b>${stateLabel(e.kind)}</b><span>${T('İç yön','Interior')} ${format(axis)} · ${diffLabel()} ${format(e.gap)}</span></div>`;
+ const save=$('#saveLab');if(save)save.disabled=!a||!w.confirmed||!!a.unstable||!!relative;
+ const msg=$('#save-message');if(msg)msg.textContent=relative?T('Yalnızca göreli açı. Kayıt için bağımsız yön gerekli.','Relative only. An independent bearing is required to save.'):a?.unstable?T('Çizgi uyumu yetersiz. Referansları kontrol et.','Unstable fit. Recheck lines.'):'';
 }
 function persistLab(list){
  const p=work.p,candidate={...safDB,[dbKey(p)]:list};
@@ -214,12 +208,12 @@ function persistLab(list){
 }
 function saveReading(){
  const w=work,o=w.photos[w.index],a=w.result;
- if(!w.confirmed||!a||a.unstable||w.mode===0&&w.lines[2]===w.autoWall10)return;
+ if(!w.confirmed||!a||a.unstable||w.mode===0&&(!w.niche16||!Number.isFinite(w.ref)||w.lines[2]===w.autoWall10))return;
  const msg=t=>$('#save-message').textContent=t;
  if(!w.date||w.date>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}))return msg(T('Geçerli bir çekim veya ölçüm tarihi gir.','Enter a valid observation date.'));
  if(w.source&&!validUrl(w.source))return msg(T('Kaynak adresini kontrol et.','Check source URL.'));
  const source=validUrl(w.source),item={...a,confirmed:true,date:w.date,source,note:w.note||'',flip:w.flip,ts:Date.now(),reference:baseBearing(w.p)};
- if(w.mode===0)Object.assign(item,{niche16:!!w.niche16&&!w.side,lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url,assisted:!!w.assisted11});
+ if(w.mode===0)Object.assign(item,{north92:true,niche16:!!w.niche16&&!w.side,lines:w.lines.map(l=>l.slice()),w:w.w,h:w.h,f:w.f,ref:w.ref,err:w.err,side:w.side,title:photoTitle(o),frame:o.frame,video:o.video,hash:o.hash,credit:o.by,license:o.license,original:o.url,assisted:!!w.assisted11});
  else Object.assign(item,{direct:w.direct,row:!!w.row});
  const list=archiveFor(w.p);
  if(list.some(s=>item.hash&&item.hash===s.hash||item.video&&item.video===s.video||item.original&&item.original===s.original||item.lines&&s.lines&&source&&(canonical(source)||source)===(canonical(s.source)||s.source)||item.date===s.date&&item.axis===s.axis&&source===s.source))return msg(T('Bu kaynak zaten kayıtlı. Yenilemek için önce eski kaydı kaldır.','Already recorded. Remove the previous entry to replace it.'));
@@ -389,7 +383,7 @@ function interiorMark(p,r){
  return `<g transform="rotate(${e.axis})"><path d="M0 0V${-r*.83}" stroke="var(--paper)" stroke-width="5"/><path d="M0 0V${-r*.83}" stroke="${c}" stroke-width="2.8"/><rect x="-5" y="${-r*.83-5}" width="10" height="10" rx="2" fill="${c}" stroke="var(--paper)" stroke-width="1.6"/></g>`
 }
 function clearConfirm(){
- work.niche16=false;const n=labNode.querySelector('[data-key=niche16]');if(n){n.checked=false;n.disabled=!!work.side}
+ work.niche16=false;const n=labNode.querySelector('[data-key=niche16]');if(n){n.checked=false;n.disabled=false}
  work.confirmed=false;const c=labNode.querySelector('[data-key=confirmed]');if(c)c.checked=false
 }
 function zoomPhoto(){
@@ -407,6 +401,7 @@ function confidence11(p){
  const r=resultFor(p);
  const reasons={
   empty:T('İki ayrı çekim gününden ölçüm ekle veya sahadaki yönü kaydet.','Add measurements from two days or a field reading.'),
+  reference:T('Eski fotoğrafta bağımsız yön doğrulanmamış.','Legacy photo lacks an independent bearing.'),
   single:T('İkinci bir çekim gününden ölçüm bekleniyor.','Waiting for a reading from a second day.'),
   invalid:T('Ölçü değerlerini kontrol et.','Check the readings.'),
   unverified:T('Çekim tarihi, yön veya kararlılık kontrolü gerekli.','Verify date, direction and stability.'),

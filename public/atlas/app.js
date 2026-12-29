@@ -41,7 +41,7 @@ const rad=Math.PI/180, position=(x,y)=>[screenX+(x-cx)*S,screenY+(y-cy)*S];
 function calc(p){
  const a=p.lat*rad,b=21.4225*rad,l=(39.8262-p.lng)*rad;
  p.q=(Math.atan2(Math.sin(l)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(l))/rad+360)%360;
- p.delta=Math.abs((p.q-p.axis+270)%180-90);
+ p.delta=Number.isFinite(p.axis)?Math.abs(Optics.ax(p.axis-p.q)):null;
  p.km=Math.round(6371*Math.acos(Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos(l)));
 }
 const valid=p=>!p.aux&&Number.isFinite(p.delta)&&p.delta<=tol, title=p=>Locale52.label(p), selectedPlace=()=>places[selected],inTol=()=>T('Tolerans içinde','In tolerance'),outTol=()=>T('Tolerans dışında','Out of tolerance');
@@ -190,11 +190,11 @@ function cardUI(){
  const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
  card.innerHTML=`<div class="cover">${source72||`<button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>`}${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
  <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${el('tab:1',ic('building',15)+Selected67.profileLabel(),'route67')}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
- ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux?'<div class="muted">'+auxMessage()+'</div>':`<div class="stats">
+ ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux||!Number.isFinite(p.axis)?'<div class="muted">'+(p.aux?auxMessage():T('Bina ekseni bilinmiyor','Building axis unavailable'))+'</div>':`<div class="stats">
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>
- <div class="metric"><div class="statname">${ic('angle',19)}${diffLabel()}</div><div class="tags"><span class="inside ${ok?'':'out'}">${ok?ic('ok',14):''}${ok?inTol():outTol()}</span><strong class="delta ${ok?'':'out'}">${format(p.delta)}</strong></div></div></div>
- <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${diffLabel()} ${format(p.delta)}</strong></div>`}${summaryLine(p)}${typeof Trust33==='undefined'?'':Trust33.badge(p)}${small()?'':actions}</div>${small()?actions:''}`;
+ <div class="metric"><div class="statname">${ic('angle',19)}${T('Bina ekseni farkı','Building offset')}</div><div class="tags"><span class="inside ${ok?'':'out'}">${ok?ic('ok',14):''}${ok?inTol():outTol()}</span><strong class="delta ${ok?'':'out'}">${format(p.delta)}</strong></div></div></div>
+ <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${T('Bina farkı','Building gap')} ${format(p.delta)}</strong></div>`}${summaryLine(p)}${typeof Trust33==='undefined'?'':Trust33.badge(p)}${small()?'':actions}</div>${small()?actions:''}`;
  Covers19.update();
 }
 let flyFrame=0;

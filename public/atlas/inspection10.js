@@ -120,7 +120,7 @@ function compareRows13(current){
   const x=(r.x??r.x13)*w;
   const path=(d,c,t,dash='')=>`<path d="${d}" fill="none" stroke="#100a1a88" stroke-width="${u*(t+2)}" ${dash}/><path d="${d}" fill="none" stroke="${c}" stroke-width="${u*t}" ${dash}/>`;
   const extra23=r.show23?(r.suggestions23||[]).map(([a,b,c,d])=>path(`M${a*w} ${b*h}L${c*w} ${d*h}`,'#ffd66b',2,`stroke-dasharray="${3*u} ${4*u}"`)).join(''):'';
-  const row=r.rows.map(([a,b,c,d],i)=>path(`M${a*w} ${b*h}L${c*w} ${d*h}`,'#ffcf55',i?1.8:3,i?`stroke-dasharray="${5*u} ${3*u}"`:'')).join('');
+  const row=Multi77.family(r.rows,w,h).map(([a,b,c,d],i)=>path(`M${a*w} ${b*h}L${c*w} ${d*h}`,'#ffcf55',i?1.8:3,i?`stroke-dasharray="${5*u} ${3*u}"`:'')).join('');
   return `<g pointer-events="none">${regions(r,w,h)}${row}${extra23}${r.hint41&&r.show41?`<rect x="${(r.hint41.x-.105)*w}" y="${(r.hint41.y-.155)*h}" width="${.21*w}" height="${.31*h}" rx="${7*u}" fill="#a78bfa20" stroke="#ad86ff" stroke-width="${2.5*u}" stroke-dasharray="${6*u} ${3*u}"/>`:""}${r.reviewing&&r.reviewX!=null?path(`M${w*r.reviewX} ${h*.3}V${h*.94}`,'#ff9660',2,`stroke-dasharray="${3*u} ${4*u}"`):''}${r.x==null&&(r.score15!=null||r.x13==null)?'':path(`M${x} ${h*.32}V${h*.87}`,'#c2a2ff',2,`stroke-dasharray="${5*u} ${3*u}"`)+path(`M${x-7*u} ${h*.63}l${7*u} ${-7*u}l${7*u} ${7*u}l${-7*u} ${7*u}Z`,'#e4d6ff',2.5)}</g>`
  }
  function marks(){return work?.show10?overlay(work.pred10,work.w,work.h):''}
@@ -217,13 +217,14 @@ function compareRows13(current){
  }
  function render(){
   const w=work,r=w?.pred10,node=$('#vision10');if(!node||!r)return;
-  const yes=r.x!=null,n=r.rows.length,angle=r.angle??(n?Math.atan2((r.rows[0][3]-r.rows[0][1])*w.h,(r.rows[0][2]-r.rows[0][0])*w.w)*180/Math.PI:null);
+  const seen=Multi77.inspect(r,w.w,w.h,w.f),yes=r.x!=null,n=seen.rows.length,angle=seen.slope;
   const offset=yes&&w.f>=12&&w.f<=250?Math.atan((r.x-.5)*w.w*Math.hypot(36,24)/(w.f*Math.hypot(w.w,w.h)))*180/Math.PI:null;
   const test=r.id!=null,city=r.id?.startsWith('p')?'par':'ist';
-  const result=(ok,visible,guess)=>test?' · '+verdict(ok,visible,guess):'';
+  const result=(ok,visible,guess)=>test?' · '+T('Arşiv etiketi','Archive label')+' · '+verdict(ok,visible,guess):'';
   const missing=T('Aday yok','No candidate');
   node.innerHTML=`<div class="top10"><strong>${label()} <small>${r.action40?'V41 · DINOv2':r.action39?'V39 · DINOv2':r.action38?'V38 · DINOv2':r.action27?'V27 · DINOv2':r.action26?'V26 · DINOv2':r.action25?'V25 · DINOv2':r.action24?'V24 · DINOv2':r.action23?'V23 · DINOv2':r.views17?'V17 · DINOv2':r.context16!=null?'V16 · DINOv2':r.score15!=null?'V15 · DINOv2':'V14'}</small></strong>${yes||r.score15==null&&r.x13!=null||n||(r.features25||r.features11)?.length?btn('toggle',w.show10?T('Gizle','Hide'):T('Göster','Show')):''}</div>
    <div>${tag(T('Halı','Carpet'),'gold')} ${n?`${n} ${T('çizgi','lines')} · ${signed(angle)}`:missing}${result(r.row,r.hasRow,n)}</div>
+   <small>${T('Otomatik analiz','Automatic analysis')} · ${Multi77.describe(seen)}</small>
    <div>${tag(T('Mihrap','Mihrab'),'violet')} ${yes?`${T('Soldan %','From left · ')}${Math.round(100*r.x)}${T('','%')}${offset==null?'':' · '+signed(offset)}`:missing}${result(r.front,r.hasFront,yes)}</div>
    ${r.hint41?`<aside class="review16">${T('Olası mihrap bölgesi · ölçüme eklenmedi','Possible niche area · excluded from measurements')} ${btn('crop41',r.show41&&w.show10?T('Gizle','Hide'):T('İncele','Inspect'))}</aside>`:''}
    ${r.action40?.check?'<aside class="review16">'+(r.action40.state==='motif'?T('Tekrarlayan desen bulundu. Saf çizgilerini elle kontrol et.','Repeating pattern found. Check the rows manually.'):T('Saf izi zayıf. Ölçümden önce çizgileri kontrol et.','Weak row cue. Review the lines before measuring.'))+'</aside>':''}
@@ -233,10 +234,10 @@ function compareRows13(current){
    ${r.score15!=null?'<small>'+T('Görsel aday. Yön için saha referansı gerekli.','Visual cue. A field reference is required for bearings.')+'</small>':deepTask?'<small>'+T('DINOv2 cihazda hazırlanıyor…','Preparing DINOv2 locally…')+'</small>':btn('deep',T('V41 ile incele · ilk yükleme 36 MB','Run V41 · 36 MB first download'),'use10')}
    ${r.score15!=null?'':r.cue14==='abstain'?'<small>'+T('İncele · V13 adayı mor çizgiyle gösteriliyor. V14 bu konumu desteklemiyor.','Review · V13 candidate in purple. V14 abstained.')+'</small>':r.cue14==='symmetry'?'<small>'+T('İncele · Merkez tahmini saf ve simetriye dayanıyor. Nişi fotoğrafta kontrol et.','Review · Centre inferred from rows and symmetry. Check the niche visually.')+'</small>':''}
    ${r.method13==='strip'?'<small>'+T('Dar zemin şeridi algılandı. Duvar ve halı sınırını kontrol et.','Narrow floor strip. Check the wall and carpet boundary.')+'</small>':''}
-   ${Review25.strip(r.rows)}${context11(r,w.p)}${yaw(w,r)}<small>${T('Açılar fotoğraftaki çizgi eğimini ve varsa kamera merkezinden mihraba yatay bakışı gösterir. Mihrap ekseni, ön duvar varsayımına dayanır. ± değeri çizgi ve odak duyarlılığıdır. Coğrafi yön için referansları doğrula.','Angles show image slope and, with lens data, horizontal sight offset to the niche. Axis assumes the front wall. ± shows sensitivity to line and lens errors. Verify references for a compass bearing.')}</small>
+   ${Review25.strip(seen.rows)}${context11(r,w.p)}${yaw(w,r)}<small>${T('Açılar fotoğraftaki çizgi eğimini ve varsa kamera merkezinden mihraba yatay bakışı gösterir. Mihrap ekseni, ön duvar varsayımına dayanır. ± değeri çizgi ve odak duyarlılığıdır. Coğrafi yön için referansları doğrula.','Angles show image slope and, with lens data, horizontal sight offset to the niche. Axis assumes the front wall. ± shows sensitivity to line and lens errors. Verify references for a compass bearing.')}</small>
    ${w.autoWall10&&w.autoWall10===w.lines[2]?'<b>'+T('Mavi çizgi tahminidir. Duvarı seçip iki noktayı yeniden işaretle.','The blue line is provisional. Select Wall and mark both endpoints.')+'</b>':''}
    <div class="act10">${(n&&(r.refs.length===3||w.lines.length>=3)||!n&&r.refs.length===3&&!w.lines.length)?btn('apply',w.lines.length>=3?T('Safları değiştir','Replace rows'):T('Çizgileri dene','Try lines'),'use10'):''}${btn('bench:'+city,T('Test sonuçları','Test results'))}</div>`;
-  Review25.connect(node,$('#sourcephoto'),r.rows)
+  Review25.connect(node,$('#sourcephoto'),seen.rows)
  }
  function apply(){
   const w=work,r=w.pred10;
@@ -246,7 +247,7 @@ function compareRows13(current){
   if(refs.length!==3)return;
   w.undo={lines:w.lines.slice(),which:w.which,assisted11:w.assisted11,autoWall10:w.autoWall10,show10:w.show10};
   if(!w.lines.length)w.autoWall10=refs[2];
-  wChange();w.assisted11=true;w.lines=[...refs,...r.rows.map(px)];w.which=refs[2]===w.autoWall10?2:3;w.show10=false;
+  wChange();w.assisted11=true;w.lines=[...refs,...Multi77.family(r.rows,w.w,w.h).map(px)];w.which=refs[2]===w.autoWall10?2:3;w.show10=false;
   updateMarks();render();
   $('#drawing').scrollIntoView({block:'nearest'});
   $('#snapMsg').textContent=T('İki düşeyi, mavi duvarı ve her safı kontrol et. Hatalı çizgiyi seçip iki ucunu yeniden işaretle.','Check verticals, blue wall and each row. Select a line and mark both endpoints to correct it.')

@@ -90,7 +90,11 @@ const Optics=(()=>{
  function combine(items,q,tol){
   const stop=(kind,reason,n=0,score=0)=>({kind,reason,groups:n,score,axis:null});
   if(!items.length)return stop('empty','empty');
+  if(!Number.isFinite(q)||!Number.isFinite(tol)||tol<0||tol>180)return stop('unknown','invalid');
   if(items.some(r=>!r||!Number.isFinite(r.axis)||!Number.isFinite(r.uncertainty)||r.uncertainty<=0||r.uncertainty>180))return stop('unknown','invalid');
+  const anchored=items.filter(r=>!r.relative92);
+  if(!anchored.length)return stop('unknown','reference');
+  if(anchored.length!==items.length)return {...combine(anchored,q,tol),excluded92:items.length-anchored.length};
   const sets=groups(items),n=sets.length;
   const base=evaluate(items,q,tol);
   if(base.kind==='conflict')return stop('conflict','conflict',n);
@@ -145,7 +149,16 @@ const Optics=(()=>{
  }
  const projections22=new WeakMap();
  function check22(o){
-  if(!o?.lines)return o;
+  const date=o?.date,stamp=Date.parse(date+'T00:00:00Z');
+  if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date||date>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}))
+   return {...o,unstable:true,confirmed:false,rejected22:true};
+  if(!o.lines){
+   const expected=o.direct-(o.row?90:0)+(o.flip?180:0);
+   if(!Number.isFinite(o.direct)||o.direct<0||o.direct>=360||!Number.isFinite(o.axis)||Math.abs(diff(o.axis,expected))>.1||o.uncertainty>90)
+    return {...o,unstable:true,confirmed:false,rejected22:true};
+   return o
+  }
+  if(!o.north92&&!(o.niche16&&!o.side))return {...o,relative92:true,confirmed:false};
   const key=JSON.stringify([o.lines,o.w,o.h,o.f,o.ref,o.err,o.side,o.flip]);
   let r=projections22.get(o);
   if(r?.key!==key){
@@ -169,7 +182,7 @@ const Optics=(()=>{
   return {...o,...e,unstable:!!o.unstable,uncertainty:Math.max(e.uncertainty,o.uncertainty)}
  }
  function series22(items,q,tol){
-  const photos=items.filter(o=>o?.lines).map(check22),rejected=photos.filter(o=>o.rejected22).length;
+  const photos=items.filter(o=>o?.lines).map(check22).filter(o=>!o.relative92),rejected=photos.filter(o=>o.rejected22).length;
   const result=combine(photos,q,tol);
   if(rejected)return {kind:'unknown',reason:'projection',axis:null,groups:groups(photos).length,count:photos.length,rejected};
   return {...result,count:photos.length,rejected}

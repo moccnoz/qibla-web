@@ -6,7 +6,8 @@ const Trust33=(()=>{
   const building=located&&!p.aux&&Number.isFinite(p.baseAxis);
   const base={level:located?(building?2:1):0,building,located,groups:0,reason:'empty',field:false,photo:false};
   if(!located||!rows.length||!Number.isFinite(p.q))return base;
-  const checked=rows.map(Optics.check22);
+  const checked=rows.map(Optics.check22).filter(r=>!r.relative92);
+  if(!checked.length)return {...base,reason:'reference'};
   const bad=checked.some(r=>{
    if(!r||!r.confirmed||r.unstable||!/^\d{4}-\d\d-\d\d$/.test(r.date)||r.date>today)return true;
    const day=new Date(r.date+'T00:00:00Z');

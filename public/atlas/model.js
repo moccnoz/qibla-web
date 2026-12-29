@@ -31,21 +31,10 @@ function weightedAxisMean180(items) {
     y += Math.sin(r) * w;
     wSum += w;
   }
-  if (!wSum) return { axis:null, reliability:0 };
+  if (!wSum || Math.hypot(x,y)<1e-8*wSum) return { axis:null, reliability:0 };
   const ang = ((toDeg(Math.atan2(y, x)) / 2) + 180) % 180;
   const rel = Math.sqrt(x*x + y*y) / wSum;
   return { axis:ang, reliability:rel };
-}
-
-function parseDirectionalTag(tags = {}) {
-  const keys = ['qibla:direction','prayer:direction','mihrab:direction','direction','building:direction','roof:direction'];
-  for (const k of keys) {
-    const v = tags[k];
-    if (v == null) continue;
-    const num = Number(v);
-    if (Number.isFinite(num)) return toAxis180(num);
-  }
-  return null;
 }
 
 function detectConversionInfo(tags = {}) {
@@ -140,9 +129,8 @@ function getInteriorAxis(m) {
 function applyAxisFusion(m) {
   const candidates = [];
   const manualRec = getManualAxisRecord(m);
-  const tagAxis = parseDirectionalTag(m.tags || {});
-  if (tagAxis !== null) candidates.push({ axis:tagAxis, weight:0.95, label:'osm-direction' });
-  if (m.baseAxis !== null && m.baseAxis !== undefined) {
+  // A roof slope, doorway, mihrab or prayer tag cannot rotate the footprint.
+  if (Number.isFinite(m.baseAxis)) {
     const w = m.baseMethod === 'osm-tag' ? 0.85 : 0.62;
     candidates.push({ axis:m.baseAxis, weight:w, label:m.baseMethod || 'building' });
   }

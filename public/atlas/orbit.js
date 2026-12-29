@@ -27,11 +27,8 @@ const orbitUI=(()=>{
   else if(rec.kind==='conflict')note=T('Ölçümler çelişkili · saf yönü gizlendi','Conflicting records · rows hidden');
   else if(rec.axis!=null&&rec.kind!=='unknown'){
    axis=rec.axis;measured=true;note=T('Kayıtlı saf · sapma ','Saved rows · gap ')+format(rec.low)+' – '+format(rec.high)
-  }else if(selected===6){
-   const estimate=historic6(p);
-   if(estimate){axis=estimate.axis;note=T('2008 arşiv tahmini','2008 archive estimate')+' ±'+format(estimate.uncertainty)}
   }
-  const canSimulate=rec.kind==='empty'&&!measured&&selected!==6;
+  const canSimulate=rec.kind==='empty'&&!measured;
   if(canSimulate&&sample){axis=Optics.wrap(base+7);note=T('Örnek saf · +7°','Example only · +7°')}
   return {base,q:p.q,axis,note,canSimulate,measured,offset:axis==null?null:Optics.diff(axis,base)}
  }

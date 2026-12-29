@@ -75,9 +75,7 @@ function panel6(p,i){
 }
 function mosque6(p){
  const q=p.q,axis=baseBearing(p),d=Math.abs(axis-q),v=view6,e=resultFor(p,v.t);
- const historic=historic6(p),rowAxis=historic?.axis??(e.kind==='conflict'||e.kind==='unknown'?null:e.axis);
- const has=Number.isFinite(rowAxis);
- const description=historic?T('2008 tahmini','2008 estimate')+' ±'+format(historic.uncertainty):stateLabel(e.kind);
+ const rowAxis=e.axis,has=Number.isFinite(rowAxis),description=stateLabel(e.kind);
  const line=(a,c,l,dash='')=>`<g transform="rotate(${a})" stroke="${c}" fill="${c}"><path d="M0 0V-${l}" stroke-width="2.8" stroke-dasharray="${dash||'none'}"/><circle cy="-${l}" r="3"/></g>`;
  const chart=line(q,'#247cf6',75)+line(axis,d<=v.t?'var(--good)':'var(--bad)',62,'5 3')+(has?line(rowAxis,'#a753ec',48):'')+'<circle r="4" fill="currentColor"/>';
  return `<div class="plot6">${dial6(chart)}<div><strong style="color:var(--${d<=v.t?'good':'bad'})">${format(d)}</strong><small>${T('Bina sapması','Exterior offset')}<br>${d<=v.t?inTol():outTol()}</small></div></div>

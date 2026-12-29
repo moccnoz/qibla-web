@@ -42,7 +42,7 @@ const Process68=(()=>{
   if(session.phase!==phase||session.processed!==s.processed){
    session.processed=s.processed;
    session.phase=phase;
-   msg.innerHTML='<strong>'+phase+'</strong><p>'+(done?(a?Multi77.summary(s.samples,Locale52.current)+'<br>':'')+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.'):T('İç mekandaki saf çizgilerini ve mihrap izlerini kontrol ediyoruz.','Checking the interior for prayer rows and mihrab cues.'))+'</p>'
+   msg.innerHTML='<strong>'+phase+'</strong><p>'+(done?(a?Multi77.summary(s.samples,Locale52.current)+'<br>'+Multi77.describe(a)+'<br>':'')+T('Coğrafi yön doğrulanmadı.','Geographic direction unverified.'):T('İç mekandaki saf çizgilerini ve mihrap izlerini kontrol ediyoruz.','Checking the interior for prayer rows and mihrab cues.'))+'</p>'
   }
   const elapsed=((performance.now()-time)/1000).toLocaleString(english?'en':'tr',{minimumFractionDigits:2,maximumFractionDigits:2});
   panel.querySelector('.time68').textContent=elapsed+T(' sn',' s')+' · '+(s.processed||0)+T(' fotoğraf işlendi',' photos processed')+(s.manual&&s.joined?T(' · Devam eden tarama',' · Joined active scan'):'');
@@ -93,22 +93,73 @@ const Multi77=(()=>{
   for(let k=0;k<144;k++)d+=((a.cells[k]-a.mean)/a.sigma-(b.cells[k]-b.mean)/b.sigma)**2;
   return d/144<.012
  }
- // Distinct row segments must be separated on the floor, not just two
- // copies of one carpet edge. Preserve single traces for human inspection.
- function repeated(rows){
-  const lines=[];
-  for(const l of rows||[]){
-   if(!Array.isArray(l)||l.length!==4||!l.every(Number.isFinite))continue;
-   const [x,y,u,v]=l;if(Math.abs(u-x)<.18)continue;
-   const slope=(v-y)/(u-x),mid=y+slope*(.5-x);
-   if(mid<.42||mid>1.02)continue;
-   if(lines.some(([z,s])=>Math.abs(z-mid)>.028&&Math.abs(Math.atan(s)-Math.atan(slope))<.22))return true;
-   lines.push([mid,slope])
+ // Pair tests use the common visible span; extrapolated intersections and
+ // two edges of the same narrow band must not create a second row.
+ function family(rows,w=1,h=1){
+  if(!Array.isArray(rows)||![w,h].every(x=>Number.isFinite(x)&&x>0))return [];
+  const bands=[];
+  for(const line of rows.slice(0,40)){
+   if(!Array.isArray(line)||line.length!==4||!line.every(v=>Number.isFinite(v)&&v>=0&&v<=1))continue;
+   let [x,y,u,v]=line;
+   if(u<x)[x,y,u,v]=[u,v,x,y];
+   if(u-x<.18||(y+v)/2<.42)continue;
+   const slope=(v-y)/(u-x),angle=Math.atan2((v-y)*h,(u-x)*w)*180/Math.PI;
+   if(Math.abs(angle)>48)continue;
+   bands.push({line:[x,y,u,v],x,u,span:u-x,angle,at:t=>y+slope*(t-x)})
   }
-  return false
+  bands.sort((a,b)=>b.span-a.span||a.x-b.x||a.at(.5)-b.at(.5)||a.angle-b.angle);
+  function pair(a,b){
+   const l=Math.max(a.x,b.x),r=Math.min(a.u,b.u);
+   if(r-l<.15||Math.abs(a.angle-b.angle)>12)return false;
+   const left=a.at(l)-b.at(l),right=a.at(r)-b.at(r);
+   return left*right>0&&Math.min(Math.abs(left),Math.abs(right))>=.012&&Math.abs(left+right)/2>=.028
+  }
+  let best=[],score=0;
+  for(const seed of bands){
+   const set=[seed];
+   for(const b of bands)if(set.every(a=>pair(a,b)))set.push(b);
+   const weight=set.length+set.reduce((sum,b)=>sum+b.span,0)/50;
+   if(weight>score){best=set;score=weight}
+  }
+  return best.map(b=>b.line)
+ }
+ function repeated(rows,w,h){return family(rows,w,h).length>=2}
+ function inspect(pred,w,h,f){
+  const rows=family(pred.rows,w,h),x=pred.x;
+  const angles=rows.map(([a,b,c,d])=>Math.atan2((d-b)*h,(c-a)*w)*180/Math.PI);
+  const result={rows,x,slope:angles.length?Optics.med(angles):null,reason:'few'};
+  if(rows.length<2)return result;
+  if(!Number.isFinite(f)||f<12||f>250)return {...result,reason:'lens'};
+  if(pred.refs?.length!==3)return {...result,reason:'wall'};
+  try{
+   const lines=[...pred.refs,...rows].map(l=>l.map((v,i)=>v*(i%2?h:w)));
+   // Zero is only a coordinate origin. Neither the Kaaba nor the footprint
+   // participates in the relative measurement, and no azimuth is returned.
+   const options={w,h,f,lines,ref:0,err:.1};
+   const plan=Optics.plan(options);
+   if(!plan)return {...result,reason:'horizon'};
+   const solution=Optics.solve(options);
+   if(!solution.unstable&&solution.uncertainty<=12){
+    result.fit={delta:solution.delta,uncertainty:solution.uncertainty};
+    result.reason='relative';return result
+   }
+  }catch{}
+  return {...result,reason:'unstable'}
+ }
+ function describe(a){
+  if(!a)return '';
+  if(a.fit)return T('Saf çizgisi − duvar çizgisi','Row line vs. wall')+' '+signed(a.fit.delta)+' ±'+format(a.fit.uncertainty);
+  if(!a.rows.length)return T('Belirgin saf izi yok.','No clear row cue.');
+  return ({
+   few:T('Tek çizgi yeterli değil.','One line is insufficient.'),
+   lens:T('35 mm eşdeğer odak uzaklığı eksik.','Missing 35 mm equivalent focal length.'),
+   wall:T('İki düşey ve bir duvar çizgisi gerekli.','Two verticals and a wall line are required.'),
+   horizon:T('Çizgiler zemin düzlemine aktarılamadı.','Lines could not be projected onto the floor.'),
+   unstable:T('Perspektif çözümü kararsız.','Unstable perspective fit.')
+  })[a.reason]||''
  }
  function best(frames){
-  const score=a=>(a.rows.length?100:0)+(repeated(a.rows)?30:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
+  const score=a=>(a.rows.length?100:0)+(a.rows.length>=2?30:0)+(a.fit?20:0)+(a.x!=null?10:0)+Math.min(6,a.rows.length);
   return frames.reduce((a,b)=>!a||score(b)>score(a)?b:a,null)
  }
  function summary(frames,lang){
@@ -116,6 +167,6 @@ const Multi77=(()=>{
   const [photo,row,niche]=({tr:['Fotoğraf','Saf izi','Mihrap adayı'],de:['Fotos','Reihenspuren','Möglicher Mihrab'],fr:['Photos','Traces de rangs','Mihrab possible'],'zh-Hans':['照片','排线线索','疑似米哈拉布'],'zh-Hant':['照片','排線線索','疑似米哈拉布']})[lang]||['Photos','Row cues','Possible mihrab'];
   return n?photo+' '+n+' · '+row+' '+r+'/'+n+' · '+niche+' '+m+'/'+n:''
  }
- return {usable,unique,best,summary,signature,samePhoto,repeated}
+ return {usable,unique,best,summary,signature,samePhoto,repeated,family,inspect,describe}
 })();
 if(typeof module==='object')module.exports=Multi77;

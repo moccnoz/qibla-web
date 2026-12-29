@@ -204,18 +204,46 @@ function explain(p){
  [T('Kontrol notları','Check notes'),m?.moderation?.reasons?.join(' · ')]
  ])}<p class="muted">${method()} ${T('Eski model, kenarları 5° aralıklarla gruplar. Model puanı veri kalitesi için sezgisel bir göstergedir. Saha doğrulaması gerekir.','The former algorithm grouped edges into 5° bins. The heuristic model score indicates data quality. Field verification is necessary.')}</p></details>`
 }
-const axisFacing=p=>p.q+sign(p);
+const axisFacing=p=>Optics.wrap(p.q+sign(p));
 function reviewLink48(p){
  return (typeof Auto56==='undefined'?'':'<div data-auto56></div>')+(typeof Photos54==='undefined'?'':Photos54.badge(p))+(typeof Review46==='undefined'||!p.type?'':Review46.badge(p))
 }
+// The footprint is an undirected axis. A verified prayer bearing is directed.
+function directions92(p){
+ const e=resultFor(p),s=Selected67.state(p);
+ const outer=Number.isFinite(p.axis)?Math.abs(Optics.ax(p.axis-p.q)):null;
+ const measured=Number.isFinite(e.axis);
+ const row=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
+ const note=measured?T('Ölçüm aralığı','Measurement range')+' '+format(e.low)+' – '+format(e.high):
+  e.kind==='conflict'?T('Kayıtlar çelişiyor. İç yön gösterilmiyor.','Readings conflict. Interior bearing hidden.'):
+  e.reason==='single'?T('İkinci bir çekim günü gerekli.','A second capture day is required.'):
+  e.kind==='unknown'?T('Ölçüm güvenilir bir yön için yetersiz.','Insufficient evidence for a bearing.'):
+  T('İbadet yönü için saha ölçümü veya bağımsız kuzey referanslı fotoğraflar gerekli.','Use a field reading or photos with an independent north reference.');
+ return '<section class="directions92"><h3>'+T('Bina ve ibadet yönü','Building and prayer direction')+'</h3>'+
+  row(T('Bina ekseni ↔ kıble','Building axis vs. qibla'),outer==null?'—':format(outer))+
+  row(T('Ölçülen ibadet yönü','Measured prayer bearing'),measured?format(e.axis)+' ±'+format(e.width):'—')+
+  row(T('İbadet yönü ↔ kıble','Prayer bearing vs. qibla'),measured?format(e.gap):'—')+
+  (measured&&outer!=null?row(T('İbadet yönü ↔ bina ekseni','Prayer bearing vs. building axis'),format(Math.abs(Optics.ax(e.axis-p.axis)))):'')+
+  '<p>'+note+'</p></section><div id="auto92">'+auto92(s)+'</div>'
+}
+function auto92(s){
+ if(!s)return '';
+ const a=s.analysis;
+ if(!a)return s.computing?'<p class="muted">'+T('Saf çizgileri aranıyor…','Detecting rows…')+'</p>':'';
+ return '<section class="directions92 photo92"><h3>'+T('Fotoğraf analizi','Photo analysis')+'</h3><p>'+
+  Multi77.summary(s.samples,Locale52.current)+(a.archived?' · '+T('Arşiv çizgileri','Archived lines'):'')+'</p><b>'+Multi77.describe(a)+'</b><p>'+
+  T('Fotoğraftaki çizgiler tek başına kuzeyi göstermez.','Image lines alone cannot establish north.')+'</p>'+
+  (a.rows.length?el('preview67',ic('scan',16)+T('Çizgileri incele','Inspect lines'),'subaction'):'')+'</section>'
+}
 function analysisView(p){
+ if(!p.aux&&!Number.isFinite(p.axis))return directions92(p)+labAction()+sourcesView(p);
  if(p.aux)return Turkey20.badge(p)+reviewLink48(p)+drawing(p)+'<p>'+auxMessage()+'</p>'+sourcesView(p);
  return `${Turkey20.badge(p)}${drawing(p)}<div class="planlegend"><span><i></i>${qLabel()}</span><span style="color:${statusColor(p)}"><i></i>${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</span></div>
- <div class="detailgrid">${[[qLabel(),p.q],[p.liveLabel?T('Son eksen','Combined axis'):bLabel(),p.axis],[diffLabel(),p.delta]].map(([t,v],i)=>'<div><span>'+t+'</span><strong style="color:'+(i===2?statusColor(p):'inherit')+'">'+format(v)+'</strong></div>').join('')}</div>
- ${p.axis<90&&axisFacing(p)>180?`<p class="muted">${T('Çift yönlü eksenin kıbleye yakın ucu','End of the axis facing the qibla')} · ${format(axisFacing(p))}</p>`:''}
+ <div class="detailgrid">${[[qLabel(),p.q],[p.liveLabel?T('Son eksen','Combined axis'):bLabel(),p.axis],[T('Bina farkı','Building gap'),p.delta]].map(([t,v],i)=>'<div><span>'+t+'</span><strong style="color:'+(i===2?statusColor(p):'inherit')+'">'+format(v)+'</strong></div>').join('')}</div>
+ ${Math.abs(axisFacing(p)-p.axis)>90?`<p class="muted">${T('Çift yönlü eksenin kıbleye yakın ucu','End of the axis facing the qibla')} · ${format(axisFacing(p))}</p>`:''}
  <div class="split"><span class="inside ${valid(p)?'':'out'}">${statusName(p)} · ±${tol}°</span><span class="muted">${T('Kabe’ye','To Kaaba')} ${p.km.toLocaleString(T('tr','en'))} km</span></div>
  <p class="muted"><b>${p.delta<.05?T('Eksenler örtüşüyor.','The axes align.'):T('Kesikli eksen kıblanın '+format(p.delta)+' '+(sign(p)<0?'solunda.':'sağında.'),'The dashed axis is '+format(p.delta)+' to the '+direction(p)+' of the qibla.')}</b> ${caveat()}</p>
- ${reviewLink48(p)}${p.aux?"":labAction()+summaryLine(p)}<div class="twins">${orbitUI.supported(selected)?action('cut5','layers',T('Çatıyı aç','Open roof')):action('three','layers',T('3B görünüm','3D view'))}${action('compare','compare',T('Karşılaştır','Compare'))}</div>
+ ${directions92(p)}${reviewLink48(p)}${p.aux?"":labAction()}<div class="twins">${orbitUI.supported(selected)?action('cut5','layers',T('Çatıyı aç','Open roof')):action('three','layers',T('3B görünüm','3D view'))}${action('compare','compare',T('Karşılaştır','Compare'))}</div>
  ${explain(p)}`
 }
 function sourcesView(p){
