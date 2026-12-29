@@ -1,8 +1,9 @@
 import json,pathlib,subprocess,time,math,re
 root=pathlib.Path('public/atlas')
-import tempfile
+import tempfile, os
 folder=tempfile.TemporaryDirectory()
-cache=pathlib.Path(folder.name)
+cache=pathlib.Path(os.environ.get('QIBLE_WD_CACHE',folder.name))
+cache.mkdir(parents=True,exist_ok=True)
 read=lambda x:json.loads((root/x).read_text())
 rows=read('tr20/index.json')['r']
 index=read('tr21/commons.json')

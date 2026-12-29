@@ -22,6 +22,12 @@ const Selected67=(()=>{
   if([s.p.tags?.wikidata,s.r?.tags?.wikidata,s.hint?.q].some(q=>q&&q!==h.q))return;
   return h
  }
+ function local91(s){
+  const h=s?.local91;
+  if(!h||s.r?.mismatch||!Live67.eligible({...s.p,tags:{...s.p.tags,...s.r?.tags}}))return;
+  if(h.q&&[s.p.tags?.wikidata,s.r?.tags?.wikidata,s.hint?.q,s.national?.q].some(q=>q&&q!==h.q))return;
+  return h
+ }
  function profileId(s){
   return s.p.tags?.wikidata||Fast70.valid(s.p,s)?.q||national(s)?.q
  }
@@ -35,6 +41,7 @@ const Selected67=(()=>{
    if(h.q)tags.wikidata||=h.q;
    if(h.n)tags.alt_name||=h.n
   }
+  for(const [k,v] of Object.entries(local91(s)?.tags||{}))tags[k]||=v;
   const record=national(s);
   if(record){
    tags.wikidata||=record.q;
@@ -186,6 +193,7 @@ const Selected67=(()=>{
    };
   const local=Promise.allSettled([
    Fast70.load(s.p,showHint).then(showHint),
+   Fast70.local91(s.p).then(h=>{if(h&&current(s)){s.local91=h;redraw(s)}}),
    Fast70.national(s.p).then(h=>{if(h&&current(s)){s.national=h;redraw(s)}})
   ]).then(()=>{if(current(s)){s.localPending=false;redraw(s)}});
   if(s.auto){
@@ -289,9 +297,9 @@ const Selected67=(()=>{
   const r=s.r||{},a=s.analysis;
   const msg=!s.auto?say('Otomatik tarama kapalı','Auto scan is off','Automatik aus','Recherche désactivée','自动扫描已关闭','自動掃描已關閉'):s.pending?waiting():r.mismatch?T('Konum eşleşmedi','Location mismatch'):!r.errors&&Live67.secondary(p)&&!r.tags?.wikidata&&!Fast70.valid(p,s)?.q&&!Local71.match(p)?T('Güvenilir eşleşme bulunamadı','No reliable match'):r.errors?T('Bazı kaynaklara ulaşılamadı','Some sources unavailable'):T('Kaynaklar kontrol edildi','Sources checked');
   const h=Fast70.valid(p,s),q=r.sources?.includes('Wikidata')?r.tags.wikidata:h?.q||national(s)?.q;
-  const sources=[Live67.allowed(p)?link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'):'',
-   q?link('https://www.wikidata.org/wiki/'+q,'Wikidata ↗'):'',
-   h?.k&&!r.keId69?link('https://kulturenvanteri.com/?p='+h.k,'Kültür Envanteri ↗'):''].filter(Boolean).join(' ');
+  const sources=[Live67.allowed(p)&&!local91(s)?.tags?link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap'):'',
+   q&&!national(s)?link('https://www.wikidata.org/wiki/'+q,'Wikidata ↗'):'',
+   h?.k&&!r.keId69&&!national(s)?.ke?link('https://kulturenvanteri.com/yer/?p='+h.k,'Kültür Envanteri ↗'):''].filter(Boolean).join(' ');
   return '<label class="switch67"><input type="checkbox" id="live67" '+(read('live67',true)?'checked':'')+'>'+say('Seçilen caminin verilerini canlı getir','Fetch live data on selection','Daten beim Auswählen abrufen','Actualiser à la sélection','选中后获取实时数据','選取後取得即時資料')+'</label><div class="live67"><div>'+msg+(sources?' · '+sources:'')+'</div>'+
   (!s.pending&&s.auto?el('retry67',ic('retry67',16),'',T('Yenile','Refresh')):'')+'</div>'+
   (r.missing69?.length?'<small class="caption69">'+T('Eksik yanıt','No response')+' · '+esc([...new Set(r.missing69)].join(', '))+'</small>':'')+
@@ -312,5 +320,5 @@ const Selected67=(()=>{
  });
  function stop(){activate(null)}
  function preview(index){if(!active)return;const a=active.samples[Number(index)]||active.analysis;dlg.close();startLab(active.p,0,a?.o.hash)}
- return {infobox:p=>national(state(p))?.box,activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
+ return {local91:p=>local91(state(p)),national:p=>national(state(p)),infobox:p=>national(state(p))?.box,activate,stop,view,merge,display,photoSource,placeholder,redraw,calculate,status,failure,cueBadge,profileLabel,preview,waiting,missing,state}
 })();

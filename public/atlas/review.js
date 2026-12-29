@@ -76,12 +76,30 @@ function recordLinks(p){
  const external=[...(Live67.allowed(p)?[link(osm,'OpenStreetMap'),link(`https://www.openstreetmap.org/edit?${p.type}=${p.id}`,T('OSM’de düzenle','Edit in OSM'))]:[]),link(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,'Google Maps'),wiki?link(wiki,'Wikipedia'):'',t.wikidata?link('https://www.wikidata.org/wiki/'+t.wikidata,'Wikidata'):'',topic?link('https://commons.wikimedia.org/wiki/Category:'+encodeURIComponent(topic),'Wikimedia Commons'):'',link(t.website||t['contact:website'],T('Web sitesi','Website')),link(t.image,T('Görsel kaynağı','Image source'))];
  return '<div class="sources">'+external.join('')+'</div>'
 }
+function references91(p,record,local,live){
+ const links=[];
+ const ke=record?.ke;
+ const showKE=/^[1-9][0-9]{0,7}$/.test(ke)&&!live?.ke69&&(!live?.keId69||ke===live.keId69);
+ if(showKE)links.push(link('https://kulturenvanteri.com/yer/?p='+ke,'Kültür Envanteri ↗'));
+ if(/^[a-z0-9-]{1,160}$/.test(record?.tdv||''))links.push(link('https://islamansiklopedisi.org.tr/'+record.tdv,'TDV İslâm Ansiklopedisi ↗'));
+ if(local?.tags&&Live67.allowed(p))links.push(link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗'));
+ if(record)links.push(link('https://www.wikidata.org/wiki/'+record.q,'Wikidata ↗'));
+ const matches=(local?.refs||[]).map(([id,n])=>{
+  const file=local.files?.[id];
+  if(!file||!file[1].startsWith('https://webdosyasp.diyanet.gov.tr/')||!Number.isSafeInteger(n))return '';
+  return link(file[1],esc(file[0])+' · #'+n+' ↗')
+ }).filter(Boolean);
+ const note=matches.length?'<small>'+T('Müftülük listesinde ad ve ilçe eşleşti. Konum ayrıca doğrulanmadı.','Name and district match a mufti list. Location is unconfirmed.')+'</small>'+matches.join(''):'';
+ return {showKE,html:links.length||note?'<section class="refs91"><strong>'+T('Künye kaynakları','Profile sources')+'</strong>'+links.join('')+note+'</section>':''}
+}
 function facts(original){
  const p=Selected67.view(original),extra=Local71.extra(original,Selected67.state(original));
  const historical80=Fast70.valid(original,Selected67.state(original))?.profile80;
  const directory=Fast70.directory81(original,Selected67.state(original));
  const info81=Fast70.profile81(original,Selected67.state(original));
- const box=Selected67.infobox(original);
+ const record=Selected67.national(original),box=record?.box;
+ const local=Selected67.local91(original);
+ const localized=v=>v?.[english?'en':'tr']||v?.tr||v?.en;
  // Keep every supplemental fact paired with its own language and revision.
  function supplement(label,key,existing){
   if(existing!=null&&existing!=='')return [label,existing];
@@ -106,6 +124,7 @@ function facts(original){
  const [city70,district70]=Turkey20.region70(p)?.area||[];
  const rows=[
  [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
+ [T('Adının kaynağı','Named after'),localized(record?.named)],
  [T('Rehberdeki ad','Directory name'),directory?.name&&directory.name!==p.n&&directory.name!==t.alt_name?directory.name:null],
  [T('Yapım / kuruluş','Construction / inception'),year],
  [T('Tarih kaynağı','Date source'),[dates.ref,t.construction_date&&!dates.ref.includes('OSM')?'OSM':''].filter(Boolean).join(' · ')],[T('Açılış','Opening'),opening],[T('Mimar','Architect'),architect],
@@ -124,6 +143,7 @@ function facts(original){
  supplement(T('Yapı malzemesi','Material'),'material',w.material||t['building:material']||info81?.material),
  [T('Kat sayısı','Floors'),t['building:levels']],
  [T('Kapasite','Capacity'),t.capacity],
+ [T('Korunmuşluk durumu (Wikidata)','Conservation status (Wikidata)'),localized(record?.condition)],
  [T('Miras kaydı','Heritage status'),w.heritage||t.heritage],
  [T('Yapı türü','Building type'),ke?.kind||((t.building==='mosque')?T('Cami','Mosque'):'')],
  [T('Dönem','Period'),t['historic:period']||t.period||(extra.site?T('20. yüzyıl','20th century'):'')||(c?T(c+'. yüzyıl','Century '+c):'')],
@@ -137,14 +157,15 @@ function facts(original){
  [T('Mahalle','Neighborhood'),t['addr:neighbourhood']||t['addr:suburb']||pin?.neighborhood||ke?.area||(extra.site?'Reşitpaşa':extra.area)],
  [T('Adres','Address'),t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:postcode']].filter(Boolean).join(' ')||pin?.address||directory?.address||(extra.site?'Posta Yolu Caddesi No. 12':'')],
  [T('Koordinatlar','Coordinates'),coords(p)],
- [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited')})[t.wheelchair]||t.wheelchair],
+ [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited'),designated:T('Özel olarak ayrılmış','Designated')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
- const wurl=wikiLink(p);
+ const wurl=wikiLink(p),refs=references91(original,record,local,live);
  return `<div class="profile89" role="status">${notice}</div>
  ${dataRows(rows)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
+ ${refs.html}
  ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
- ${Profile69.sources(p,live)}
+ ${Profile69.sources(p,live,refs.showKE)}
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
  ${t['name:ar']?`<p class="arabic" dir="rtl" lang="ar">${esc(t['name:ar'])}</p>`:''}

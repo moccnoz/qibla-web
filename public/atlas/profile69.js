@@ -29,10 +29,10 @@ const Profile69=(()=>{
   const {x,y}=Framing19.fit(m,2.05);return (100*x).toFixed(1)+'% '+(100*y).toFixed(1)+'%'
  }
  const credit=o=>o?.provider69?'<span class="by69">'+esc(o.by)+' · '+esc(o.provider69)+'</span>':'';
- function sources(p,r){
+ function sources(p,r,shownKE=false){
   const a=known(p),links=[...(a?.links||[])];
   if(r?.ke69&&!links.some(([u])=>u===r.ke69.url))links.push([r.ke69.url,'Kültür Envanteri']);
-  else if(r?.keId69&&!a?.culture&&!r.ke69)links.push(['https://kulturenvanteri.com/?p='+r.keId69,'Kültür Envanteri']);
+  else if(!shownKE&&r?.keId69&&!a?.culture&&!r.ke69)links.push(['https://kulturenvanteri.com/yer/?p='+r.keId69,'Kültür Envanteri']);
   if(r?.flickr69&&p.photos?.[0]?.img===r.flickr69.img)links.push([r.flickr69.url,'Openverse · Flickr']);
   if(a?.gallery)links.push([a.gallery,T('İç mekan fotoğrafları · Yandex','Interior photos · Yandex')]);
   const find74=Lookup74.search(p,r);

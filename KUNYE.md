@@ -1,3 +1,36 @@
+# Qible V91 · Künye kaynakları ve otomatik tamamlama
+
+Uygulamayı yerel olarak çalıştırmak için proje klasöründe `python3 -m http.server 8080 --directory public --bind 127.0.0.1` komutunu kullanıp [Türkçe haritayı](http://127.0.0.1:8080/tr/) açın. Yayın kökü public klasörüdür.
+
+## Sonuç
+
+29 Aralık 2026 tarihli [OpenStreetMap](https://www.openstreetmap.org/copyright) verilerinden 48.507 kayıt döndü. Kimlik, konum, yapı türü ve alan filtrelerinden sonra 4.203 yapı için künye alanları saklandı. Bunların 3.118'inde mahalle, 1.563'ünde sokak, 326'sında tekerlekli sandalye erişimi ve 288'inde başlangıç tarihi var. Aynı yapıda birden fazla alan olabilir.
+
+Türkiye önizleme nesnelerinde yerel veri paketi açık ve kapalı olarak karşılaştırıldı. 3.693 künyenin görünür bilgi tablosu değişti. Daha önce yapım veya kuruluş satırı görünmeyen 242 kayıtta bu satır geldi. Bu sayılar yeni OSM verisinin etkisini gösterir. Halihazırda zenginleştirilmiş nesnelerde ve canlı sorgularda sonuç değişebilir. OSM başlangıç tarihi her zaman inşaatın başladığı yıl anlamına gelmez.
+
+[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) üzerinden 1.887 [Kültür Envanteri](https://www.wikidata.org/wiki/Property:P11729) ve 224 [TDV İslâm Ansiklopedisi](https://www.wikidata.org/wiki/Property:P7314) kimliği bağlandı. Bunlar harici kaynak bağlantılarıdır. Sitelerden metin alınmadı. 1.864 yapının kayıtlı korunmuşluk durumu ve 75 adın kaynağı için etiketler eklendi. Korunmuşluk bilgisi güncel fiziksel durum veya ibadete açıklık garantisi vermez.
+
+Önceki envanterde bulunan 243 müftülük listesi eşleşmesi künye paneline taşındı. Ad ve ilçe eşleşmesi tek başına yapı konumunu doğrulamaz. İtikâf ve teravih takvimleri yapım tarihi olarak kullanılmadı.
+
+## Doğrulama
+
+Chromium testinde 6.000 yapı için kaynak ve özel erişim kontrolleri yapıldı. Ek olarak 3.809 yüklü kayıt ve Türkiye envanterinden 4.123 örnek için panel oluşturma sınandı. Kümeler kesişebilir. Künye verisi canlı tarama kapalıyken de uygulamanın kendi sunucusundan yüklenir. İlk açılışta sunucuya erişim gerekir. Harici sayfaların tümü tek tek kontrol edilmedi. V91 testleri gerçek cihaz pusulasını kapsamaz.
+
+## Veri paketini yenileme
+
+Python 3, curl ve mwparserfromhell 0.7.3 gerekir. Yeni bir indirme için boş önbellek dizinleri kullanın. İlk üç komut herkese açık servislere erişir. Test için Playwright ve Chromium gerekir.
+
+```sh
+QIBLE_WD_CACHE=../wd-cache python3 tools/profiles89.py
+python3 tools/wiki90.py ../wiki-cache
+python3 tools/profiles91.py ../wd-cache ../local-cache
+node tests/profile89.cjs
+```
+
+Yerel paketler 16 parçaya ayrıldı. Uygulama seçim sırasında yalnızca ilgili parçayı ister. OSM kaynaklı veriler © OpenStreetMap katkıda bulunanları, ODbL kapsamında sunulur. Bilgi kutuları için V90 atıfları geçerlidir.
+
+---
+
 # Qible V90 künye kapsamı
 
 V90, V89 üzerine kuruldu. Çalıştırma yönergesi aşağıda. Canlı tarama kapalıyken de uygulama kendi sunucusundan profiles90.json paketini yükler.

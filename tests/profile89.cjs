@@ -25,7 +25,7 @@ console.log('live disabled', requests.filter(x=>/wikidata|wikipedia|api.openstre
 assert(!requests.some(x=>/wikidata|wikipedia|api.openstreetmap/.test(x)));
 await ev('dlg.close();Turkey20.start()');
 const idx=require('../public/atlas/tr20/index.json').r;
-const national=require('../public/atlas/profiles90.json');
+const national=require('../public/atlas/profiles91.json');
 let j=idx.findIndex(r=>national[r[0]]?.f.architect&&national[r[0]].y<40500000);
 console.log(j,idx[j]?.slice(0,4),national[idx[j]?.[0]]);
 await ev('Turkey20.pick('+j+')');await wait(900);await open();await wait(500);
@@ -45,9 +45,53 @@ assert(await ev(`(()=>{const p=selectedPlace(),s=Selected67.state(p),r=s.r;
 s.r={mismatch:true};const blocked=!Selected67.infobox(p);
 s.r={tags:{access:'private'}};const hidden=!Selected67.infobox(p);
 s.r=r;return blocked&&hidden})()`));
+assert(await ev("!!dlg.querySelector('.refs91 a[href*=kulturenvanteri]')"));
+const place91=idx.findIndex(r=>r[0]==='w338771489');
+assert(place91>=0);
+await ev('dlg.close();Turkey20.pick('+place91+')');await wait(900);await open();await wait(500);
+console.log(await ev('dlg.innerText.slice(0,480)'));
+assert(await ev("dlg.querySelector('.facts').innerText.includes('2003')&&!!dlg.querySelector('.refs91 a[href*=diyanet]')"));
+if(process.env.LOCAL_PREVIEW)await page.screenshot({path:process.env.LOCAL_PREVIEW});
+const locals=Object.assign({},...Array.from({length:16},(_,i)=>require('../public/atlas/local91-'+i+'.json').items));
+const audit91=await page.evaluate(async indices=>{
+ const tally={locations:0,changed:0,visible:0,dates:0,firstDate:0,official:0,ke:0,tdv:0,hidden:0};
+ dlg.close();
+ for(const i of indices){
+  const p=Turkey20.preview(i);
+  if(!Live67.eligible(p))continue;
+  Selected67.activate(p);
+  const s=Selected67.state(p);
+  s.national=await Fast70.national(p);
+  s.hint=await Fast70.load(p);
+  const before=Selected67.view(p).tags;
+  const table=html=>html.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0]||'';
+  const oldTable=table(facts(p));
+  s.local91=await Fast70.local91(p);
+  const local=Selected67.local91(p),n=Selected67.national(p);
+  if(!local&&!n)continue;
+  const after=Selected67.view(p).tags;
+  const changed=Object.keys(after).filter(k=>after[k]!==before[k]);
+  if(changed.length)tally.changed++;
+  if(changed.some(k=>['start_date','building:start_date','construction_date','opening_date'].includes(k)))tally.dates++;
+  if(local)tally.locations++;
+  const markup=facts(p);
+  const newTable=table(markup);
+  if(oldTable!==newTable)tally.visible++;
+  if(!oldTable.includes('Yapım / kuruluş')&&newTable.includes('Yapım / kuruluş'))tally.firstDate++;
+  if(markup.includes('webdosyasp.diyanet.gov.tr'))tally.official++;
+  if(markup.includes('kulturenvanteri.com/yer/?p='))tally.ke++;
+  if(markup.includes('islamansiklopedisi.org.tr/'))tally.tdv++;
+  s.r={tags:{access:'private'}};
+  if(Selected67.local91(p)||Selected67.national(p))throw Error('private record');
+  tally.hidden++;
+ }
+ Selected67.stop();return tally
+},idx.flatMap((r,i)=>locals[r[0]]||national[r[0]]?[i]:[]));
+console.log('audit91',JSON.stringify(audit91));
+assert(audit91.visible>2500&&audit91.changed>3000&&audit91.dates>200&&audit91.ke>1500&&audit91.official>200);
 // Count only supplemental fields that actually render after applying source precedence.
 const batch=await page.evaluate(async indices=>{
- const source=await (await fetch('profiles90.json')).json();
+ const source=await (await fetch('profiles91.json')).json();
  const tally={checked:0,rejected:0,changed:0,fields:0,history:0};
  dlg.close();
  for(const i of indices){
@@ -58,7 +102,7 @@ const batch=await page.evaluate(async indices=>{
   Selected67.activate(p);
   const state=Selected67.state(p);
   state.hint=await Fast70.load(p);
-  state.national=entry;
+  state.national=entry;state.local91=await Fast70.local91(p);
   const doc=document.createElement('div');
   doc.innerHTML=facts(p);
   tally.checked++;
