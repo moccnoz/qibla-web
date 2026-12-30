@@ -35,7 +35,24 @@ const results=await page.evaluate(async names=>{
  worker.terminate();return result
 },examples);
 console.log(JSON.stringify(results));assert.equal(results.find(r=>r[0]==='v10-p7.jpg')[3],'relative');assert(results.length>=10);assert(results.filter(r=>r[2]>=2).length>=7);
-await ev("moveTo(6);showDetail(0)");await page.waitForFunction(()=>Selected67.state(selectedPlace())?.samples?.some(a=>a.o.img==='photos/floor6-0.webp'),null,{timeout:10000});
+assert.equal(results.find(r=>r[0]==='in0-1.webp')[3],'crop');
+await ev("moveTo(0);showDetail(0)");
+await page.waitForFunction(()=>Selected67.state(selectedPlace())?.samples?.length>=2,null,{timeout:12000});
+console.log('camera94',await ev("Selected67.state(selectedPlace()).samples.map(a=>[a.o.img,a.o.date,a.reason,a.o.focusHint94])"));
+await ev("dlg.querySelector('#auto92').scrollIntoView({block:'end'})");await wait(400);
+if(process.env.PREVIEW92)await page.screenshot({path:process.env.PREVIEW92+'camera.png'});
+assert(await ev("dlg.querySelector('#auto92').innerText.includes('44,2 mm')&&resultFor(selectedPlace()).axis===null"));
+for(const [img,date] of [['photos/in0-1.webp','2007-09-19'],['photos/in0-0.webp','2011-09-15']]){
+ const i=await page.evaluate(img=>Selected67.state(selectedPlace()).samples.findIndex(a=>a.o.img===img),img);
+ assert(i>=0);
+ await page.locator('#auto92 .inspect93').nth(i).click({timeout:3000});
+ await page.waitForFunction(()=>work.w>0&&work.h>0,null,{timeout:3000});
+ assert.equal(await ev('work.date'),date);
+ assert.equal(await page.locator('#focal').inputValue(),'');
+ assert(await page.locator('#saveLab').isDisabled());
+ await ev('closeLab();showDetail(0)');await wait(350)
+}
+await ev("dlg.close();moveTo(6);showDetail(0)");await page.waitForFunction(()=>Selected67.state(selectedPlace())?.samples?.some(a=>a.o.img==='photos/floor6-0.webp'),null,{timeout:10000});
 await wait(800);
 const scan=await ev("Selected67.state(selectedPlace()).analysis");
 assert(scan.archived&&scan.fit&&scan.rows.length>=2&&!('axis' in scan.fit));

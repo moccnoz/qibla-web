@@ -80,13 +80,42 @@ const Discovery12=(()=>{
   if(o.link&&!E.credit(o.link)||o.date&&!validDate(o.date)||o.f!=null&&!(Number.isFinite(o.f)&&o.f>=12&&o.f<=250))return false;
   return o.pixels==null||Number.isInteger(o.pixels)&&o.pixels>=0&&o.pixels<=3
  }
+ // Keep physical focal length separate from the diagonal 35 mm equivalent.
+ function camera94(info,parseDate){
+  const entries=Array.isArray(info.metadata)?info.metadata:[];
+  const value=name=>entries.find(m=>m?.name===name)?.value;
+  const num=v=>{
+   const m=String(v??'').trim().match(/^(\d+(?:\.\d+)?)(?:\/(\d+))?(?:\s*mm)?$/i);
+   return m?Number(m[1])/Number(m[2]??1):NaN
+  };
+  const valid=f=>Number.isFinite(f)&&f>=12&&f<=250;
+  const direct=entries.filter(m=>/^FocalLengthIn35mm(?:Film)?$/i.test(m?.name)).map(m=>num(m.value)).filter(valid);
+  const f=direct.length&&direct.every(x=>x===direct[0])?direct[0]:null;
+  const day=v=>{
+   const s=String(v||'').trim();
+   if(!/^\d{4}[:-]\d\d[:-]\d\d(?:[ T]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)?)?$/.test(s))return '';
+   const d=s.slice(0,10).replaceAll(':','-');
+   return validDate(d)?d:''
+  };
+  const raw=day(value('DateTimeOriginal')),label=clean(info.extmetadata?.DateTimeOriginal?.value||'');
+  const alt=day(label)||(/^\d{1,2} [a-z]+ \d{4}$/i.test(label)&&parseDate?.(label))||'';
+  const date=raw&&alt&&raw!==alt?'':raw||(validDate(alt)?alt:'');
+  // Focal-plane sampling can describe the original sensor even after editing.
+  // Return a manual hint only; never feed this estimate into automatic fits.
+  const unit=({2:25.4,3:10,4:1,5:.001})[value('FocalPlaneResolutionUnit')];
+  const x=num(value('FocalPlaneXResolution')),y=num(value('FocalPlaneYResolution'));
+  const lens=num(value('FocalLength')),diagonal=unit*Math.hypot(info.width/x,info.height/y);
+  const guess=lens*Math.hypot(36,24)/diagonal;
+  const hint=!direct.length&&info.width>0&&info.height>0&&Math.abs(x/y-1)<.04&&diagonal>=4&&diagonal<=65&&valid(guess)?Math.round(guess*10)/10:null;
+  return {date,f,focusHint94:hint}
+ }
  function fromPage(m,p,method,dateOf){
   const f=p.imageinfo?.[0];if(!f?.thumburl||p.ns!==6||!(/\.(jpeg|jpg|png|webp)$/i.test(p.title)))return null;
   const meta=k=>clean(f.extmetadata?.[k]?.value),title=clean(p.title.slice(5)),description=meta('ImageDescription'),s=fold(title+' '+description),d=distance(m,p.coordinates?.[0]);
   if(d!==null&&d>300||outer.test(fold(title))||method!=='room'&&!inner.test(s))return null;
   if(method==='near'&&(d==null||d>125||!match(m,title+' '+description)))return null;
-  const focal=parseFloat(f.metadata?.find(v=>/FocalLengthIn35mm(Film)?$/i.test(v.name))?.value);
-  const o={key:m.key,title,by:meta('Artist'),hash:f.sha1,url:f.descriptionurl,img:f.thumburl.split('?')[0],date:dateOf(meta('DateTimeOriginal'))||'',license:meta('LicenseShortName'),link:E.credit(meta('LicenseUrl'))?meta('LicenseUrl'):'',method,review:'candidate',f:focal>=12&&focal<=250?focal:null,floor:/carpet|prayer rug|prayer row|hali |saflar|سجاد/.test(s),front:/mihrab|mihrap|محراب|qibla wall/.test(s)};
+  const camera=camera94(f,dateOf);
+  const o={key:m.key,title,by:meta('Artist'),hash:f.sha1,url:f.descriptionurl,img:f.thumburl.split('?')[0],...camera,license:meta('LicenseShortName'),link:E.credit(meta('LicenseUrl'))?meta('LicenseUrl'):'',method,review:'candidate',floor:/carpet|prayer rug|prayer row|hali |saflar|سجاد/.test(s),front:/mihrab|mihrap|محراب|qibla wall/.test(s)};
   return safe(o)?o:null
  }
  const priority=o=>(o.pixels===3?25:o.pixels&1?14:o.pixels&2?7:0)+(o.floor?6:0)+(o.front?4:0)+(o.method==='room'?3:0)+(o.date?2:0)+(o.f?1:0);
@@ -97,7 +126,7 @@ const Discovery12=(()=>{
    seen.add(o.hash);seen.add(o.url);return true
   }).slice(0,max)
  }
- const info={action:'query',format:'json',origin:'*',maxlag:5,prop:'imageinfo|coordinates',iiprop:'url|sha1|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription'};
+ const info={action:'query',format:'json',origin:'*',maxlag:5,prop:'imageinfo|coordinates',iiprop:'url|sha1|size|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription'};
  async function search(m,request,dateOf){
   let cat=m.cat,failed=0,success=0,queries=0;const rows=[],rooms=[];
   async function run(url,method){
@@ -138,6 +167,6 @@ const Discovery12=(()=>{
   if(rows.length<3)await run(api({generator:'geosearch',ggscoord:m.lat+'|'+m.lng,ggsradius:125,ggsnamespace:6,ggslimit:25}),'near');
   return {rows:select(rows,12),failed,success,queries}
  }
- return {hold27,site,search,select,fromPage,match,safe,validDate,priority}
+ return {camera94,hold27,site,search,select,fromPage,match,safe,validDate,priority}
 })();
 if(typeof module==='object')module.exports=Discovery12;

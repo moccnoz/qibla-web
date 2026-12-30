@@ -130,6 +130,9 @@ const Multi77=(()=>{
   const result={rows,x,slope:angles.length?Optics.med(angles):null,reason:'few'};
   if(rows.length<2)return result;
   if(!Number.isFinite(f)||f<12||f>250)return {...result,reason:'lens'};
+  // Very wide or tall frames may be cropped or stitched. A nominal EXIF
+  // focal length alone cannot certify the field of view for these frames.
+  if(Math.max(w/h,h/w)>2)return {...result,reason:'crop'};
   if(pred.refs?.length!==3)return {...result,reason:'wall'};
   try{
    const lines=[...pred.refs,...rows].map(l=>l.map((v,i)=>v*(i%2?h:w)));
@@ -149,9 +152,11 @@ const Multi77=(()=>{
  function describe(a){
   if(!a)return '';
   if(a.fit)return T('Saf çizgisi − duvar çizgisi','Row line vs. wall')+' '+signed(a.fit.delta)+' ±'+format(a.fit.uncertainty);
+  if(a.reason==='lens'&&Number.isFinite(a.o?.focusHint94))return T('Tahmini odak','Estimated focal length')+' · '+String(a.o.focusHint94).replace('.',T(',','.'))+' mm · '+T('Doğrulama gerekli','Verify before use');
   if(!a.rows.length)return T('Belirgin saf izi yok.','No clear row cue.');
   return ({
    few:T('Tek çizgi yeterli değil.','One line is insufficient.'),
+   crop:T('Kadraj çok geniş veya uzun. Kırpma ve odak bilgisini kontrol et.','Extreme aspect ratio. Check crop and focal length.'),
    lens:T('35 mm eşdeğer odak uzaklığı eksik.','Missing 35 mm equivalent focal length.'),
    wall:T('İki düşey ve bir duvar çizgisi gerekli.','Two verticals and a wall line are required.'),
    horizon:T('Çizgiler zemin düzlemine aktarılamadı.','Lines could not be projected onto the floor.'),

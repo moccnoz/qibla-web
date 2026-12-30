@@ -131,7 +131,11 @@ const Selected67=(()=>{
   for(const o of [...local.filter(o=>!o.check56).map(o=>({...o,img:o.local60,file:'File:'+o.title,model67:true})),...(s?.r?.interior||[])]){
    if(o.key!==dbKey(p)||o.review!=='candidate')continue;
    const ix=list.findIndex(x=>x.hash===o.hash||x.url===o.url);
-   if(ix<0)list.push(o);else if(o.model67)list[ix]=o
+   if(ix<0)list.push(o);else if(o.model67)list[ix]=o;
+   else if(o.hash&&list[ix].hash===o.hash){
+    const prior=list[ix];
+    list[ix]={...prior,date:prior.date||o.date,f:prior.f??o.f,focusHint94:prior.focusHint94??o.focusHint94}
+   }
   }
  }
  function candidates(p){

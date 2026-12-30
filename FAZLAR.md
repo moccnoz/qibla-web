@@ -1,4 +1,4 @@
-# Qible V93 · Saf analizi ve geliştirme planı
+# Qible V94 · Saf analizi ve geliştirme planı
 
 ## Ölçümleri nasıl okumalı?
 
@@ -51,6 +51,15 @@ Saha ölçümünde mihraba bakarken soldan sağa ölçülen saf çizgisinden 90�
 - Geometrik ekseni olan yapıları, yalnız fotoğraf adayı bulunanları ve bağımsız yön ölçümü olanları farklı paydalarda say. Kapsamı düşük bölgeleri belirt.
 - **Çıkış ölçütü** — Bir şehir veya ilçenin oranı, aynı filtreyle listelenen yapı sayılarından yeniden hesaplanabilir. Ölçümü olmayan camiler doğru ya da hatalı ibadet yönü sınıfına eklenmez.
 
+## V94 · Odak bilgisi ve çekim tarihi
+
+- Wikimedia Commons aramasında çekim tarihi, geçerli ve çelişkisiz olduğunda fotoğrafa bağlanır. Süleymaniye’de fotoğraf sırasına bağlı tarih ataması kaldırıldı. Aynı kaynak kimliğiyle gelen bilgiler birleştirilirken eksik alanlar tamamlanır.
+- JPEG, PNG ve WebP dosyalarındaki EXIF bölümünden yalnız 35 mm eşdeğer odak etiketi okunur. Yerel dosya tarayıcıda kalır. GPS, cihaz ve çekim tarihi bu okuyucudan alınmaz.
+- Fiziksel odak uzunluğu tek başına 35 mm eşdeğeri kabul edilmez. Wikimedia kayıtlarında iki eksenin sensör çözünürlüğü ve birimi varsa, görüntü köşegeniyle 36 × 24 mm referans köşegeni karşılaştırılarak bir tahmin sunulabilir. Yeniden boyutlandırma ve kırpma bu tahmini bozabilir. Tahmin ölçüm alanına otomatik yazılmaz.
+- Uzun kenar kısa kenarın iki katını aştığında otomatik açı çözümü durur. Bu, kırpma ihtimaline karşı seçilmiş bir ürün eşiğidir. Fotoğrafın kesin olarak kırpıldığını göstermez. Laboratuvarda doğrulanmış eşdeğer odak elle girilebilir.
+- [Süleymaniye, José Luiz](https://commons.wikimedia.org/wiki/File:Interior_of_S%C3%BCleymaniye_Mosque_(3).jpg) için 15 Eylül 2011 tarihli kayıttan 44,2 mm tahmin edildi. [Takeaway’in Süleymaniye karesinde](https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_mosque_interior_Istanbul_Turkey.jpg) 19 Eylül 2007 tarihli kayıtta 25 mm eşdeğer mevcut. 1280 × 505 boyutlu bu kare için kadraj uyarısı gösterildi. [Şehzade, Giovanni Dall’Orto](https://commons.wikimedia.org/wiki/File:DSC04626_Istanbul_-_Sehzade_camii_-_Foto_G._Dall%27Orto_29-5-2006.jpg) kaydında yalnız fiziksel 8 mm odak bulundu.
+- 13 yerel karede 6 yetersiz çizgi, 3 kararsız perspektif, 1 geniş kadraj, 1 eksik odak, 1 doğrulanmamış odak tahmini ve 1 göreli açı elde edildi. V93’e göre otomatik açı sayısı aynı kaldı. Bağımsız saha yönü eklenmedi.
+
 ## V93 · Kare karşılaştırması ve doğrulama
 
 Analiz ekranı, bina ekseninin kıbleye en yakın ucundan kıbleye dönüşü gösterir. Saat yönü ifadesi harita üzerindeki dönüşü anlatır. Kişinin bulunduğu yerde hangi yöne dönmesi gerektiğini belirtmez. Fark yuvarlandığında 0° veya 90° oluyorsa dönüş yönü yazılmaz.
@@ -89,6 +98,7 @@ Proje kökünde Node.js ile aşağıdaki testler çalıştırılır. Tarayıcı 
 ```sh
 node tests/geometry92.cjs
 node tests/archive93.cjs
+node tests/camera94.cjs
 node tests/rows92.cjs
 node tests/profile89.cjs
 python3 -m http.server 8080 --directory public --bind 127.0.0.1

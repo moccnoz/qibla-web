@@ -25,7 +25,7 @@ function startLab(p,initialMode=0,hash55='',scan93=null){
  const frame93=scan93?.o;
  if(p.aux)return;
  const photos=[...(sourcesByIndex[selected]||[]),...(selected===2?[]:p.interior)];
- if(selected===0){photos.reverse();photos[0]={...photos[0],date:'2007-09-19'};photos[1]={...photos[1],date:'2011-09-15'}}
+ if(selected===0)photos.reverse();
  if(typeof Media55!=='undefined')Media55.merge(p,photos);
  if(typeof Auto56!=='undefined')Auto56.merge(p,photos);
  if(typeof Selected67!=='undefined')Selected67.merge(p,photos);
@@ -68,7 +68,11 @@ function renderLab(){
  const photo=$('#sourcephoto');
  if(photo){work.w=0;work.h=0;work.zoom=false;}
  if(photo){
-  photo.onload=()=>{if(photo.isConnected&&work){work.w=photo.naturalWidth;work.h=photo.naturalHeight;drawMarks();recalc();inspection10.start(photo)}};
+  photo.onload=()=>{if(photo.isConnected&&work){work.w=photo.naturalWidth;work.h=photo.naturalHeight;
+   if(Math.max(work.w/work.h,work.h/work.w)>2&&!work.changed&&work.f){
+    work.f='';const field=$('#focal');if(field)field.value=''
+   }
+   drawMarks();recalc();inspection10.start(photo)}};
   photo.onerror=()=>{if(!photo.isConnected||!work)return;
    if(photo.src.startsWith('https://thumb.wikimedia.org/')){photo.src=photo.src.replace('thumb.wikimedia.org','upload.wikimedia.org');return}
    $('#vision10').hidden=true;$('#drawing').innerHTML=`<p>${T('Görsel açılamadı. Başka bir kaynak seç.','Image unavailable. Try another source.')}</p>`};
@@ -110,8 +114,12 @@ function photoView(){
 function bindInput(html,key){return html.replace('<input',`<input data-key="${key}"`)}
 function check(key,s){return `<label class="lab-check"><input type="checkbox" data-key="${key}" ${work[key]?'checked':''}>${s}</label>`}
 function photoInputs(){
- const w=work;
+ const w=work,o=w.photos[w.index],hint=o?.focusHint94;
+ const help=Number.isFinite(hint)?T('Sensör verisinden tahmin','Sensor-based estimate')+' · '+format(hint).slice(0,-1)+' mm. '+T('Kırpma veya ölçekleme sonucu değiştirebilir. Yalnız doğruladıysan gir.','Cropping or resizing can change this value. Enter only if verified.'):
+ Number.isFinite(o?.f)?T('Kaynakta kayıtlı 35 mm eşdeğeri','Source 35 mm equivalent')+' · '+o.f+' mm':'';
+
  return `<div class="lab-fields">${bindInput(field(T('Odak · 35 mm eşd.','35 mm equiv.'),'focal',w.f,12,250,'mm'),'f')}${bindInput(field(T('Bağımsız yön °','True bearing °'),'bearing',w.ref,0,359.99),'ref')}${bindInput(field(T('Yön hatası ±°','Error ±°'),'bound',w.err,.1,90),'err')}</div>
+ ${help?'<div class="tip">'+help+'</div>':''}
  <div class="tip">${T('Yön boşken yalnızca saf ile duvar arasındaki açı hesaplanır. Coğrafi yön için mihrap duvarına dik yönü gerçek kuzeyden ölçüp hata payını gir.','Leave bearing blank for a relative angle. For a geographic result, independently measure the front wall normal from true north and enter its uncertainty.')}</div>
  ${check('side',T('Referans kenarı yan duvarda','Reference is on the side wall'))}${check('flip',T('Mihrap karşı yönde · 180°','Reverse facing · 180°'))}`
 }
@@ -233,22 +241,51 @@ function methodExport(p){
 }
 
 
-function jpegFocus(buf){
- // Only the 35 mm equivalent is read. No GPS, artist or device identifiers.
+// Read only the equivalent focal length. All offsets stay inside their EXIF chunk.
+function localFocus94(buf){
  try{
- const v=new DataView(buf);
- if(v.getUint16(0)!==0xffd8)return null;
- for(let a=2;a+10<v.byteLength&&v.getUint8(a)===255;){
- const tag=v.getUint8(a+1),size=v.getUint16(a+2);
- if(size<2||tag===218)break;
- if(tag===225&&v.getUint32(a+4)===0x45786966){
- const t=a+10,le=v.getUint16(t)===0x4949,u=i=>v.getUint16(t+i,le),b=i=>v.getUint32(t+i,le);
- function find(pos,key){for(let i=0;i<Math.min(1024,u(pos));i++){const k=pos+2+12*i;if(u(k)===key)return k+8}}
- const ex=find(b(4),0x8769);if(!ex)return null;
- const f=find(b(ex),0xa405);return f&&u(f)||null
- }
- a+=size+2
- }
+  const v=new DataView(buf),end=v.byteLength,u=i=>v.getUint32(i);
+  function exif(t,limit){
+   if(t+6<=limit&&u(t)===0x45786966&&v.getUint16(t+4)===0)t+=6;
+   if(t+8>limit)return null;
+   const order=v.getUint16(t),le=order===0x4949;
+   if(!le&&order!==0x4d4d)return null;
+   const word=i=>v.getUint16(t+i,le),long=i=>v.getUint32(t+i,le);
+   if(word(2)!==42)return null;
+   function tag(pos,id,type){
+    if(pos<8||t+pos+2>limit)return null;
+    const n=word(pos);
+    if(n>1024||t+pos+2+12*n>limit)return null;
+    for(let j=0;j<n;j++){
+     const k=pos+2+12*j;
+     if(word(k)===id&&word(k+2)===type&&long(k+4)===1)return type===3?word(k+8):long(k+8)
+    }
+   }
+   const dir=tag(long(4),0x8769,4),f=dir&&tag(dir,0xa405,3);
+   return f>=12&&f<=250?f:null
+  }
+  if(v.getUint16(0)===0xffd8){
+   for(let a=2;a+4<=end&&v.getUint8(a)===255;){
+    if(v.getUint8(a+1)===255){a++;continue}
+    const id=v.getUint8(a+1),next=a+2+v.getUint16(a+2);
+    if(id===218||id===217||next<a+4||next>end)break;
+    if(id===225&&a+10<=next&&u(a+4)===0x45786966&&v.getUint16(a+8)===0)return exif(a+10,next);
+    a=next
+   }
+  }else if(u(0)===0x89504e47&&u(4)===0x0d0a1a0a){
+   for(let a=8;a+12<=end;){
+    const next=a+12+u(a);if(next>end||u(a+4)===0x49454e44)break;
+    if(u(a+4)===0x65584966)return exif(a+8,next-4);
+    a=next
+   }
+  }else if(u(0)===0x52494646&&u(8)===0x57454250){
+   const limit=8+v.getUint32(4,true);if(limit>end)return null;
+   for(let a=12;a+8<=limit;){
+    const n=v.getUint32(a+4,true),next=a+8+n;if(next>limit)break;
+    if(u(a)===0x45584946)return exif(a+8,next);
+    a=next+(n%2)
+   }
+  }
  }catch{}
  return null
 }
@@ -262,7 +299,7 @@ async function loadLocal(file,metadata={}){
  w.local.push(img);
  const photo=new Image();photo.src=img;await photo.decode();
  if(work!==w)return;
- w.photos.push({...metadata,img,hash,f:jpegFocus(bytes),local:true});pickPhoto(w.photos.length-1)
+ w.photos.push({...metadata,img,hash,f:localFocus94(bytes),local:true});pickPhoto(w.photos.length-1)
  }catch{msg.textContent=T('Görsel okunamadı.','Cannot read image.')}
 }
 const cleanMeta=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().slice(0,100);
@@ -280,7 +317,7 @@ async function discover(btn){
 async function photos7(p,index,photos,signal){
  const topic=p.wiki.commons||p.wiki.en||p.n;
  const known=new Set(photos.flatMap(x=>[x.url,x.hash,x.title||x.file?.slice(5)])),found=[];
- const info={action:'query',format:'json',origin:'*',prop:'imageinfo',iiprop:'url|sha1|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription'};
+ const info={action:'query',format:'json',origin:'*',prop:'imageinfo',iiprop:'url|sha1|size|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription'};
  const category=Evidence9.sites.find(x=>x[1]===dbKey(p))?.[6]||p.wiki.commons;
  const requests=[{generator:'search',gsrsearch:topic+' '+loc5(p)+' interior mihrab',gsrlimit:14,gsrnamespace:6},{generator:'geosearch',ggscoord:p.lat+'|'+p.lng,ggsradius:140,ggsnamespace:6,ggslimit:20}];
  if(category)requests.push({generator:'categorymembers',gcmtitle:'Category:Interior of '+category,gcmtype:'file',gcmlimit:18});
@@ -295,12 +332,12 @@ async function photos7(p,index,photos,signal){
  const license=val('LicenseShortName');
  if(!/^(CC BY|CC0|Public domain)/.test(license)||[f.sha1,f.descriptionurl,title].some(k=>k&&known.has(k))||!/(interior|mihrab|prayer|carpet|minbar|namaz|ic mekan|ici|hali |inside|mihrap|محراب|سجاد|مصلى|داخلي|من الداخل)/.test(text)||/(ceiling|dome|courtyard|exterior|kubbe|avlu|panorama|fisheye)/.test(text))continue;
 
- const focal=parseFloat(f.metadata?.find(m=>/FocalLengthIn35mm(Film)?$/i.test(m.name))?.value)||null;
+ const camera=Discovery12.camera94(f,dateOf);
  const url=validUrl(f.thumburl).split('?')[0];if(!Evidence9.photo(url))continue;
  known.add(f.sha1);known.add(title);
- const date=dateOf(val('DateTimeOriginal'));
+ const date=camera.date;
  if(!keep([index+1,dbKey(p),p.n,p.wiki.en||p.n],{title:title+' '+val('ImageDescription'),dateHint:date,provider:'commons'}))continue;
- found.push({url:f.descriptionurl,title,hash:f.sha1,img:url,license,by:val('Artist')||'Wikimedia Commons',link:val('LicenseUrl'),date,f:focal,score:(focal?3:0)+(/carpet|prayer|mihrap|mihrab/.test(text)?3:0)+(+date.slice(0,4)||0)*.001})
+ found.push({url:f.descriptionurl,title,hash:f.sha1,img:url,license,by:val('Artist')||'Wikimedia Commons',link:val('LicenseUrl'),...camera,score:(camera.f?3:0)+(/carpet|prayer|mihrap|mihrab/.test(text)?3:0)+(+camera.date.slice(0,4)||0)*.001})
  }
  const add=found.sort((a,b)=>b.score-a.score).slice(0,10);
  const failed=results.filter(r=>r.status==='rejected').length,total=results.length;

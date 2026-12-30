@@ -257,7 +257,7 @@ const Live67=(()=>{
   if(!direct&&!D.match(m,title+' '+meta('ImageDescription')))return;
   if(!category&&!direct&&(!g||gap(m,g.lat,g.lon)>100))return;
   if(direct==='interior'||inside.test(text)){
-   const o=D.fromPage(m,page,'room',()=>null);
+   const o=D.fromPage(m,page,'room',typeof dateOf==='function'?dateOf:undefined);
    if(o&&!D.hold27(m,o))return {...o,kind:'interior',live67:true};
    return
   }
@@ -268,7 +268,7 @@ const Live67=(()=>{
   if(!o.link||!D.safe(o))return;
   return o
  }
- const api=options=>wiki({action:'query',prop:'imageinfo|coordinates',colimit:'max',iiprop:'url|sha1|size|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|ImageDescription',...options},'commons.wikimedia.org');
+ const api=options=>wiki({action:'query',prop:'imageinfo|coordinates',colimit:'max',iiprop:'url|sha1|size|extmetadata|metadata',iiurlwidth:960,iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription',...options},'commons.wikimedia.org');
  const clean=s=>typeof s==='string'?E.text(s):'';
  const allowed=p=>p&&!p.city&&p.tags?.['tower:type']!=='minaret'&&!['private','no'].includes(p.tags?.access)&&/^(node|way|relation):[1-9]\d{0,14}$/.test(p.type+':'+p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<86&&Math.abs(p.lng)<=180;
  // Only named inventory records with their original coordinates can use secondary lookup.
