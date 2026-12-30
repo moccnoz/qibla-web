@@ -227,6 +227,10 @@ header{padding:0 14px}.brand{font-size:25px;gap:5px}.brand img{width:32px}.actio
  .toggle138 .floor138{font-size:12px}
  .mall30 article{padding:1px 0}
 }
+@container (max-width:340px){
+ .mall30 article button.toggle138{grid-template-columns:13px minmax(0,1fr) 55px}
+ .toggle138 b{font-size:13px}
+}
 
 /* refresh.css */
 /* Qible / Atlas 02 */

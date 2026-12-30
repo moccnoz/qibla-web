@@ -11,7 +11,7 @@ const {chromium,webkit}=require('playwright'),{setup}=require('./mobile96.cjs'),
  for(const width of [820,390,320,500,740,1024,1440]){
   await p.setViewportSize({width,height:800});await p.waitForTimeout(240);
   if(process.env.SHOT&&[820,390,320].includes(width))await p.screenshot({path:'../v138/'+driver.name()+width+'.png'});
-  const info=await p.evaluate(()=>[dlg.clientWidth,dlg.scrollWidth,Math.max(...Array.from(document.querySelectorAll('#list30 article'),a=>a.offsetHeight)),[...document.querySelectorAll('.action138 button')].filter(e=>e.scrollWidth>e.clientWidth+1).length]);
+  const info=await p.evaluate(()=>[dlg.clientWidth,dlg.scrollWidth,Math.max(...Array.from(document.querySelectorAll('#list30 article'),a=>a.offsetHeight)),[...document.querySelectorAll('.action138 button,.floor138')].filter(e=>e.scrollWidth>e.clientWidth+1).length]);
   console.log(driver.name(),width,info);assert(info[0]>=info[1]-1&&info[2]<=54&&!info[3]);
  }
  const first=p.locator('.toggle138').first();await first.click();

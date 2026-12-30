@@ -3454,7 +3454,7 @@ const Malls30=(()=>{
     return `<article>
      <button type="button" class="toggle138" aria-expanded="false" aria-controls="mall138-${id}" title="${esc([o.name,place,floor].join(' · '))}">
       ${ic('down',14)}<b dir="auto">${esc(o.name)}</b><span class="place138${distance?' distance138':''}" >${esc(distance?distance.slice(3):[o.district,o.city].filter(Boolean).join(' · ')||region(o.cc))}</span>
-      <span class="floor138">${levels.length?esc(floor):'—'}</span>
+      <span class="floor138">${levels.length>1?levels.length+T(' kat',' levels'):levels.length?esc(floor.split(' · ')[0]):'—'}</span>
      </button>
      <div class="action138 ${o.points?'pins30':o.building?'building31':'pending138'}">${actions||`<small title="${pending}">${pending}</small>`}</div>
      <div class="detail138" id="mall138-${id}" hidden><b dir="auto">${esc(o.name)}</b> · ${esc(place)}${distance}<br>${esc(floor)} · ${o.units+T(' nokta',' sites')}${!actions?' · '+pending:''}<div>${refs.join(' · ')}</div></div>
