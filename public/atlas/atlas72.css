@@ -69,6 +69,53 @@ body:not(.noCard) .fix76 span{display:none}
 .ui88 .globe95{user-select:none}
 .ui88 .strict95{display:flex;align-items:center;gap:8px;font-size:.84rem;min-height:44px;margin:-6px 0 6px;cursor:pointer}
 .ui88 .strict95 input{width:18px;height:18px;accent-color:var(--nav67);margin:0}
+#card .place96{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+#card .place96 svg{flex:none}
+.trip67 .choices67 .more96{justify-content:center;background:transparent;color:var(--nav67);font-weight:600}
+.trip67 .target96{font-weight:650;margin:12px 0 4px;overflow-wrap:anywhere}
+.trip67 .choices67 [data-stop] span{min-width:0;overflow-wrap:anywhere}
+.trip67 .choices67 [data-stop] b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.trip67,.trip67 .origin67,.trip67 .choices67,.trip67 .modes67,.trip67 .origin67 button{min-width:0}
+.trip67 .origin67>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trip67 .modes67{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){
+ #card .trust33>span:nth-of-type(2){white-space:normal;overflow:visible;text-align:right;line-height:1.25}
+ #card .trust33{min-height:36px}
+ #card .location .route67{min-width:40px}
+ #card .location .route67[data-a=route67] span{display:inline}
+ #card .location .route67[data-a=route67]{width:auto}
+ #card .location .place96{flex-basis:100%;line-height:1.35}
+ #card .cardtitle>div{min-width:0}
+ .hub87.ui88 .line87 span,.hub87.ui88 .row88 .pick88,.hub87.ui88 .loc87>div,.hub87.ui88 .gps87{min-width:0}
+ .hub87.ui88 .line87 span,.hub87.ui88 .toggle88 button,.hub87.ui88 .plain88,.hub87.ui88 .action88,.trip67 button,.hub33 h2,.lab-header h2{overflow-wrap:break-word;text-wrap:balance}
+ .hub87.ui88 .toggle88 button{hyphens:auto}
+ .hub87.ui88 .line87 svg,.hub87.ui88 .pick88 svg,.trip67 svg{flex-shrink:0}
+ .hub87.ui88 .rankrow95 small,.directions92 p,.frames93 small{overflow-wrap:anywhere;text-wrap:pretty}
+ .hub87.ui88 .counts87 strong{font-size:clamp(1.06rem,5.5vw,1.7rem)}
+ .directions92>div>span{min-width:0;overflow-wrap:break-word}
+ .directions92>div{flex-wrap:wrap}
+ .directions92>div>b{margin-left:auto}
+ .hub87.ui88 .actions95 button{padding-inline:4px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ main:has(#card:not([hidden])) :is(#legend,#tools .loc){bottom:calc(var(--sheet96,218px) + 28px + env(safe-area-inset-bottom))}
+ main:has(#card:not([hidden])) #tools .zoom{bottom:calc(var(--sheet96,218px) + 79px + env(safe-area-inset-bottom))}
+ main:has(#card:not([hidden])) #popover.tol{bottom:calc(var(--sheet96,218px) + 76px + env(safe-area-inset-bottom));max-height:36dvh;overflow:auto}
+}
+.trip67 .origin67 button{width:100%;height:auto;margin:0;align-self:stretch;white-space:normal}
+.trip67 .origin67>div{align-items:stretch}
+.trip67 .choices67>small{display:block;text-wrap:pretty}
+.trip67 .choices67 .target96+small{display:block}
+.ui88 .counts87 small{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:380px){
+ .trip67 .origin67 button{padding-inline:6px;gap:4px;font-size:13px}
+ .trip67 .modes67 button.mode67{font-size:12px}
+}
+@media(max-width:360px){
+ html:lang(de) .ui88 .counts87>div:last-child{flex:1.35}
+ html:lang(de) .ui88 .counts87>div:first-child{flex:1}
+ html:lang(de) .ui88 .counts87{gap:5px}
+}
 .profile89:empty{display:none}
 .turn93{display:block;text-align:right;color:var(--soft);margin:5px 0;font-size:13px}
 .frames93{padding:0;margin:8px 0;list-style:none}

@@ -6882,3 +6882,20 @@ body:not(.outdoor-mode) #map::after {
     font-size:13px;
   }
 }
+
+@media(max-width:768px){
+ .sidebar .sb-half-grid{grid-template-columns:minmax(0,1fr) 108px;gap:8px}
+ .sidebar .sb-half-metrics{grid-template-columns:minmax(0,1fr);min-width:0;gap:3px;padding:0}
+ .sidebar .sb-half-row{align-items:center;gap:4px;padding:4px 6px;min-width:0}
+ .sidebar .sb-half-row span{margin:0;text-align:left;letter-spacing:0;text-transform:none;font-size:11px}
+ .sidebar .sb-half-row b{font-size:13px;white-space:nowrap}
+ .sidebar .m-item .m-name{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+ .sidebar .m-item{height:auto;min-height:52px}
+ .creator-block .creator-context{line-height:1.6;overflow-wrap:anywhere;height:auto;max-height:none}
+ .floating-search .intro-card{margin-top:60px;max-height:calc(100dvh - 186px);overflow:auto}
+ .stats-bar .stat{flex-shrink:0}
+ .stats-bar .stat-lbl{white-space:nowrap}
+}
+@media(max-width:768px){
+ .creator-block .creator-context a{display:inline;padding:0;min-height:0;line-height:inherit;overflow-wrap:anywhere}
+}

@@ -21,3 +21,11 @@ aside{margin:34px 0}aside p{margin-bottom:10px}footer{padding-block:24px 42px;bo
 @media(max-width:620px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:first-child{grid-column:span 2}nav{gap:10px}header{padding-block:16px}.logo{font-size:1.25rem}header nav a:first-child{max-width:125px}section{margin:18px 0}}
 
 .language81{position:relative}.language81 summary{cursor:pointer;padding:10px;white-space:nowrap}.language81[open]{z-index:2}.language81[open] summary{background:white;border-radius:12px}.language81 div{position:absolute;right:0;width:144px;text-align:right;background:white;border-radius:12px;box-shadow:0 10px 24px #16233820;overflow:auto;max-height:65vh}.language81 div a{display:block;padding:11px 16px;max-width:none}.language81 div a:hover,.language81 div a:focus{background:#eef2ff}html:lang(ko) h1,html:lang(zh) h1{line-height:1.25;letter-spacing:-.02em}html:lang(ko) h1{word-break:keep-all}h1,.grid a span{overflow-wrap:anywhere}header nav{justify-content:flex-end}
+@media(max-width:620px){
+ html:lang(ko) :is(p,li,a,span,dt,dd,summary){word-break:keep-all;overflow-wrap:anywhere}
+ .grid a span,header nav,header nav a{min-width:0}
+ .grid b{flex:none}
+ h1,h2{text-wrap:balance}
+ p{text-wrap:pretty}
+ summary,a.cta{min-height:44px}
+}

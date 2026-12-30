@@ -239,7 +239,8 @@ const Tools87=(()=>{
  function home(){
   const task=(key,i,t,d)=>btn(key,ic(i,21)+'<span>'+t+'<small>'+d+'</small></span>','line87');
   show(T('Araçlar','Tools'),'<section id="where87" aria-live="polite"></section><div class="tasks88">'+
-   task('location','center',tr('source'),Routes67.nearest()+' · '+T('Canlı kıble','Live Qibla'))+
+   el('feature:nearest67',ic('route67',21)+'<span>'+Routes67.nearest()+'<small>'+T('Konumuma göre listele ve yol tarifi al','List by distance and get directions')+'</small></span>','line87')+
+   task('location','center',tr('source'),T('Haritada göster · Canlı kıble','Show on map · Live Qibla'))+
    task('stats','analysis',tr('stats'),T('İl, ülke ve şehir kayıtları','Provinces, countries and cities'))+
    task('rank','world',rankName(),T('Ülkeler, şehir merkezleri ve iller','Countries, city centers and provinces'))+
    task('vs','compare',tr('vs'),T('Sayı ve nüfusa oran','Counts and population ratios'))+

@@ -37,6 +37,13 @@ let english=Locale52.select(preferredLanguage()||read('locale52',null),read('en'
 const T=Locale52.t,format=n=>n.toFixed(1).replace('.',T(',','.'))+'°',small=()=>innerWidth<=760;
 let W,H,S,cx,cy,fx,fy,screenX,screenY,frame,locked=true;
 const map=$('#map'),card=$('#card'),grid=$('#grid'),points=$('#points'),focusEl=$('#focus'),names=$('#names'),box=$('#popover'),dlg=$('#dialog'),results=$('#results');
+// The sheet varies with translations, badges, photo availability and text size.
+if(typeof ResizeObserver==='function'){
+ const observeCard96=new ResizeObserver(()=>{
+  card.parentElement.style.setProperty('--sheet96',Math.ceil(card.offsetHeight)+'px')
+ });
+ observeCard96.observe(card)
+}
 const rad=Math.PI/180, position=(x,y)=>[screenX+(x-cx)*S,screenY+(y-cy)*S];
 function calc(p){
  const a=p.lat*rad,b=21.4225*rad,l=(39.8262-p.lng)*rad;
@@ -189,7 +196,7 @@ function cardUI(){
  const cover=Selected67.display(p)[0],source72=!cover&&Selected67.photoSource(p);
  const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
  card.innerHTML=`<div class="cover">${source72||`<button class="openPhoto" data-a="tab:1" aria-label="${T('Künyeyi aç','View profile')}">${imageFor(p)}</button>`}${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
- <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location">${ic('location',16)}${esc(loc5(p))}${el('tab:1',ic('building',15)+Selected67.profileLabel(),'route67')}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
+ <div class="panel"><div class="row cardtitle"><div><h1>${esc(Locale52.label(p))}</h1><div class="location"><span class="place96">${ic('location',16)}${esc(loc5(p))}</span>${el('tab:1',ic('building',15)+Selected67.profileLabel(),'route67')}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
  ${typeof Names50==='undefined'?'':Names50.badge(p)}<div class="rule"></div>${p.aux||!Number.isFinite(p.axis)?'<div class="muted">'+(p.aux?auxMessage():T('Bina ekseni bilinmiyor','Building axis unavailable'))+'</div>':`<div class="stats">
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>
