@@ -411,7 +411,7 @@ function openModal(id){
  const intro=Locale52.intro;
  h=intro[3];s='<p class="intro84">'+intro[1]+'</p><p class="intro84">'+intro[2]+'</p>'+Fast70.credit()+'<details class="method84"><summary>'+intro[4]+'</summary><p>'+method()+'</p><p>'+caveat()+'</p><p class="muted">'+T('Harita ve yapı verisi','Map and building data')+' · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors, ODbL</a> · '+T('16 Kasım ve 19–24 Aralık 2026 veri paketleri · Geofabrik. İstanbul, Paris, Kahire, Londra ve Berlin çevresi için BBBike kesitleri kullanıldı. Kayıt sayısı aynı yerin birden çok harita nesnesini içerebilir. Tüm kayıtları Katmanlar menüsünden açabilirsin. Fotoğraf kaynakları cami künyesinde yer alır.','November 16 and December 19–24, 2026 datasets · Geofabrik. BBBike extracts cover five metropolitan areas. Multiple records may refer to one site. Use Layers to show additional records. See each mosque profile for photo credits.')+'</p><p class="muted"><a href="https://www.geonames.org/" target="_blank">GeoNames CC BY 4.0</a> · Natural Earth · <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft Global ML Building Footprints</a> · <a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA Permissive 2.0</a></p></details>'
  }
- if(id==='about')s+='<p><a href="'+(english?'/en/qibla-direction/':'/tr/kible-yonu/')+'">'+T('Şehir rehberleri','City guides')+'</a> · <a href="'+(english?'/en/data-sources/':'/tr/veri-kaynaklari/')+'">'+T('Veri kaynakları','Data sources')+'</a> · <a href="/classic/">'+T('Klasik harita','Classic map')+'</a></p>';
+ if(id==='about')s+='<p><a href="'+(english?'/en/qibla-direction/':'/tr/kible-yonu/')+'">'+T('Şehir rehberleri','City guides')+'</a> · <a href="'+(english?'/en/mosques-near-me/':'/tr/yakinimdaki-camiler/')+'">'+T('Yakındaki camiler','Nearby mosques')+'</a> · <a href="'+(english?'/en/data-sources/':'/tr/veri-kaynaklari/')+'">'+T('Veri kaynakları','Data sources')+'</a> · <a href="/classic/">'+T('Klasik harita','Classic map')+'</a></p>';
  if(id==='share')return showReport8();
  dlg.innerHTML='<div class="dialogbody"><div class="row"><h2>'+h+'</h2>'+ib('close','x',T('Kapat','Close'))+'</div>'+s+'</div>';
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
@@ -426,7 +426,7 @@ document.addEventListener('pointerdown',e=>{
 // Only predefined event names and modes. Never send map hashes, IDs, coordinates or searches.
 function metric80(event,fields={}){
  if(!['qible.app','www.qible.app'].includes(location.hostname)||typeof window.gtag!=='function')return;
- try{window.gtag('event',event,{...fields,release_version:'121',page_location:location.origin+location.pathname})}catch{}
+ try{window.gtag('event',event,{...fields,release_version:document.querySelector('meta[name="qible-release"]')?.content,page_location:location.origin+location.pathname})}catch{}
 }
 document.addEventListener('click',async e=>{
  const referral=e.target.closest('a[data-editorial79]');

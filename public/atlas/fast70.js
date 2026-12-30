@@ -98,9 +98,19 @@ const Fast70=(()=>{
   if(s.r?.tags?.name&&photoTools.core(s.r.tags.name)!==m.name)return;
   return m
  }
- function credit(){
-  const title=({ko:'개발자',tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
-  return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.guidePath())+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
+ function credit(surface='about'){
+  const [title,copy,action]=({
+   tr:['Geliştiren','Kur’an’daki kelimelerin köklerini ve anlamlarını Güzin Göksu’nun yazılarıyla keşfedin.','Yazıları oku'],
+   de:['Entwicklung','Güzin Göksu über Wortwurzeln und Bedeutungen im Koran.','Beiträge lesen'],
+   fr:['Développement','Güzin Göksu explore les racines et le sens des mots du Coran.','Lire les articles'],
+   ko:['개발자','Güzin Göksu의 글로 꾸란 속 단어의 어원과 의미를 살펴보세요.','글 읽기'],
+   'zh-Hans':['开发者','阅读 Güzin Göksu 的文章，探索《古兰经》中的词根与词义。','阅读文章'],
+   'zh-Hant':['開發者','閱讀 Güzin Göksu 的文章，探索《古蘭經》中的詞根與詞義。','閱讀文章']
+  })[Locale52.current]||['Developed by','Explore the roots and meanings of Quranic words with Güzin Göksu.','Read articles'];
+  return `<div class="creator70"><img src="qible.svg?v=71" width="34" height="34" alt=""><div><small>${title}</small><strong>Güzin Göksu</strong></div></div>
+    <a class="roots134" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=${surface}" data-editorial79="${surface}" rel="noopener noreferrer" target="_blank">
+      <strong lang="tr">Köklere Dönüş</strong><span>${copy}</span><b>${action} <i aria-hidden="true">↗</i></b>
+    </a>`
  }
  async function photo101(p,record){
   const o=(await fetchIndex('photos101.json'))[key(p)];

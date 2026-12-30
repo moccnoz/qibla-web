@@ -24,7 +24,7 @@ const Center33=(()=>{
    '<div class="context52"><small>'+esc(Locale52.label(p))+'</small>'+button(known?'trust':'find52',known?copy[9]:copy[8],known?'analysis':'search')+'</div>'+
    button('live52',T('Canlı kıble','Live Qibla'),'compass',true)+
    (typeof Asia53==='undefined'?'':button('asia53',Asia53.title(),'world'))+
-   (false?button('name52',copy[7],'photo',empty):'')+button('about52',T('Hakkında','About'),'help')+Fast70.credit());
+   (false?button('name52',copy[7],'photo',empty):'')+button('about52',T('Hakkında','About'),'help')+Fast70.credit('how_it_works'));
   host.classList.add('guideBody52')
  }
 

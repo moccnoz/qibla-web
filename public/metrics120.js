@@ -8,7 +8,7 @@
  window.dataLayer=window.dataLayer||[];
  window.gtag=function(){window.dataLayer.push(arguments)};
  gtag('js',new Date());
- gtag('config',property,{page_location,page_referrer:'',page_title:'Qible',allow_google_signals:false,allow_ad_personalization_signals:false,release_version:'121'});
+ gtag('config',property,{page_location,page_referrer:'',page_title:'Qible',allow_google_signals:false,allow_ad_personalization_signals:false,release_version:document.querySelector('meta[name="qible-release"]')?.content||'134' });
  const script=document.createElement('script');
  script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+property;document.head.append(script);
  document.addEventListener('click',e=>{
