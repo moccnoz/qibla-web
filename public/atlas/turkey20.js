@@ -104,7 +104,7 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
   if(rows===list)search28=ix
  }
  function start(){
-  if(!ready){failed29=false;indexing28=true;ready=Promise.all([get('index'),get('stats')]).then(async ([data,meta])=>{
+  if(!ready){if(typeof Enrich121!=='undefined')Enrich121.start();failed29=false;indexing28=true;ready=Promise.all([get('index'),get('stats')]).then(async ([data,meta])=>{
    await install(data,meta,()=>{queuePaint();attach(selected)});
    // Enrichment must never gate pins, search, or a selected footprint.
    Checks21.load(data,lookup,decisions).then(()=>{places.forEach(bind);cardUI();queuePaint()}).catch(()=>{});
@@ -167,6 +167,14 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
    const s=words[j];
    if(!terms.every(t=>s.includes(t)))continue;
    (s.startsWith(q)?top:found).push(bound.get(j)??-1-j)
+  }
+  if(typeof Enrich121!=='undefined'&&terms.some(w=>w.length>2)){
+   const extra=Enrich121.matches(terms,(id,text)=>{
+    const j=lookup.get(id);
+    if(j==null||used.has(j)||want&&!(rows[j][5]&8))return;
+    if(terms.every(t=>(words[j]+' '+text).includes(t)))return bound.get(j)??-1-j
+   });
+   found.push(...extra)
   }
   if(typeof UX120!=='undefined'){
    const extra=UX120.streetMatches(terms,(id,y,x,address)=>{

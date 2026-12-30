@@ -116,6 +116,9 @@ function profile100(p,s){
 function localFacts103(p,record){
  const id=p.type+':'+p.id;
  const feature={
+  'way:300235498':['Q132134404','manisa','73024/hatuniye-camii--ve--kulliyesi-manisa-merkez',T('Külliye yapım yılı','Complex built'),'1490',T('Külliyenin banisi','Complex patron'),'Hüsn-i Şah Sultan'],
+  'way:683842187':['Q127787992','sakarya','340337/tarihi-rahime-sultan-cami',T('Yapım yılı (il müdürlüğü)','Construction year (province)'),'1892',T('Minare','Minaret'),T('1999 depreminden sonra yeniden yapıldı','Rebuilt after the 1999 earthquake')],
+  'way:155248585':['Q21523718','sakarya','340178/tarihi-orhan-cami',T('Adına yaptırılan','Dedicated to'),'Orhan Gazi',T('Mevcut yapı','Present building'),T('Sonradan yenilendi','Rebuilt')],
   'relation:1653339':['Q1381468','adana','231181/sabanci-merkez-cami',T('Ana kubbe çapı','Main dome diameter'),'32 m',T('İç kapasite','Indoor capacity'),(20000).toLocaleString(english?'en':'tr')],
   'way:26434413':['Q32339','bursa','70236/camiler',T('Plan ölçüleri','Plan dimensions'),'55 × 69 m',T('İç alan','Interior area'),(3165.5).toLocaleString(english?'en':'tr')+' m²'],
   'way:874965679':['Q127632856','ankara','398368/camiler',T('Minber ustası','Minbar craftsman'),'Mehmet Bin Beyazit',T('Minber tarihi','Minbar date'),'1413'],
@@ -158,7 +161,7 @@ function facts(original){
  const notice=history?'':state?.localPending?T('Künye bilgileri aranıyor…','Looking up profile details…'):T('Yapım tarihi, mimar ve bani bilgileri henüz doğrulanmadı.','No date, architect or patron found in the available records.');
  const [city70,district70]=Turkey20.region70(p)?.area||[];
  const rows=[
- [T('Kayıt adı','Recorded name'),Locale52.name102(p)||T('Ad doğrulanmadı','Name unconfirmed')],
+ [Locale52.name102(p)?.startsWith('≈ ')?T('Ad önerisi','Suggested name'):T('Kayıt adı','Recorded name'),Enrich121.candidate(original)&&Locale52.name102(p)?.startsWith('≈ ')?null:Locale52.name102(p)||T('Ad doğrulanmadı','Name unconfirmed')],
  [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Adının kaynağı','Named after'),localized(record?.named)],
  [T('Rehberdeki ad','Directory name'),directory?.name&&directory.name!==p.n&&directory.name!==t.alt_name?directory.name:null],
@@ -208,7 +211,7 @@ function facts(original){
  ${provincial?'<div class="refs91">'+provincial.ref+'</div>':''}
  ${Turkey20.suggestion103(original)?'<div class="refs91">'+link('https://hocaapp.com/acik-veri/',T('Ad önerisi · OSM, Hoca AI · 16.10.2026','Name suggestion · OSM, Hoca AI · 16 Oct 2026')+' ↗')+'</div>':''}
  ${refs.html}
- ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
+ ${p.photos[0]||p.aux?'':drawing(p)}
  ${Profile69.sources(p,live,refs.showKE)}
  ${Selected67.status(original)}
  ${typeof streetPanel65==="function"?streetPanel65(p):""}
@@ -290,6 +293,10 @@ function auto92(s){
   (stats.fits?' · '+stats.groups+' '+T('tarihli çekim grubu','dated capture groups'):'')+'</p><p>'+
   T('Fotoğraftaki çizgiler tek başına kuzeyi göstermez.','Image lines alone cannot establish north.')+'</p></section>'
 }
+function credit121(o){
+ if(!o.bundled102||!o.by||!o.url||!o.link||!o.license)return credits(o);
+ return '<figcaption class="credit121">'+link(o.url,esc(o.by)+' ↗')+link(o.link,esc(o.license))+'<small>Commons · WebP</small></figcaption>'
+}
 function exterior101(p){
  const items=Selected67.display(p);
  const current=card.querySelector('img.facade19');
@@ -297,15 +304,20 @@ function exterior101(p){
  const o=items.find(x=>x.img===src)||items[0];
  if(!o)return Selected67.photoSource(p)||'';
  const url=src===o.img&&current.dataset.origin67?current.getAttribute('src'):o.img;
- const text=o.street68?T('Sokak görüntüsü · aday','Street view · candidate'):o.candidate69?T('Dış cephe adayı','Possible exterior'):T('Dış görünüm','Exterior');
- return '<figure class="exterior101"><button data-a="zoom101" aria-expanded="false" aria-label="'+T('Fotoğraf boyutunu değiştir','Toggle photo size')+'"><img alt="'+esc(Locale52.label(p))+'" referrerpolicy="no-referrer" src="'+esc(url)+'"><span>'+text+' · ⤢</span></button>'+credits(o)+'</figure>'
+ const text=o.inside121?T('İç mekân adayı','Possible interior'):o.street68?T('Sokak görüntüsü · aday','Street view · candidate'):o.candidate69?T('Dış cephe adayı','Possible exterior'):T('Dış görünüm','Exterior');
+ return '<figure class="exterior101"><button data-a="zoom101" aria-expanded="false" aria-label="'+T('Fotoğraf boyutunu değiştir','Toggle photo size')+'"><img alt="'+esc(Locale52.label(p))+'" referrerpolicy="no-referrer" src="'+esc(url)+'"><span>'+text+' · ⤢</span></button>'+credit121(o)+'</figure>'
 }
 function refresh101(p){
  const node=dlg.querySelector('#outside101');
  if(!node||p!==selectedPlace())return;
- const html=exterior101(p);
+ const state=Selected67.state(p),inside=state?.inside121;
+ const ok=inside&&Selected67.national(p)?.q===inside.q;
+ const ext=exterior101(p),both=ok&&ext.includes('<figure')&&!ext.includes(inside.img);
+ const html=ext+(both?'<figure class="exterior101 inside121"><button data-a="zoom101" aria-expanded="false" aria-label="'+T('İç mekânı büyüt','Enlarge interior')+'"><img loading="lazy" src="'+esc(inside.img)+'" alt="'+T('İç mekân','Interior')+'"><span>'+T('İç mekân adayı','Possible interior')+' · ⤢</span></button>'+credit121(inside)+'</figure>':'');
+ node.classList.toggle('pair121',!!both);
  if(node.dataset.last===html)return;
  node.dataset.last=html;node.innerHTML=html;
+ const second=node.querySelector('.inside121 img');if(second)second.onerror=()=>{second.closest('figure').remove();node.classList.remove('pair121')};
  const img=node.querySelector('img');
  if(!img)return;
  img.onerror=()=>{
@@ -396,9 +408,10 @@ function showDetail(n=0){
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
  dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
- <div class="rev-main">${n===0?'<div id="outside101"></div>':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
+ <div class="rev-main">${n===0?'<div id="outside101"></div>':n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
- if(n===0)refresh101(p);
+ if(n===0||n===1)refresh101(p);
+ if(n===1)Enrich121.hydrate(p);
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
  if(n===1&&Selected67.state(p)?.auto&&!Selected67.state(p)?.pending)wikiRead(Selected67.view(p));
  if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}

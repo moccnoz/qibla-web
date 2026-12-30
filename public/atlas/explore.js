@@ -114,7 +114,7 @@ function results97(ids,q){
 }
 function filters97(){
  const item=(id,active,text)=>'<button data-a="filter97:'+id+'" aria-pressed="'+active+'">'+text+'</button>';
- const content=(missing102?item('unnamed',unknown102,T('Adı eksik','Missing names')+' · '+missing102):'')+
+ const content=(missing102?item('unnamed',unknown102,T('Adı eksik kayıtlar','Missing names')+' · '+missing102):'')+
   (Location76.get()?item('distance',order97,T('Yakından uzağa','Nearest first')):'')+
   (saved.length?item('saved',onlySaved97,T('Kaydedilenler','Saved')):'');
  return content?'<div class="filters97">'+content+'</div>':''

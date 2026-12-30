@@ -245,7 +245,7 @@ let activeSearchController = null;
 let lastMapMoveTrackAt = 0;
 
 function gaTrack(eventName, params = {}) {
-  const clean = {page_location:location.origin+location.pathname,release_version:'120'};
+  const clean = {page_location:location.origin+location.pathname,release_version:'121'};
   for(const k of ['granted','error_code','is_mosque_query'])if(typeof params[k]==='boolean'||Number.isFinite(params[k]))clean[k]=Number(params[k]);
   if(typeof gtag==='function')gtag('event',eventName,clean);
 }

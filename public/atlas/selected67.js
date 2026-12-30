@@ -90,6 +90,9 @@ const Selected67=(()=>{
    crops19[photo.img]=photo.meta;
    return [{...photo,file:'File:'+photo.title,facade65:true,candidate69:true}]
   }
+  if(!local.length&&s.inside121&&national(s)?.q===s.inside121.q&&!failed(s.inside121.img)){
+   crops19[s.inside121.img]=s.inside121.meta;return [s.inside121]
+  }
   if(!s.auto)return local;
   const candidate74=Lookup74.preview(p,s);
   if(candidate74&&!failed(candidate74.img)&&!local.length){
@@ -203,7 +206,7 @@ const Selected67=(()=>{
   }
   if(dlg.open&&modal==='detail'&&section===1){
    const main=dlg.querySelector('.rev-main');
-   if(main){const scroll=main.scrollTop;main.innerHTML=facts(s.p);main.scrollTop=scroll;if(!s.pending&&s.auto)wikiRead(view(s.p))}
+   if(main){const scroll=main.scrollTop;const info=main.querySelector('.factsBody121');if(info)info.innerHTML=facts(s.p);refresh101(s.p);Enrich121.hydrate(s.p);main.scrollTop=scroll;if(!s.pending&&s.auto)wikiRead(view(s.p))}
   }
   if(work?.p===s.p&&labNode.open){
    const n=work.photos.length;merge(s.p,work.photos);
@@ -225,8 +228,8 @@ const Selected67=(()=>{
     if(!h||!current(s))return;
     s.national=h;redraw(s);
     if(!national(s))return;
-    const [image]=await Promise.all([Fast70.photo101(s.p,h),previews]);
-    if(image&&current(s)){s.image101=image;redraw(s)}
+    const [image,inside]=await Promise.all([Fast70.photo101(s.p,h),Enrich121.interior(s.p,h),previews]);
+    if(current(s)){s.image101=image;s.inside121=inside;redraw(s)}
    })
   ]).then(()=>{if(current(s)){s.localPending=false;redraw(s)}});
   if(s.auto){

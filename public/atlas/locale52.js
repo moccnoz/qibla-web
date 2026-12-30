@@ -83,12 +83,14 @@ const Locale52=(()=>{
   const resolved=options.find(x=>typeof x==='string'&&!unnamed102(x));
   if(resolved)return resolved;
   const hint=typeof Turkey20!=='undefined'&&p.type&&p.cc==='TR'&&Turkey20.suggestion103?.(p);
-  return hint?'≈ '+hint:''
+  const name=hint||(typeof Enrich121!=='undefined'&&Enrich121.candidate(p));
+  return name?'≈ '+name:''
  }
  function descriptor102(p){
+  const context=typeof Enrich121!=='undefined'&&Enrich121.context(p);
   const area=p.tags?.['addr:street']||p.tags?.['addr:neighbourhood']||p.d?.split(',')[0];
   const kind=/mesci|prayer room/i.test(p.n||'')?t('Mescit','Prayer room'):t('Cami','Mosque');
-  return [area,kind+(p.id?' #'+String(p.id).slice(-5):'')].filter(Boolean).join(' · ')
+  return [context?context+t(' yakınında',' nearby'):area,kind+(p.id?' #'+String(p.id).slice(-5):'')].filter(Boolean).join(' · ')
  }
  function label(p){
   if(p.type==='city'||p.city)return p.n||'';

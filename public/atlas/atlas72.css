@@ -596,3 +596,46 @@ body:not(.noCard) .fix76 span{display:none}
  #card[data-level97] .grip97{touch-action:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* V121: let the profile and the photographs share the same selection. */
+.profileGrid121,.profileGrid121>*{min-width:0}
+.local121{display:grid;gap:8px;margin:0 0 14px}
+.local121>div{border-radius:16px;padding:14px;background:var(--wash67);display:grid;gap:5px;overflow-wrap:anywhere}
+.local121 small,.local121 span{font-size:13px;color:var(--soft);line-height:1.45}
+.local121 strong{font-size:16px;line-height:1.42;font-weight:600}
+.local121 a{color:var(--nav67);text-decoration:underline;text-underline-offset:3px}
+#outside101 .exterior101{margin:0;min-width:0}
+#outside101.pair121{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#outside101.pair121 .exterior101 img{height:clamp(115px,19dvh,195px);object-fit:cover}
+#outside101.pair121 figure:has([aria-expanded=true]){grid-column:1/-1;grid-row:1}
+#outside101.pair121 figure:has([aria-expanded=true])~figure:has([aria-expanded=true]){grid-row:2}
+#outside101.pair121 [aria-expanded=true] img,#outside101 .exterior101 [aria-expanded=true] img{height:auto;object-fit:contain}
+#outside101.pair121 .exterior101 span{font-size:11px;line-height:1.25;white-space:normal;max-width:calc(100% - 10px);right:5px;bottom:5px;padding:5px 7px}
+#card.indoor121 .openPhoto{position:relative}
+#card.indoor121 .openPhoto:after{content:'İç';position:absolute;bottom:2px;left:2px;font-size:11px;color:white;background:#131927d9;border-radius:6px;padding:2px 5px}
+html:not([lang=tr]) #card.indoor121 .openPhoto:after{content:'In'}
+@media(min-width:760px) and (min-height:540px){
+ #dialog.review:has(.profileGrid121 #outside101 figure){width:min(960px,94vw);height:min(860px,92dvh);max-width:94vw}
+ .profileGrid121:has(#outside101 figure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);align-items:start;gap:22px}
+ .profileGrid121 #outside101:has(figure){position:sticky;top:0;max-height:calc(86dvh - 175px);overflow:auto;scrollbar-width:thin}
+ .profileGrid121 #outside101.pair121{display:flex;flex-direction:column;gap:18px}
+ .profileGrid121 #outside101.pair121 .exterior101 img{height:clamp(180px,25dvh,285px);object-fit:contain}
+ .profileGrid121 #outside101.pair121 [aria-expanded=true] img{height:auto}
+}
+@media(max-width:759px){
+ .rev-main:has(.profileGrid121){padding:12px 16px max(26px,env(safe-area-inset-bottom))}
+ .profileGrid121 .facts>div{padding-block:11px;line-height:1.4}
+ .profileGrid121 .facts>div:has(dd a.ref90){align-items:start}
+ .profileGrid121 .facts dd .ref90{min-height:32px;padding:7px 0}
+}
+#dialog.review .rev-head nav:has(>button:nth-child(2):last-child){margin:10px 0 12px;padding:4px;border-radius:15px;background:var(--light);gap:4px}
+#dialog.review .rev-head nav:has(>button:nth-child(2):last-child) button{flex:1;justify-content:center;border:0;border-radius:12px;height:42px}
+#dialog.review .rev-head nav:has(>button:nth-child(2):last-child) .on{background:var(--paper);box-shadow:0 1px 4px #15235018;color:var(--nav67)}
+#dialog.review .rev-head h2{line-height:1.22;text-wrap:balance}
+#outside101 figcaption a{display:inline-block;padding-block:4px;line-height:1.42}
+#outside101 .credit121{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+#outside101 .credit121 a{max-width:100%;overflow-wrap:anywhere}
+@media(min-width:760px) and (min-height:540px){
+ #dialog.review:has(.profileGrid121 #outside101 figure){margin:auto;inset:0}
+ #dialog.review .rev-head nav:has(>button:nth-child(2):last-child){max-width:420px}
+}

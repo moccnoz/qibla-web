@@ -236,14 +236,14 @@ function sheet97(p){
  actions.querySelector('.toggle97').onclick=()=>set(level97===2?1:2)
 }
 function cardUI(){
- delete card.dataset.level97;
+ delete card.dataset.level97;card.classList.remove('indoor121');
  document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
  Selected67.activate(cardOpen?selectedPlace():null);
  if(!cardOpen)return;
  card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());Covers19.update();return}
  const p=selectedPlace(),ok=valid(p),s=saved.includes(selected);
  const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
- const cover=Selected67.display(p)[0],source72=!cover&&Selected67.photoSource(p);
+ const cover=Selected67.display(p)[0];card.classList.toggle('indoor121',!!cover?.inside121);const source72=!cover&&Selected67.photoSource(p);
  const actions=`<div class="flex cardactions">${el('detail',ic('analysis',18)+T('Detaylı analiz','Analysis'),'primary')}${Process68.action(p)}${save('secondary mobile')}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div>`;
  card.innerHTML=`<div class="cover">${source72||`<button class="openPhoto" data-a="detail" aria-label="${T('Detaylı analizi aç','Open analysis')}">${imageFor(p)}</button>`}${cover?.facade65?link(cover.url,esc(cover.by)+' · '+esc(cover.provider69||cover.license)+' ↗','credit65'):''}${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>
  <div class="panel"><div class="row cardtitle"><div><h1>${el('detail',esc(Locale52.label(p)),'name101')}</h1><div class="location"><span class="place96">${ic('location',16)}${esc(loc5(p))}</span>${el('tab:1',ic('building',15)+Selected67.profileLabel(),'route67')}${Routes67.available(p)?Routes67.routeButton():''}</div></div>${save('icon')}${ib('closecard','x',T('Kapat','Close'),'icon mobile dismiss',19)}</div>
@@ -419,7 +419,7 @@ document.addEventListener('pointerdown',e=>{
 // Only predefined event names and modes. Never send map hashes, IDs, coordinates or searches.
 function metric80(event,fields={}){
  if(!['qible.app','www.qible.app'].includes(location.hostname)||typeof window.gtag!=='function')return;
- try{window.gtag('event',event,{...fields,release_version:'120',page_location:location.origin+location.pathname})}catch{}
+ try{window.gtag('event',event,{...fields,release_version:'121',page_location:location.origin+location.pathname})}catch{}
 }
 document.addEventListener('click',async e=>{
  const referral=e.target.closest('a[data-editorial79]');

@@ -2,11 +2,11 @@ const UX120=(()=>{
  let facts={},photos={},ready,pictures,streets=[];
  const key=p=>p.type?.[0]+String(p.id);
  const fetchData=async file=>{
-  const r=await fetch('/atlas/'+file+'.json?v=120');if(!r.ok)throw Error('catalog');
+  const r=await fetch('/atlas/'+file+'.json?v=121');if(!r.ok)throw Error('catalog');
   return r.json()
  };
  function load(kind){
-  if(kind==='photo')return pictures??=fetchData('photos101').then(data=>{photos=data;return true}).catch(()=>{pictures=null;return false});
+  if(kind==='photo')return pictures??=Promise.all([fetchData('photos101'),fetchData('interior121')]).then(([outer,inside])=>{photos={...inside,...outer};return true}).catch(()=>{pictures=null;return false});
   return ready??=fetchData('facts120').then(data=>{
    facts=data;
    streets=Object.entries(data).map(([id,[y,x,t]])=>[id,y,x,norm([t['addr:neighbourhood'],t['addr:street']].filter(Boolean).join(' '))]).filter(a=>a[3]);

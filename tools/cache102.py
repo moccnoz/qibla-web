@@ -5,7 +5,7 @@ root=pathlib.Path('public/atlas')
 dest=root/'facades102';dest.mkdir(exist_ok=True)
 def data(f):return json.loads((root/f).read_text())
 assets={}
-for row in [*data('photos101.json').values(),*(v.get(k) for f in sorted(root.glob('istanbul75-*.json')) for v in data(f.name).values() for k in ('cover','cover72','cover73','photo'))]:
+for row in [*data('photos101.json').values(),*data('interior121.json').values(),*(v.get(k) for f in sorted(root.glob('istanbul75-*.json')) for v in data(f.name).values() for k in ('cover','cover72','cover73','photo'))]:
  if not row or not all(row.get(k) for k in ('hash','title','by','license','url','img','link')):continue
  if not re.fullmatch('[0-9a-f]{40}',row['hash']) or not re.fullmatch('CC BY(-SA)? [1-4].0|CC0|Public domain',row['license']):continue
  if not re.match(r'https://(thumb|upload)\.wikimedia\.org/wikipedia/commons/thumb/',row['img']) or not row['url'].startswith('https://commons.wikimedia.org/wiki/File:'):continue
