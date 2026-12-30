@@ -13,14 +13,14 @@ const Scan126=(()=>{
  }
  async function raster(file){
   if(!/^image\/(?:jpeg|png|webp)$/.test(file.type)||file.size>16*1024*1024)throw Error('format');
-  const img=new Image(),url=URL.createObjectURL(file);
+  const img=await createImageBitmap(file);
   try{
-   img.src=url;await img.decode();
-   const scale=Math.min(2,1900/Math.max(img.naturalWidth,img.naturalHeight));
-   const c=document.createElement('canvas');c.width=Math.round(scale*img.naturalWidth);c.height=Math.round(scale*img.naturalHeight);
+
+   const scale=Math.min(2,1900/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');c.width=Math.round(scale*img.width);c.height=Math.round(scale*img.height);
    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
    ctx.filter='grayscale(1) contrast(135%)';ctx.drawImage(img,0,0,c.width,c.height);return c
-  }finally{URL.revokeObjectURL(url)}
+  }finally{img.close()}
  }
  function bind(panel){
   const file=panel.querySelector('[data-file126]'),status=panel.querySelector('[data-scan126]'),field=panel.querySelector('textarea');
@@ -28,7 +28,7 @@ const Scan126=(()=>{
   panel.addEventListener('close',()=>{stopped=true;worker?.terminate();worker=null});
   file.onchange=async()=>{
    const src=file.files[0];if(!src||stopped)return;
-   file.disabled=true;file.value='';
+   file.disabled=true;
    status.textContent=T('Türkçe okuma modeli hazırlanıyor…','Loading Turkish model…');
    try{
     const canvas=await raster(src),t=await engine();if(stopped)return;
@@ -48,7 +48,7 @@ const Scan126=(()=>{
     field.scrollIntoView({block:'nearest'})
    }catch(e){
     status.textContent=e.message==='format'?T('En fazla 16 MB JPEG, PNG veya WebP seç.','Choose a JPEG, PNG or WebP up to 16 MB.'):T('Okuma tamamlanamadı. Tekrar dene veya metni elle gir.','Reading failed. Retry or enter the text manually.')
-   }finally{worker?.terminate();worker=null;file.disabled=false}
+   }finally{worker?.terminate();worker=null;file.value='';file.disabled=false}
   }
  }
  return {bind}

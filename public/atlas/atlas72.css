@@ -652,3 +652,22 @@ html:not([lang=tr]) #card.indoor121 .openPhoto:after{content:'In'}
  .local121>div{padding:12px;gap:3px}
  .local121 span a:only-child{display:flex;width:fit-content}
 }
+
+/* V127 Profile contribution and device-only scan */
+dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-height:92dvh}
+.edit120 form{padding:0 20px 20px;gap:12px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.edit120 header{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px;z-index:1}
+.edit120 header h2{font-size:21px;margin:0}
+.edit120 header button{font-size:24px;width:44px;line-height:1;border-radius:50%}
+.edit120 label,.edit120 .scan126,.edit120 .review127:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-weight:600}
+.edit120 :is(select,textarea,input[type=url]){font:inherit;font-size:16px;font-weight:400;min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--light);color:inherit;padding:10px}
+.edit120 small{color:var(--soft);font-weight:400;font-size:13px;line-height:1.45}
+.edit120 .scan126{padding:12px;background:var(--wash67);border-radius:15px}
+.edit120 .scan126 label,.edit120 .review127 a,.edit120 button.primary{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;text-align:center;font-size:15px;font-weight:600}
+.edit120 .scan126 label,.edit120 a[download]{background:var(--paper);color:var(--nav67);border:1px solid var(--line)}
+.scan126 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.scan126 label:focus-within{outline:2px solid var(--nav67)}
+.edit120 a.primary{color:white;background:#234ad3}
+.edit120 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.45;margin:0;padding:12px;border-radius:12px;background:var(--wash67)}
+.edit120 output:empty,.edit120 .review127[hidden]{display:none}
+@media(max-width:370px){.edit120 form{padding:0 14px 16px;gap:9px}}

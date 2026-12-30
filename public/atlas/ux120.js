@@ -73,20 +73,45 @@ const UX120=(()=>{
   if(b){outcome();metric80('search_select',{kind:b.dataset.a?.startsWith('pick:')?'mosque':'place'})}
  },true);
  function contribute(p){
-  const panel=document.createElement('dialog');panel.className='edit120';
-  panel.innerHTML='<form><h2>'+T('Düzeltme öner','Suggest an edit')+'</h2><p>'+esc(Locale52.label(p))+'</p><select aria-label="'+T('Katkı türü','Edit type')+'"></select>'+
-  '<textarea required maxlength="850" rows="5" placeholder="'+T('Öneri ve kaynak bağlantısı','Suggestion and source URL')+'"></textarea><p>'+
-  T('Kişisel bilgi ekleme. Yalnızca paylaşma hakkın olan görselleri e-postaya ekle. Öneriler incelemeden sonra yayımlanabilir.','Do not include personal details. Attach only images you can share. Edits require review.')+
-  '</p><button class="primary">'+T('E-posta taslağı oluştur','Draft email')+'</button><button type="button">'+T('Kapat','Close')+'</button><output></output></form>';
+  const panel=document.createElement('dialog');panel.className='edit120';panel.setAttribute('aria-labelledby','title127');
+  panel.innerHTML=`<form>
+   <header><h2 id="title127">${T('Katkı öner','Suggest an edit')}</h2><button type="button" aria-label="${T('Kapat','Close')}">×</button></header>
+   <strong>${esc(Locale52.label(p))}</strong>
+   <select aria-label="${T('Katkı türü','Edit type')}"></select>
+   <section class="scan126">
+    <label>${T('Kitabe fotoğrafını oku','Read an inscription')}<input data-file126 type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <small data-scan126 role="status">${T('Latin harfli Türkçe metin cihazında okunur. Fotoğraf yüklenmez.','Turkish Latin script is read on your device. No photo is uploaded.')}</small>
+   </section>
+   <label>${T('Önerin','Suggestion')}<textarea required maxlength="850" rows="3" placeholder="${T('Ad, yıl veya düzeltme yaz','Enter a name, year or correction')}"></textarea></label>
+   <label>${T('Kaynak veya fotoğraf bağlantısı','Source or photo link')}<input name="ref" type="url" maxlength="420" placeholder="https://" pattern="https://.+" dir="ltr"></label>
+   <small>${T('Kişisel bilgi ekleme. Yalnızca paylaşma hakkın olan görselleri e-postaya ekle. Önerin incelendikten sonra yayımlanabilir.','Avoid personal data. Attach only images you may share to the email. Suggestions are reviewed before publication.')}</small>
+   <button class="primary">${T('Öneriyi kontrol et','Review suggestion')}</button>
+   <output role="status"></output>
+   <section hidden class="review127"><pre></pre><a class="primary">${T('E-posta taslağı oluştur','Draft email')}</a>
+   <a download="qible-edit.json">${T('Öneriyi indir','Download suggestion')}</a>
+   <small>${T('Henüz gönderilmedi. E-posta açılmazsa indirilen dosyayı iletisim@guzingoksu.com adresine gönder.','Not sent yet. If email does not open, send the download to iletisim@guzingoksu.com.')}</small></section>
+  </form>`;
   document.body.append(panel);
-  const select=panel.querySelector('select');
-  for(const [a,b] of [['Ad','Name'],['Fotoğraf','Photo'],['Künye','Profile'],['Mükerrer kayıt','Duplicate'],['Saf yönü','Prayer rows'],['İmkânlar','Facilities']])select.add(new Option(T(a,b)));
+  const form=panel.querySelector('form'),select=form.querySelector('select'),field=form.querySelector('textarea'),preview=form.querySelector('.review127'),status=form.querySelector('output');
+  for(const [a,b] of [['Ad','Name'],['Fotoğraf','Photo'],['Künye','Profile'],['Mükerrer kayıt','Duplicate'],['Saf yönü','Prayer rows'],['İmkânlar','Facilities']])select.add(new Option(T(a,b),a));
   panel.querySelector('[type=button]').onclick=()=>panel.close();
-  panel.onclose=()=>panel.remove();
-  panel.querySelector('form').onsubmit=e=>{
-   e.preventDefault();const body=[dbKey(p),Locale52.label(p),select.value,panel.querySelector('textarea').value.trim()].join('\n');
-   panel.querySelector('output').textContent=T('E-posta uygulaması açılmazsa önerini iletisim@guzingoksu.com adresine gönderebilirsin. Kayıt ','If needed, send to iletisim@guzingoksu.com. Record ')+dbKey(p);
-   location.href='mailto:iletisim@guzingoksu.com?subject='+encodeURIComponent('Qible · '+select.value)+'&body='+encodeURIComponent(body)
+  let url;
+  function clear(){if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;status.textContent=''}
+  form.oninput=clear;panel.onclose=()=>{clear();panel.remove()};
+  Scan126.bind(panel);
+  form.onsubmit=e=>{
+   e.preventDefault();clear();
+   const text=field.value.trim(),source=form.elements.ref.value.trim();
+   if(!text){status.textContent=T('Öneri metni gerekli.','Enter a suggestion.');field.focus();return}
+   if(form.querySelector('[data-file126]').disabled){status.textContent=T('Okumanın bitmesini bekle.','Please wait for reading to finish.');return}
+   if(source){try{const u=new URL(source);if(u.protocol!=='https:'||u.username||u.password)throw Error()}catch{status.textContent=T('Geçerli bir HTTPS adresi gir.','Enter a valid HTTPS URL.');return}}
+   const item={version:127,record:dbKey(p),name:Locale52.label(p),category:select.value,text,source};
+   const body=[item.record,item.name,select.selectedOptions[0].text,text,source].filter(Boolean).join('\n');
+   preview.querySelector('pre').textContent=body;
+   preview.querySelector('a').href='mailto:iletisim@guzingoksu.com?subject='+encodeURIComponent('Qible · '+select.value)+'&body='+encodeURIComponent(body);
+   url=URL.createObjectURL(new Blob([JSON.stringify(item,null,2)],{type:'application/json'}));
+   preview.querySelector('[download]').href=url;
+   preview.hidden=false;preview.scrollIntoView({block:'nearest'})
   };
   panel.showModal()
  }
