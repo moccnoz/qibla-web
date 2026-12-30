@@ -95,21 +95,17 @@ $('mark').onclick=()=>map?mark(map.getCenter()):$('select').click();
 for(const k of ['look','wall','sun'])$(k).onclick=()=>{mode=k;target=null;render();if(k!=='sun'){$('select').click();if(map&&k==='wall')map.setView(origin,20)}};
 document.querySelector('form').onsubmit=e=>{e.preventDefault();set([number($('lat').value),number($('lng').value)],T('Seçilen nokta','Selected point'))};
 $('gps').onclick=()=>{
- const id=++version;let retried=false;
- const fail=e=>{if(id!==version)return;
- if(!retried&&[2,3].includes(e.code)){retried=true;request(false);return}
- $('gps').disabled=false;
- $('status').textContent=({1:T('Konum iznini tarayıcının site ayarlarında kontrol et.','Check site location permissions.'),3:T('Konum isteği zaman aşımına uğradı.','Location timed out.')})[e.code]||T('Konum alınamadı.','Location unavailable.');
- $('status').textContent+=T(' Harita veya ilçe seçebilirsin.',' Pick a point or district instead.')};
+ const id=++version;
  $('gps').disabled=true;text('status','Konum aranıyor…','Locating…');
- function request(precise){
-  try{navigator.geolocation.getCurrentPosition(({coords:c})=>{
-   if(id!==version)return;
-   if(!valid([c.latitude,c.longitude])||!Number.isFinite(c.accuracy))return fail({code:2});
-   set([c.latitude,c.longitude],T('Konumum','My location'),c.accuracy)
-  },fail,{enableHighAccuracy:precise,timeout:precise?9000:5000,maximumAge:precise?0:30000})}catch{fail({})}
- }
- request(true)
+ Geo139.request().then(fix=>{
+  if(id!==version)return;
+  set([fix.lat,fix.lng],T('Konumum','My location'),fix.accuracy)
+ }).catch(e=>{
+  if(id!==version)return;
+  $('gps').disabled=false;
+  $('status').textContent=({1:T('Site ve cihaz konum izinlerini kontrol et.','Check site and device location permissions.'),3:T('Konum isteği zaman aşımına uğradı.','Location timed out.'),6:T('Site izni açık. Cihazın konum servislerini kontrol et.','Site access granted. Check device Location Services.')})[e.code]||T('Konum alınamadı.','Location unavailable.');
+  $('status').textContent+=T(' Tekrar dene veya haritadan seç.',' Retry or pick on the map.')
+ })
 };
 const key='qible-home120';
 function stored(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}

@@ -32,10 +32,9 @@ function compass7(ask=false){
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  renderCompass7();
  if(ask){
-  // Both permissions originate in the click, before any awaited work.
+  locate7();
   if(window.DeviceOrientationEvent||'ondeviceorientationabsolute' in window)startSensor7();
   else v.status=T('Pusula sensörü bulunamadı. Yönü elle ayarlayabilirsin.','No compass sensor. Set your heading manually.');
-  locate7()
  }
 }
 function renderCompass7(){
@@ -108,7 +107,7 @@ const Location76=(()=>{
  const here=()=>t('Konumum','My location','Mein Standort','Ma position','我的位置','我的位置');
  const show=()=>t('Haritada göster','Show on map','Auf Karte zeigen','Voir sur la carte','在地图上显示','在地圖上顯示');
  const locating=()=>t('Konum aranıyor…','Locating…','Standortsuche…','Localisation…','定位中…','定位中…');
- const error=e=>e?.code===4?T('Konum için sayfayı HTTPS üzerinden ayrı sekmede aç.','Open this page over HTTPS in its own tab.'):e?.code===5?T('Tarayıcı konum hizmeti sunmuyor.','Location services unavailable in this browser.'):e?.code===3?T('Konum zaman aşımına uğradı. Cihaz konumunu açıp tekrar dene.','Location timed out. Enable location and retry.'):e?.code===1?t('Tarayıcı konum erişimini sağlayamadı.','The browser could not provide location access.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
+ const error=e=>e?.code===6?T('Site izni açık ancak cihaz konumu paylaşamadı. Sistem ayarlarında Konum Servisleri’ni ve tarayıcının konum erişimini kontrol et.','Site permission is granted. Check system Location Services and browser access.'):e?.code===2?T('Cihaz konum belirleyemedi. Konum Servisleri’ni ve bağlantını kontrol edip tekrar dene.','Position unavailable. Check Location Services and connectivity and retry.'):e?.code===4?T('Konum için sayfayı HTTPS üzerinden ayrı sekmede aç.','Open this page over HTTPS in its own tab.'):e?.code===5?T('Tarayıcı konum hizmeti sunmuyor.','Location services unavailable in this browser.'):e?.code===3?T('Konum zaman aşımına uğradı. Cihaz konumunu açıp tekrar dene.','Location timed out. Enable location and retry.'):e?.code===1?t('Tarayıcı konum erişimini sağlayamadı.','The browser could not provide location access.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
  function guidance101(){
   const ios=/iP(ad|hone|od)/.test(navigator.userAgent+' '+navigator.platform)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
   if(ios)return T('Safari’de sayfa menüsünden Web Sitesi Ayarları → Konum → Sor veya İzin Ver’i seç. Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Safari Web Siteleri seçeneğini de kontrol et.','In Safari’s page menu, open Website Settings → Location → Ask or Allow. Also check Settings → Privacy & Security → Location Services → Safari Websites.');
@@ -116,7 +115,7 @@ const Location76=(()=>{
   return T('Adres çubuğundaki site ayarlarında Konum’u ve cihazındaki Konum Servisleri’ni kontrol et.','Check Location in the browser’s site settings and Location Services on your device.')
  }
  function help101(e){
-  if(![1,2,3,4,5].includes(e?.code))e={code:2};
+  if(![1,2,3,4,5,6].includes(e?.code))e={code:2};
   clearTimeout(toastTimer);$('#toast').style.display='none';
   modal='location101';dlg.classList.remove('review');
   dlg.innerHTML='<div class="help101"><h2>'+T('Konum alınamadı','Location unavailable')+'</h2><p>'+error(e)+'</p>'+(e.code===1?'<p>'+guidance101()+'</p>':'')+UX120.link()+
@@ -162,77 +161,45 @@ const Location76=(()=>{
   return [[x,y,54],[a,b,34]]
  }
  const get=()=>point&&Date.now()-point.time<300000?point:null;
- function clear(){
-  endPair();serial++;clearTimeout(expiry);point=null;marker?.remove();marker=null;
+ function clear(cancel=true){
+  endPair();if(cancel)serial++;clearTimeout(expiry);point=null;marker?.remove();marker=null;
   const btn=document.querySelector('.locate87');
   if(btn){btn.classList.remove('found87');btn.title=T('Konumumu kullan','My location');btn.setAttribute('aria-label',btn.title)}
  }
- function request(){
-  const id=++serial;metric80('location_request');
-  return new Promise((resolve,reject)=>{
-   let timer,done=false;
-   const finish=(ok,value)=>{
-    if(done)return;done=true;clearTimeout(timer);
-    if(id!==serial)return reject(Error('cancelled'));
-    metric80('location_result',{result:ok?'ok':({1:'denied',2:'unavailable',3:'timeout',4:'insecure',5:'unsupported'})[value?.code]||'error'});
-    if(!ok&&value?.code===1)clear();
-    (ok?resolve:reject)(value)
-   };
-   if(globalThis.isSecureContext===false)return finish(false,{code:4});
-   if(!navigator.geolocation)return finish(false,{code:5});
-   function attempt(precise){
-    let returned=false;
-    const fail=e=>{
-     if(done||returned)return;
-     returned=true;clearTimeout(timer);
-     // A browser can report an access error while its site permission is granted.
-     // Retry once without high accuracy only with an explicit grant.
-     if(id===serial&&precise&&e?.code===1&&!navigator.permissions?.query&&/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Android/.test(navigator.userAgent)){
-      return attempt(false)
-     }
-     if(id===serial&&precise&&e?.code===1&&navigator.permissions?.query){
-      timer=setTimeout(()=>finish(false,e),1200);
-      Promise.resolve().then(()=>navigator.permissions.query({name:'geolocation'})).then(status=>{
-       if(done)return;
-       clearTimeout(timer);
-       if(id===serial&&status.state==='granted')attempt(false);
-       else finish(false,e)
-      }).catch(()=>finish(false,e));
-      return
-     }
-     if(id===serial&&precise&&(e?.code===2||e?.code===3))return attempt(false);
-     finish(false,e)
-    };
-    timer=setTimeout(()=>fail({code:3}),precise?14000:8000);
-    try{navigator.geolocation.getCurrentPosition(({coords:c,timestamp}={})=>{
-     if(returned||done)return;
-     if(!c||![c.latitude,c.longitude,c.accuracy].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0)return fail();
-     const time=Math.min(Date.now(),timestamp||Date.now());
-     if(!Number.isFinite(time)||Date.now()-time>60000)return fail();
-     finish(true,{lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time})
-    },fail,{enableHighAccuracy:precise,timeout:precise?9000:6000,maximumAge:precise?0:55000})}
-    catch(e){fail(e?.name==='SecurityError'?{code:1}:e)}
-   }
-   attempt(true)
-  })
+ async function request(){
+  const id=serial;
+  metric80('location_request');
+  let fix;
+  try{fix=await Geo139.request()}
+  catch(e){
+   if(id!==serial)throw Error('cancelled');
+   metric80('location_result',{result:({1:'denied',2:'unavailable',3:'timeout',4:'insecure',5:'unsupported',6:'unavailable'})[e?.code]||'error'});
+   if(e?.code===1)clear();
+   throw e
+  }
+  if(id!==serial)throw Error('cancelled');
+  metric80('location_result',{result:'ok'});
+  return fix
  }
  async function mapRequest(){
   const btn=document.querySelector('.locate87');
   if(btn?.disabled)return;
-  const at=selected;
+
   if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
-  toast(locating());
+  toast(locating(),80000);
   try{
    const fix=await request();
-   if(selected!==at||dlg.open)return;
+   if(dlg.open)return;
    save(fix);focus();toast(here()+' · ±'+range6(fix.accuracy))
-  }catch(e){if(e?.message!=='cancelled'&&!dlg.open&&selected===at)help101(e)}
-  finally{if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
+  }catch(e){if(e?.message!=='cancelled'&&!dlg.open)help101(e)}
+  finally{
+   if($('#toast').textContent===locating())$('#toast').style.display='none';
+   if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
  }
  function save(fix){
   clearTimeout(expiry);point=fix;
   expiry=setTimeout(()=>{
-   clear();
+   clear(false);
    if(nav7?.gps&&dlg.open&&modal==='compass'){
     nav7.gps=false;nav7.point=selectedPlace();nav7.geoAcc=0;nav7.geoMessage=error();renderCompass7()
    }
@@ -241,7 +208,7 @@ const Location76=(()=>{
  }
  function draw(){
   if(!point)return;
-  if(!get())return clear();
+  if(!get())return clear(false);
   const p=point;
   if(!marker){
    marker=document.createElement('div');marker.className='fix76';
