@@ -38,6 +38,37 @@ body:not(.noCard) .fix76 span{display:none}
 .rev-main .facts{margin-top:0}
 .rev-main .facts>div{overflow-wrap:anywhere}
 .profile89{font-size:13px;line-height:1.5;color:var(--soft);margin:0 0 8px}
+.ui88 .map95{margin:6px 0 12px}
+.ui88 .map95:empty{display:none}
+.ui88 .zoom95{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.ui88 .zoom95 b{margin-right:auto;font-size:.95rem}
+.ui88 .zoom95 button{background:var(--light);width:44px;font-size:1.25rem}
+.ui88 .zoom95 button:disabled{opacity:.4}
+.ui88 .globe95{background:var(--wash67);border-radius:13px;overflow:auto;max-height:clamp(180px,32dvh,300px);overscroll-behavior:contain}
+.ui88 .globe95 svg{display:block;width:100%;height:auto;max-width:none}
+.globe95 path{fill:var(--line);stroke:var(--paper);stroke-width:.55;vector-effect:non-scaling-stroke}
+.globe95 path[data-a]{cursor:pointer;fill:var(--nav67);fill-opacity:.38}
+.globe95 path[data-a]:hover,.globe95 path[aria-pressed=true]{fill-opacity:1}
+.ui88 .map95 small{display:block;margin-top:6px;font-size:.77rem}
+.ui88 .rank95{margin:10px 0}
+.ui88 .rankrow95{display:grid;grid-template-columns:38px 1fr auto 14px;align-items:center;gap:8px;padding:12px 0;font-size:1rem;width:100%;border-radius:0;border-top:1px solid var(--line);text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
+.ui88 .rankrow95 b{font-size:1.1rem;letter-spacing:-.03em}
+.ui88 .rankrow95 span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.ui88 .rankrow95 small{display:block;font-weight:400;font-size:.76rem;margin-top:3px}
+.ui88 .rankrow95 em{display:block;height:3px;background:var(--nav67);border-radius:4px;margin-top:6px}
+.ui88 .rankrow95 i{font-style:normal;color:var(--soft);font-size:.8rem;text-align:center}
+.ui88 .rankrow95:nth-child(-n+3) i{color:var(--nav67);font-weight:650}
+.ui88 .rankrow95:hover{background:var(--light)}
+.ui88 .card88 .pick88{width:100%;justify-content:space-between}
+.ui88 .card88 .pick88 svg{flex:none}
+.ui88 .actions95{display:flex;gap:7px}
+.ui88 .actions95 button{flex:1;min-width:0;font-size:.9rem;padding:8px 4px}
+.ui88 .download95{display:flex;gap:6px}
+.ui88 .download95 label{flex:1;min-width:0}
+.ui88 .download95 button{padding:0 12px;background:var(--wash67);color:var(--nav67);font-size:.9rem}
+.ui88 .globe95{user-select:none}
+.ui88 .strict95{display:flex;align-items:center;gap:8px;font-size:.84rem;min-height:44px;margin:-6px 0 6px;cursor:pointer}
+.ui88 .strict95 input{width:18px;height:18px;accent-color:var(--nav67);margin:0}
 .profile89:empty{display:none}
 .turn93{display:block;text-align:right;color:var(--soft);margin:5px 0;font-size:13px}
 .frames93{padding:0;margin:8px 0;list-style:none}

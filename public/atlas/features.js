@@ -179,7 +179,7 @@ const Tools87=(()=>{
  }
  const assets={};
  function load(key){
-  return assets[key]??=fetch(key==='trCities'?'trCities88.json':key+'87.json',{signal:AbortSignal.timeout(9000)}).then(r=>{
+  return assets[key]??=fetch(key.endsWith('95')?key+'.json':key==='trCities'?'trCities88.json':key+'87.json',{signal:AbortSignal.timeout(9000)}).then(r=>{
    if(!r.ok)throw Error('Network');return r.json()
   }).catch(e=>{delete assets[key];throw e})
  }
@@ -208,7 +208,7 @@ const Tools87=(()=>{
  };
  Object.assign(copy,labels);
  const modes=['provinces','countries','cities'];
- const titleFor=k=>tr(['province','country','city'][modes.indexOf(k)])+(k==='cities'?' · 5 km':'');
+ const titleFor=k=>k==='cities'?T('Şehirler','Cities')+' · 5 km':tr(k==='countries'?'country':'province');
  const totalNote=()=>T('Cami ve mescit kayıtları birlikte sayılır.','Includes mosque and prayer room records.');
  const cityNote=()=>T('Şehir merkezinin 5 km çevresindeki OpenStreetMap kayıtları. Kapsam kısmi, aynı yer birden çok kez sayılabilir.','OpenStreetMap records within 5 km of each city center. Partial coverage, possibly including duplicates.');
  const metro=r=>({id:String(r[4]),name:r[0]+' · '+r[1],cc:r[1],total:r[5],kind:'city',by:'OpenStreetMap',y:r[2],x:r[3]});
@@ -241,6 +241,7 @@ const Tools87=(()=>{
   show(T('Araçlar','Tools'),'<section id="where87" aria-live="polite"></section><div class="tasks88">'+
    task('location','center',tr('source'),Routes67.nearest()+' · '+T('Canlı kıble','Live Qibla'))+
    task('stats','analysis',tr('stats'),T('İl, ülke ve şehir kayıtları','Provinces, countries and cities'))+
+   task('rank','world',rankName(),T('Ülkeler, şehir merkezleri ve iller','Countries, city centers and provinces'))+
    task('vs','compare',tr('vs'),T('Sayı ve nüfusa oran','Counts and population ratios'))+
    task('layers','layers',tr('layers'),T('Uydu, sapma ve AVM mescitleri','Satellite, deviations, mall prayer rooms'))+
    '</div>'+btn('pro',tr('pro'),'pro88'));
@@ -379,27 +380,127 @@ const Tools87=(()=>{
   const b=getById(list,key);
   return [first.id,(b&&b.id!==first.id?b:list.find(o=>o!==first)).id]
  }
- function pickButton(o,i=-1){
+ function pickButton(o,i=-2){
   return btn('pick:'+i,esc(o.name)+ic('down',16),'pick88')
  }
+ const rankName=()=>T('Cami sıralaması','Mosque rankings');
+ const mapName=()=>T('Haritadan seç','Select on map');
+ const rankLink=()=>btn('rank',ic('analysis',18)+rankName(),'plain88');
+ const cityLink=()=>btn('pair95',ic('compare',18)+T('İstanbul ve Paris’i karşılaştır','Compare Istanbul and Paris'),'plain88');
+ let centers95,rankState95=null;
+ function map95(list,exclude){
+  const host=dlg.querySelector('.map95');
+  if(!host)return;
+  const names=new Map(list.filter(o=>!exclude.includes(o.id)).map(o=>[o.id,o.name]));
+  const active=page==='vs'?sets[scope][editing]:primary(list).id;
+  load('countries95').then(paths=>{
+   if(!host.isConnected)return;
+   const svg=Object.entries(paths).map(([code,d])=>{
+    const name=names.get(code);
+    return '<path d="'+esc(d)+'" '+(name?'data-a="hub87:set:'+code+'" role="button" aria-label="'+esc(name)+'" aria-pressed="'+(code===active)+'"':'')+'><title>'+esc(name||'')+'</title></path>'
+   }).join('');
+   host.innerHTML='<div class="zoom95"><b>'+mapName()+'</b><button type="button" aria-label="'+T('Uzaklaştır','Zoom out')+'">−</button><button type="button" aria-label="'+T('Yakınlaştır','Zoom in')+'">+</button></div>'+
+    '<div class="globe95"><svg viewBox="0 0 1800 730" fill-rule="evenodd" aria-label="'+mapName()+'">'+svg+'</svg></div>'+
+    '<small>Natural Earth · '+T('Küçük ülkeler için yakınlaştır veya listeden seç.','Zoom in or use the list for small countries.')+'</small>';
+   const box=host.querySelector('.globe95'),world=box.firstElementChild,buttons=host.querySelectorAll('button');
+   let zoom=1;
+   buttons[0].disabled=true;
+   buttons.forEach((b,i)=>b.onclick=()=>{
+    const x=(box.scrollLeft+box.clientWidth/2)/box.scrollWidth,y=(box.scrollTop+box.clientHeight/2)/box.scrollHeight;
+    zoom*=i?2:.5;world.style.width=zoom*100+'%';
+    box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
+    buttons[0].disabled=zoom===1;buttons[1].disabled=zoom===8
+   });
+   // Desktop drag pans a zoomed map without selecting the country on release.
+   let drag=null,moved=false;
+   box.onpointerdown=e=>{
+    moved=false;
+    if(e.pointerType==='mouse'&&zoom>1&&e.button===0)drag={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop}
+   };
+   box.onpointermove=e=>{
+    if(!drag||!e.buttons)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!moved&&Math.hypot(dx,dy)<5)return;
+    if(!moved)box.setPointerCapture(e.pointerId);
+    moved=true;box.scrollLeft=drag.l-dx;box.scrollTop=drag.t-dy
+   };
+   box.onpointerup=box.onpointercancel=()=>{drag=null};
+   box.addEventListener('click',e=>{if(moved)e.stopPropagation()},true);
+   const label=host.querySelector('b');
+   world.onpointerover=e=>{label.textContent=e.target.getAttribute('aria-label')||mapName()};
+   world.onpointerleave=()=>{label.textContent=mapName()}
+  }).catch(()=>{if(host.isConnected)host.textContent=T('Harita yüklenemedi. Listeden seçebilirsin.','Map unavailable. Use the list.')})
+ }
+ function ranking95(list){
+  const city=scope==='cities',country=scope==='countries',k=city?'total':'m';
+  const caption=city?T('Şehir merkezleri · 5 km','City centers · 5 km'):T('Cami sayısı','Mosque count');
+  const note=city?cityNote()+' '+T('Yalnız seçili idari merkezler. Şehir toplamı değildir.','Selected administrative centers only. Not citywide totals.'):
+   country?T('Cami sayısı ayrı verilen ülkeler ve bölgeler. Kaynak, yıl ve kapsam değişir. Kısmi sayımlar ve tahminler işaretlidir.','Countries and regions with separate mosque counts. Sources, years and coverage vary. Partial counts and estimates are marked.'):
+   T('Türkiye envanteri · Mescitler hariç.','Türkiye inventory · Prayer rooms excluded.');
+  const prior=rankState95?.scope===scope?rankState95:null;
+  const restricted=country&&!!prior?.restricted;
+  const partial=a=>['osm','directory','missingRooms'].includes(a.kind);
+  const rows=list.filter(o=>!restricted||!partial(record(o,k))&&!record(o,k).estimate).filter(o=>city?centers95.has(o.id)&&Number.isFinite(o.total):Number.isFinite(record(o,k).m)&&!record(o,k).local)
+   .sort((a,b)=>measure(b,k,'count')-measure(a,k,'count')||a.name.localeCompare(b.name,Locale52.current));
+  let rank=0;
+  const data=rows.map((o,i)=>{
+   const n=measure(o,k,'count');
+   if(!i||n!==measure(rows[i-1],k,'count'))rank=i+1;
+   return {o,n,rank,text:searchText(o)}
+  });
+  show(rankName(),tabs(modes,scope,tr('stats'),titleFor)+'<h3>'+fmt(rows.length)+' '+(city?T('şehir merkezi · 5 km','city centers · 5 km'):country?T('ülke ve bölge','countries and regions'):T('il','provinces'))+'</h3><p class="hint88">'+note+'</p>'+
+   (country?'<label class="strict95"><input type="checkbox" '+(restricted?'checked':'')+'>'+T('Kısmi kayıtları ve tahminleri gizle','Hide partial counts and estimates')+'</label>':'')+
+   '<div class="find88 download95"><label>'+ic('search',19)+'<input type="search" aria-label="'+tr('search')+'" placeholder="'+titleFor(scope)+'"></label><button type="button" aria-label="'+T('Tüm sıralamayı CSV olarak indir','Download complete ranking as CSV')+'">CSV ↓</button></div><div class="rank95"></div>'+
+   (city?'<small>© OpenStreetMap contributors · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · CC BY 4.0</small>':''));
+  const input=dlg.querySelector('.find88 input'),out=dlg.querySelector('.rank95');
+  dlg.querySelector('.download95 button').onclick=()=>{
+   const rows=data.map(({rank,o,n})=>{
+    const a=record(o,k);
+    return [rank,o.name,o.id,n,city?cityNote():a.kind==='register'?T('Kayıttaki camiler','Registered mosques'):Totals19.description(a),a.by,a.date,a.url,o.y,o.x]
+   });
+   csv8('qible-'+scope+'-95',[[T('Sıra','Rank'),T('Yer','Place'),'ID',caption,T('Kapsam','Coverage'),T('Kaynak','Source'),T('Tarih','Date'),'URL',T('Enlem','Latitude'),T('Boylam','Longitude')],...rows])
+  };
+  if(country)dlg.querySelector('.strict95 input').onchange=e=>{
+   rankState95={scope,restricted:e.target.checked,query:input.value};ranking95(list)
+  };
+  let limit=prior?.limit||30;
+  input.value=prior?.query||'';
+  function render(){
+   rankState95={scope,limit,restricted,query:input.value};
+   const q=Places18.fold(input.value),matches=q?data.filter(r=>r.text.includes(q)):data;
+   out.innerHTML=matches.slice(0,limit).map(({o,n,rank})=>{
+    const a=record(o,k),label=country?[a.by,a.date,a.estimate?T('Tahmin','Estimate'):partial(a)?T('Kısmi','Partial'):''].filter(Boolean).join(' · '):'';
+    return btn('rankrow:'+o.id,'<i>'+fmt(rank)+'</i><span>'+esc(o.name)+(label?'<small>'+esc(label)+'</small>':'')+
+     '<em style="width:'+100*n/(data[0].n||1)+'%"></em></span><b>'+pretty(o,k,'count')+'</b>'+ic('next',14),'rankrow95')
+   }).join('')+(matches.length>limit?btn('more',T('Daha fazla göster','Show more'),'plain88'):'')||'<p>'+T('Sonuç bulunamadı','No matches')+'</p>';
+   const more=out.querySelector('[data-a="hub87:more"]');
+   if(more)more.onclick=()=>{limit+=30;render()}
+  }
+  input.oninput=()=>{limit=30;render()};render()
+ }
  function picker(list){
-  show(T('Yer seç','Select a place'),(page==='manual'?tabs(['provinces','cities'],scope,tr('stats'),titleFor):'')+'<div class="find88"><label>'+ic('search',20)+'<input type="search" autocomplete="off" aria-label="'+tr('search')+'" placeholder="'+titleFor(scope)+'"></label><div class="options87"></div></div>');
+  show(T('Yer seç','Select a place'),(page==='manual'?tabs(['provinces','cities'],scope,tr('stats'),titleFor):'')+(scope==='countries'?'<div class="map95"></div>':'')+'<div class="find88"><label>'+ic('search',20)+'<input type="search" autocomplete="off" aria-label="'+tr('search')+'" placeholder="'+titleFor(scope)+'"></label><div class="options87"></div></div>');
   const input=dlg.querySelector('.find88 input'),out=dlg.querySelector('.options87');
-  const ordered=list.map(o=>[o,searchText(o)]).sort(([a],[b])=>a.name.localeCompare(b.name,Locale52.current));
+  const collator=new Intl.Collator(Locale52.current);
+  const ordered=list.map(o=>[o,searchText(o)]).sort(([a],[b])=>collator.compare(a.name,b.name));
   const exclude=page==='vs'?sets[scope].filter((_,i)=>i!==editing):[];
   let matches=[],limit=80;
   function render(){
    const q=Places18.fold(input.value);
    matches=ordered.filter(([o,s])=>!exclude.includes(o.id)&&s.includes(q));
-   if(q)matches.sort(([a],[b])=>Number(Places18.fold(b.name).startsWith(q))-Number(Places18.fold(a.name).startsWith(q)));
+   if(q){
+    const priority=s=>s.split(' · ')[0]===q?2:s.startsWith(q)?1:0;
+    matches.sort(([a],[b])=>priority(Places18.fold(b.name.split(' · ')[0]))-priority(Places18.fold(a.name.split(' · ')[0])))
+   }
    out.innerHTML=matches.slice(0,limit).map(([o])=>btn('set:'+o.id,'<span>'+esc(o.name)+'</span>'+ic('plus',16))).join('')+
     (matches.length>limit?btn('more',T('Daha fazla göster','Show more')):'')||'<p>'+T('Sonuç bulunamadı','No matches')+'</p>';
    const more=out.querySelector('[data-a="hub87:more"]');
    if(more)more.onclick=()=>{limit+=80;render()}
   }
   input.oninput=()=>{limit=80;render()};
-  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)out.querySelector('button')?.click()};
-  render();input.focus()
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();out.querySelector('button')?.click()}};
+  render();
+  if(scope==='countries')map95(list,exclude);else input.focus()
  }
  function overview(o){
   const city=scope==='cities';
@@ -415,7 +516,9 @@ const Tools87=(()=>{
   }).join('')+'</div>':'';
   return card+sources+'<p class="hint88">'+note+'</p>'+
    (!city?'<div class="pop88"><span>'+tr('pop')+' · 2025</span><b>'+fmt(o.pop)+'</b></div>':'')+
-   btn('fromstats',ic('compare',18)+tr('vs'),'action88')+
+   '<div class="actions95">'+btn('fromstats',ic('compare',18)+tr('vs'),'action88')+rankLink()+'</div>'+
+   (scope==='countries'?btn('pick:-2',ic('map',18)+mapName(),'plain88'):'')+
+   (city||scope==='provinces'&&o.id==='İstanbul'?cityLink():'')+
    (scope==='countries'&&o.id==='TR'?btn('provinces',tr('province')+' · 81','plain88'):scope==='provinces'?btn('nation',tr('tr'),'plain88'):'')+
    details([o],'total','count')
  }
@@ -438,12 +541,21 @@ const Tools87=(()=>{
      '<div class="coverage88">'+info(o,k,u)+'</div>'+
      (city?'':'<small>'+tr('pop')+' · 2025 · '+fmt(o.pop)+'</small>')+'</section>'
    }).join('')+'</div>'+
+   (!city?cityLink():'')+
    (rows.length<4?btn('pick:'+rows.length,ic('plus',17)+tr('add'),'plain88'):'')+details(rows,k,u)
  }
  function paintHub(){
   if(page==='stats'||page==='vs')last[page]=scope;
   if(page==='home')return home();
   if(page==='location'||page==='layers'||page==='pro')return misc();
+  if(page==='rank'&&scope==='cities'&&!centers95){
+   const attempt=++seq;
+   show(rankName(),'<p role="status">'+T('Yükleniyor…','Loading…')+'</p>');
+   Promise.all([cities(),load('centers95')]).then(([,ids])=>{
+    centers95=new Set(ids.map(String));if(attempt===seq&&dlg.open)paintHub()
+   }).catch(()=>{if(attempt===seq)show(rankName(),btn('cities',T('Tekrar dene','Retry'))+btn('countries',tr('country')))});
+   return
+  }
   if(scope==='cities'&&!metros.length){
    const attempt=++seq;
    show(title(),'<p role="status">'+T('Yükleniyor…','Loading…')+'</p>');
@@ -452,6 +564,7 @@ const Tools87=(()=>{
    });return
   }
   const list=placesFor();
+  if(page==='rank')return ranking95(list);
   if(editing!==-1)return picker(list);
   const o=primary(list);
   show(title(),tabs(modes,scope,tr('stats'),titleFor)+(page==='vs'?comparison(list):overview(o)))
@@ -512,10 +625,18 @@ const Tools87=(()=>{
   if(key==='home'){document.querySelector('#tr20')?.close();trail=[];page='home';return home()}
   if(key==='choose')return startHere();
   if(key==='stats'||key==='vs')return navigate(key,last[key]||selectedScope());
+  if(key==='rank'){rankState95=null;return navigate('rank',page==='home'?'countries':scope)}
+  if(key==='rankrow'){
+   choices[scope]=param;return navigate('stats')
+  }
+  if(key==='pair95'){
+   sets.cities=['745044','2988507'];return navigate('vs','cities')
+  }
   if(key==='fromstats'){
    const id=primary(placesFor()).id;
    const ids=sets[scope]||defaults(placesFor());
    sets[scope]=[id,...ids.filter(v=>v!==id)].slice(0,Math.max(2,ids.length));
+   if(scope==='cities'&&['745044','2988507'].includes(id))sets.cities=[id,id==='745044'?'2988507':'745044'];
    return navigate('vs')
   }
   if(key==='location'||key==='layers'||key==='pro')return navigate(key);
