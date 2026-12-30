@@ -155,13 +155,24 @@ const Tools87=(()=>{
  const btn=(key,body,cls='')=>el('hub87:'+key,body,cls);
 
 
- const provinces=()=>Totals19.entries('provinces').map(o=>({...o,total:o.m+o.r}));
+ const provinces=()=>Totals19.entries('provinces');
+ const countNote=()=>T('16 Kasım 2026 · Diyanet cami listesi','16 Nov 2026 · Diyanet mosque list');
  function summary(id){
-  const a=id&&id!=='TR'?counts19.provinces.find(([k])=>k===id)?.[1]:counts19.countries[0][1];
-  if(!a)return '';
-  return '<div class="counts87">'+[['total',a.m+a.r],['m',a.m],['r',a.r]].map(([k,n])=>'<div><small>'+tr(k)+'</small><strong>'+fmt(n)+'</strong></div>').join('')+'</div>'
+  const o=Totals19.registry137(id||'TR');
+  if(!o)return '';
+  return '<div class="counts87"><div><small>'+countNote()+'</small><strong>'+fmt(o.total)+'</strong></div></div>'
  }
- const countNote=()=>T('2026 envanteri · Cami ve mescit kayıtları. Harita konumları ayrı izlenir.','2026 inventory · Mosque and prayer room records. Map locations are tracked separately.');
+ function breakdown137(id){
+  const o=Totals19.registry137(id),a=o.refs[1],extra=a.total-o.total;
+  const pair=(title,n)=>'<div class="line137"><span>'+title+'</span><b>'+fmt(n)+'</b></div>';
+  return '<section class="split137"><h3>'+T('Qible sınıflandırması','Qible classification')+'</h3>'+
+   pair(T('Cami olarak sınıflandırılan','Classified as mosques'),a.m)+pair(T('Mescit olarak sınıflandırılan','Classified as prayer rooms'),a.r)+
+   pair(T('Envanter toplamı','Inventory total'),a.total)+
+   '<p>'+T('Ad ve işletme bilgilerine göre ayrım.','Based on names and venue data.')+' '+(extra?fmt(o.total)+' + '+fmt(extra)+T(' ek mescit kaydı.',' extra prayer room entries.'):'')+'</p>'+
+   '<details><summary>'+T('Harita kayıtları','Map records')+' · '+fmt(o.mapped)+'</summary>'+
+   pair(T('Ham konum','Raw points'),o.rawMap)+pair(T('Birlikte sayılan ek kayıt','Grouped entries'),o.rawMap-o.mapped)+pair(T('Gruplama sonrası','After grouping'),o.mapped)+
+   '<p>'+T('Konumlar liste toplamına eklenmez.','Map points are not added to the list.')+'</p></details></section>'
+ }
  function inventory(id){
   return '<div class="nav87">'+btn('home',T('Araçlar','Tools'))+btn('provinces',tr('compare'))+btn('countries',tr('list'))+'</div><div class="tr87">'+summary(id)+'<p>'+countNote()+'</p></div>'
  }
@@ -209,7 +220,7 @@ const Tools87=(()=>{
  Object.assign(copy,labels);
  const modes=['provinces','countries','cities'];
  const titleFor=k=>k==='cities'?T('Şehirler','Cities')+' · 5 km':tr(k==='countries'?'country':'province');
- const totalNote=()=>T('Cami ve mescit kayıtları birlikte sayılır.','Includes mosque and prayer room records.');
+ const totalNote=()=>T('Qible sınıflandırması.','Qible classification.');
  const cityNote=()=>T('Şehir merkezinin 5 km çevresindeki OpenStreetMap kayıtları. Kapsam kısmi, aynı yer birden çok kez sayılabilir.','OpenStreetMap records within 5 km of each city center. Partial coverage, possibly including duplicates.');
  const metro=r=>({id:String(r[4]),name:r[0]+' · '+r[1],cc:r[1],total:r[5],kind:'city',by:'OpenStreetMap',y:r[2],x:r[3]});
  let seq=0,metros=[],scope='provinces',page='home',trail=[],area='',foreign=null,origin='',status='',pending=false;
@@ -261,7 +272,7 @@ const Tools87=(()=>{
   box.innerHTML='<div class="loc87"><div><small>'+esc(origin?label:T('Bölge seçimi','Area'))+'</small>'+btn('choose',head+ic('down',16),'pick88')+'</div>'+
    btn('gps',ic('center',16)+(pending?Location76.locating():T('Konumumu bul','Locate me')),'gps87')+'</div>'+
    (foreign?'<div class="world87"><strong>'+fmt(foreign.total)+'</strong>'+T('Şehir merkezi · 5 km · Kısmi kayıt','City center · 5 km · Partial records')+'</div>':summary(area))+
-   '<small>'+(esc(status)||(!foreign?T('Qible envanteri · 26 Aralık 2026','Qible inventory · 26 Dec 2026'):cityNote()))+'</small>';
+   '<small>'+(esc(status)||(!foreign?T('Konum sayıları ayrı tutulur.','Location counts are separate.'):cityNote()))+'</small>';
   box.querySelector('.gps87').disabled=pending
  }
  async function cities(){
@@ -343,11 +354,11 @@ const Tools87=(()=>{
   const a=rows.map(o=>record(o,k));
   return a.every(o=>!o.local&&!o.estimate&&o.kind===a[0].kind&&o.by===a[0].by&&o.date===a[0].date)
  }
- const placesFor=()=>scope==='cities'?metros:scope==='provinces'?provinces().map(o=>({...o,kind:'inventory',by:'Qible'})):Totals19.entries('atlas');
+ const placesFor=()=>scope==='cities'?metros:scope==='provinces'?provinces():Totals19.entries('atlas');
  const title=()=>page==='vs'?tr('vs'):page==='manual'?T('Yer seç','Select a place'):tr('stats');
  const kinds=k=>k==='total'?tr('all'):tr(k);
  function coverage(o){
-  if(o.kind==='inventory')return tag(T('Derlenmiş envanter','Compiled inventory'),'bank88');
+  if(o.kind==='inventory')return tag(T('Qible sınıflandırması','Qible classification'),'bank88');
   if(o.kind==='missing'||o.total==null&&o.m==null&&o.r==null)return tag(T('Veri bekleniyor','Awaiting data'));
   if(o.local)return tag(T('Yerel kayıt · Toplam bilinmiyor','Local record · Total unknown'),'partial88');
   if(o.kind==='city'||['directory','osm','missingRooms'].includes(o.kind))return tag(T('Kısmi veri','Partial data'),'partial88');
@@ -368,7 +379,7 @@ const Tools87=(()=>{
    return '<section><h3>'+esc(o.name)+'</h3>'+
     (o.kind==='city'?'<p>'+cityNote()+'</p><p>'+o.y+', '+o.x+' · © OpenStreetMap contributors</p>':
     refs.map(r=>'<p>'+sourceLink(r.url,src(r))+' · '+esc(Totals19.description(r)||r.kind)+'<br>'+
-     [tr('total')+' '+fmt(r.total),tr('m')+' '+fmt(r.m),tr('r')+' '+fmt(r.r)].join(' · ')+(r.scope?'<br>'+esc(T(...r.scope)):'')+'</p>').join('')+
+     (r.kind==='list137'?tr('total')+' '+fmt(r.total):[tr('total')+' '+fmt(r.total),tr('m')+' '+fmt(r.m),tr('r')+' '+fmt(r.r)].join(' · '))+(r.scope?'<br>'+esc(T(...r.scope)):'')+'</p>').join('')+
     '<p>'+sourceLink(o.popUrl,tr('pop')+' · 2025')+' · '+fmt(o.pop)+'</p>'+
     ((u==='rate'||u==='per')&&measure(o,k,u)!=null?'<p>'+(u==='rate'?fmt(a[k])+' × '+fmt(100000)+' ÷ '+fmt(o.pop):fmt(o.pop)+' ÷ '+fmt(a[k]))+' = '+pretty(o,k,u)+'</p>':''))+'</section>'
   }).join('');
@@ -589,8 +600,8 @@ const Tools87=(()=>{
   const city=scope==='cities',country=scope==='countries',k=city?'total':'m';
   const caption=city?T('Şehir merkezleri · 5 km','City centers · 5 km'):T('Cami sayısı','Mosque count');
   const note=city?cityNote()+' '+T('Yalnız seçili idari merkezler. Şehir toplamı değildir.','Selected administrative centers only. Not citywide totals.'):
-   country?T('Cami sayısı ayrı verilen ülkeler ve bölgeler. Kaynak, yıl ve kapsam değişir. Kısmi sayımlar ve tahminler işaretlidir.','Countries and regions with separate mosque counts. Sources, years and coverage vary. Partial counts and estimates are marked.'):
-   T('Türkiye envanteri · Mescitler hariç.','Türkiye inventory · Prayer rooms excluded.');
+   country?T('Kaynak ve yıl değişir. Türkiye için mescit adlarını da içeren Diyanet listesi kullanılır. Kısmi veriler ve tahminler işaretlidir.','Sources and years vary. Türkiye’s Diyanet list includes some prayer rooms. Partial counts and estimates are marked.'):
+   countNote()+' · '+T('Adında mescit geçen kayıtlar dahil.','Includes entries named prayer rooms.');
   const prior=rankState95?.scope===scope?rankState95:null;
   const restricted=country&&!!prior?.restricted;
   const partial=a=>['osm','directory','missingRooms'].includes(a.kind);
@@ -660,22 +671,25 @@ const Tools87=(()=>{
   const city=scope==='cities';
   const split=!city&&['m','r'].some(k=>record(o,k).alternate);
   const metrics=city?['total']:['total','m','r'];
+  if(o.kind==='list137')return '<section class="card88">'+pickButton(o)+summary(o.id)+'</section>'+
+   '<p class="hint88">'+esc(T(...o.scope))+'</p>'+breakdown137(o.id)+actions137(o,city)+details([o],'total','count');
   const card='<section class="card88">'+pickButton(o)+
     '<div class="counts87">'+metrics.map(k=>'<div><small>'+keyName(k)+'</small><strong>'+pretty(o,k,'count')+'</strong></div>').join('')+'</div>'+
     info(o,'total','count')+'</section>';
   const note=city?cityNote():split?T('Tür sayıları farklı kaynaklardan gelir. Birbirine eklenmez.','Category counts use different sources. Do not add them.'):
     o.kind==='inventory'?totalNote():T('Kapsam kaynağa bağlıdır. Çizgi, veri eksikliğini gösterir.','Coverage varies. A dash means unavailable.');
   const sources=split?'<div class="sub88">'+['m','r'].map(k=>{
-   const a=record(o,k);return a.alternate?'<small>'+tr(k)+' · '+esc(src(a))+' · '+T('kısmi','partial')+'</small>':''
+   const a=record(o,k);return a.alternate?'<small>'+tr(k)+' · '+esc(src(a))+' · '+(a.kind==='inventory'?T('sınıflandırma','classification'):T('ayrı kaynak','separate source'))+'</small>':''
   }).join('')+'</div>':'';
-  return card+sources+'<p class="hint88">'+note+'</p>'+
-   (!city?'<div class="pop88"><span>'+tr('pop')+' · 2025</span><b>'+fmt(o.pop)+'</b></div>':'')+
+  return card+sources+'<p class="hint88">'+note+'</p>'+actions137(o,city)+details([o],'total','count')
+ }
+ function actions137(o,city){
+  return (!city?'<div class="pop88"><span>'+tr('pop')+' · 2025</span><b>'+fmt(o.pop)+'</b></div>':'')+
    '<div class="actions95">'+btn('fromstats',ic('compare',18)+tr('vs'),'action88')+rankLink()+'</div>'+
    entry129()+
    (scope==='countries'?btn('pick:-2',ic('map',18)+mapName(),'plain88'):'')+
    (city||scope==='provinces'&&o.id==='İstanbul'?cityLink():'')+
-   (scope==='countries'&&o.id==='TR'?btn('provinces',tr('province')+' · 81','plain88'):scope==='provinces'?btn('nation',tr('tr'),'plain88'):'')+
-   details([o],'total','count')
+   (scope==='countries'&&o.id==='TR'?btn('provinces',tr('province')+' · 81','plain88'):scope==='provinces'?btn('nation',tr('tr'),'plain88'):'')
  }
  function comparison(list){
   const city=scope==='cities',ids=sets[scope]??=defaults(list),rows=ids.map(id=>getById(list,id));
@@ -738,7 +752,7 @@ const Tools87=(()=>{
   choices={};sets={};last={};unit='count';category='total';
   if(modes.includes(next)&&idFromSearch){
    choices[next]=idFromSearch;
-   if(next==='provinces'){area=idFromSearch;origin='manual'}else status=T('Türkiye geneli · 2026 envanteri','Türkiye · 2026 inventory');
+   if(next==='provinces'){area=idFromSearch;origin='manual'}else status='';
    return navigate('stats',next)
   }
   home();
@@ -795,6 +809,7 @@ const Tools87=(()=>{
    sets.cities=['745044','2988507'];return navigate('vs','cities')
   }
   if(key==='fromstats'){
+   category='m';unit='count';
    const id=primary(placesFor()).id;
    const ids=sets[scope]||defaults(placesFor());
    sets[scope]=[id,...ids.filter(v=>v!==id)].slice(0,Math.max(2,ids.length));

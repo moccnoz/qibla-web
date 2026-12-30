@@ -39,7 +39,7 @@ assert.equal(await page.locator('.globe95 [data-a="hub87:set:TR"]').count(),0);
 await input.fill('fransa');await input.press('Enter');assert((await ev('dlg.innerText')).includes('Fransa'));
 await click('back');await click('rank');await page.mouse.move(1,1);await shot('countries');await csv('countries',195);
 const totals=await page.locator('.rankrow95 b').allTextContents();
-assert.equal(totals[0],'600.403');assert(totals.includes('87.715'));
+assert.equal(totals[0],'600.403');assert(totals.includes('90.711'));assert(!totals.includes('87.715'));
 await page.locator('.strict95 input').check();assert.equal(await page.locator('.rankrow95').count(),19);
 await page.locator('.strict95 input').uncheck();
 await input.fill('turkiye');await click('rankrow:TR');await click('back');assert.equal(await input.inputValue(),'turkiye');
