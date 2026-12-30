@@ -2,13 +2,14 @@ name: Refresh mosque footprints and public interest
 on:
   schedule:
     - cron: '23 3 * * 2'
+    - cron: '17 5 * * 4'
     - cron: '47 4 12 * *'
   workflow_dispatch:
     inputs:
       dataset:
         description: Data to refresh
         type: choice
-        options: [libya, interest]
+        options: [libya, east-asia-us, interest]
         default: libya
 permissions:
   contents: read
@@ -21,8 +22,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Build verified Libya footprint pack
@@ -31,6 +32,12 @@ jobs:
           python -m pip install --only-binary=:all: osmium==4.4.0 shapely==2.2.0
           curl --retry 3 --max-time 480 -fsSL https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf -o "$RUNNER_TEMP/libya.osm.pbf"
           python tools/libya131.py "$RUNNER_TEMP/libya.osm.pbf"
+      - name: Build East Asia and United States footprint packs
+        if: github.event.schedule == '17 5 * * 4' || inputs.dataset == 'east-asia-us'
+        run: |
+          python -m pip install --only-binary=:all: shapely==2.2.0
+          python -Bu tools/fetch132.py "$RUNNER_TEMP/atlas132"
+          python -B tools/atlas132.py "$RUNNER_TEMP/atlas132"
       - name: Aggregate previous calendar month
         if: github.event.schedule == '47 4 12 * *' || inputs.dataset == 'interest'
         run: |
@@ -41,7 +48,7 @@ jobs:
           python tools/interest131.py "$period" "$RUNNER_TEMP"
       - name: Publish only changed data
         run: |
-          git add public/atlas/libya131.json public/atlas/interest131.json
+          git add public/atlas/axes132-*.json public/atlas/libya131.json public/atlas/interest131.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

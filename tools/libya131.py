@@ -1,5 +1,6 @@
 """Build a conservative OSM footprint overlay for Qible's Libya snapshot."""
-import json, math, sys
+import json, sys
+from footprint132 import reject
 from pathlib import Path
 from collections import Counter
 import osmium
@@ -33,18 +34,8 @@ def check(w):
         if len(ids)!=1 or building!='mosque' or w.tags.get('religion','muslim')!='muslim': return
         key=nodes[ids[0]]
         matches[key]=matches.get(key,0)+1
-    x,y=coords[0]
-    scale=111320*math.cos(math.radians(y))
-    p=Polygon([((lng-x)*scale,(lat-y)*111320) for lng,lat in coords])
-    box=p.minimum_rotated_rectangle
-    if not 18<=p.area<=60000 or p.area/box.area<.66: return 'area'
-    def lines(poly):
-        a=list(poly.exterior.coords)
-        for (x,y),(u,v) in zip(a,a[1:]):
-            yield math.atan2(u-x,v-y),math.hypot(u-x,v-y)
-    angle=next(lines(box))[0]
-    if sum(l for a,l in lines(p) if abs(math.sin(2*(a-angle)))<.275)<p.length*.57:
-        return 'weak axis'
+    reason=reject(coords)
+    if reason: return reason
     out[key]=[w.id,[[round(lat,7),round(lng,7)] for lng,lat in coords]]
     return 'used'
 src=osmium.FileProcessor(sys.argv[1]).with_locations().with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))

@@ -99,8 +99,11 @@ const Interest131=(()=>{
 // Upgrade the existing atlas entry in place by index. A location without a
 // verified polygon never receives a made-up bearing or a zero-degree offset.
 const Geometry131=(()=>{
- let data,loading,retryAt=0;
- const waiting=new Set(),attempted=new WeakSet(),busy=new WeakSet();
+ // Keep independent queues. A late response must only upgrade its own records.
+ const packs=new Map(['LY','CN','HK','JP','KR','KP','US'].map(cc=>[cc,{
+  file:cc==='LY'?'libya131.json':'axes132-'+cc+'.json',waiting:new Set(),retryAt:0
+ }]));
+ const attempted=new WeakSet(),busy=new WeakSet();
  const key=p=>p.type[0]+p.id;
  function usable(p,poly){
   if(!Array.isArray(poly)||poly.length<4||poly.length>256||poly.some(v=>!Array.isArray(v)||v.length!==2||!coord5(...v)))return false;
@@ -114,7 +117,7 @@ const Geometry131=(()=>{
   return inside
  }
  function apply(p){
-  const entry=data?.[key(p)];
+  const entry=packs.get(p.cc)?.items?.[key(p)];
   if(entry&&usable(p,entry[1])){
    p.poly=entry[1];p.source131=entry[0]
   }
@@ -127,25 +130,32 @@ const Geometry131=(()=>{
   if(selected===i&&cardOpen){cardUI();queuePaint()}
  }
  function attach(p){
-  if(p.cc!=='LY'||!['way','node','relation'].includes(p.type)||p.poly?.length)return;
-  if(data){apply(p);return}
-  if(Date.now()<retryAt)return;
-  waiting.add(dbKey(p));
-  if(loading)return;
-  loading=fetch('libya131.json',{cache:'no-cache',signal:AbortSignal.timeout(16000)})
+  const pack=packs.get(p.cc);
+  if(!pack||!['way','node','relation'].includes(p.type)||p.poly?.length)return;
+  if(pack.items){apply(p);return}
+  if(Date.now()<pack.retryAt)return;
+  pack.waiting.add(dbKey(p));
+  if(pack.loading)return;
+  pack.loading=fetch(pack.file,{cache:'no-cache',signal:AbortSignal.timeout(16000)})
    .then(r=>{if(!r.ok)throw Error();return r.json()})
-   .then(doc=>{if(!doc.items)throw Error();data=doc.items})
-   .catch(()=>{retryAt=Date.now()+30000})
+   .then(doc=>{
+    if(!doc.items||p.cc!=='LY'&&doc.cc!==p.cc)throw Error();
+    pack.items=doc.items
+   })
+   .catch(()=>{pack.retryAt=Date.now()+30000})
    .finally(()=>{
-    loading=null;
-    const keys=[...waiting];waiting.clear();
-    for(const id of keys){const p=places[idx5.get(id)];if(p)update(p)}
+    pack.loading=null;
+    const keys=[...pack.waiting];pack.waiting.clear();
+    for(const id of keys){
+     const row=places[idx5.get(id)];
+     if(row&&row.cc===p.cc)update(row)
+    }
    })
  }
  let clock;
  function selectedCard(p){
   clearTimeout(clock);
-  if(!p?.unknown||p.city||p.cc==='TR'||p.cc==='LY'||p.type!=='way'||attempted.has(p)||!Places18.kind(p.tags))return;
+  if(!p?.unknown||p.city||p.cc==='TR'||packs.has(p.cc)||p.type!=='way'||attempted.has(p)||!Places18.kind(p.tags))return;
   clock=setTimeout(async()=>{
    if(selectedPlace()!==p||!cardOpen||!p.unknown)return;
    attempted.add(p);busy.add(p);cardUI();
@@ -162,10 +172,16 @@ const Geometry131=(()=>{
  }
  function note(p){
   if(p.city||!p.unknown||!['node','way','relation'].includes(p.type))return '';
-  const pending=busy.has(p)||p.cc==='LY'&&loading;
+  const pack=packs.get(p.cc),pending=busy.has(p)||pack?.loading;
+  if(pack&&!pack.items&&!pending)return '<div class="geometry131" role="status">'+T('Bina verisi yüklenemedi.','Building data unavailable.')+el('retry132',T('Yeniden dene','Retry'),'secondary')+'</div>';
   return '<div class="geometry131" role="status">'+(pending?T('Bina izi kontrol ediliyor…','Checking building footprint…'):T('Bina farkı hesaplanamadı. Uygun bina izi yok.','Building offset unavailable. No suitable footprint.'))+'</div>'
  }
- return {attach,selectedCard,note}
+ function retry(){
+  const p=selectedPlace(),pack=packs.get(p.cc);
+  if(!pack||pack.items||pack.loading)return;
+  pack.retryAt=0;attach(p);cardUI()
+ }
+ return {attach,selectedCard,note,retry,covered:p=>packs.has(p.cc)}
 })();
 
 function add5(o){
@@ -338,13 +354,15 @@ async function around5(p,one=false){
  finally{if(ticket===token5){querying5=false;cardUI();paint()}}
 }
 function profile5(p){
+ const regional=!p.city&&Geometry131.covered(p),numbers=`<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>`;
  const geo=p.type==='point'&&p.id>=7000000000000000;
- const source=geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Yön bilinmiyor','Bearing unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
- const retry=!p.city&&p.unknown&&['way','relation'].includes(p.type)&&(Places18.kind(p.tags)||Places18.named(p.n));
- return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${typeof Names50==='undefined'?'':Names50.badge(p)}${(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}${Geometry131.note(p)}<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>${typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
+ const source=geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Bina ekseni bilinmiyor','Building axis unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
+ const retry=!Geometry131.covered(p)&&!p.city&&p.unknown&&['way','relation'].includes(p.type)&&(Places18.kind(p.tags)||Places18.named(p.n));
+ return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${regional?numbers:''}${typeof Names50==='undefined'?'':Names50.badge(p)}${(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}${Geometry131.note(p)}${regional?'':numbers}${typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
 }
 document.addEventListener('click',e=>{
  const [a,id]=e.target.closest('[data-a]')?.dataset.a.split(':')||[];
+ if(a==='retry132'){Geometry131.retry();return}
  if(a==='remote'){
   const p=remote5[+id];if(!p)return;
   if(orbitUI.active)orbitUI.flip(false);
