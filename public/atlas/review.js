@@ -92,6 +92,24 @@ function references91(p,record,local,live){
  const note=matches.length?'<small>'+T('Müftülük listesinde ad ve ilçe eşleşti. Konum ayrıca doğrulanmadı.','Name and district match a mufti list. Location is unconfirmed.')+'</small>'+matches.join(''):'';
  return {showKE,html:links.length||note?'<section class="refs91"><strong>'+T('Künye kaynakları','Profile sources')+'</strong>'+links.join('')+note+'</section>':''}
 }
+// Image coordinates are normalized to the uncropped frame. They are not bearings.
+function profile100(p,s){
+ if(Live67.secondary(p)||p.aux||p.unknown)return '';
+ const a=s?.analysis,e=resultFor(p);
+ const offset=Number.isFinite(p.axis)&&Number.isFinite(p.q)?format(Math.abs(Optics.ax(p.q-p.axis))):'—';
+ const bearing=Number.isFinite(e.axis)?format(e.axis)+' ±'+format(e.width):T('Ölçüm yok','No reading');
+ const cell=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>';
+ const lines=(a?.rows||[]).filter(line=>line.length===4&&line.every(Number.isFinite)).map(([x,y,u,v])=>
+  '<line x1="'+x*100+'" y1="'+y*100+'" x2="'+u*100+'" y2="'+v*100+'" vector-effect="non-scaling-stroke"/>').join('');
+ const frame=a?'<figure><button class="frame100" data-a="preview67" aria-label="'+T('Saf çizgilerini incele','Inspect row lines')+'">'+
+  '<img alt="" referrerpolicy="no-referrer" src="'+esc(a.o.img)+'"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+lines+'</svg></button>'+
+  credits(a.o)+'</figure><p>'+[a.archived?T('Arşiv','Archive'):T('Otomatik analiz','Automatic analysis'),a.rows.length+' '+T('aday çizgi','candidate lines'),Multi77.describe(a)].join(' · ')+'</p>':
+  '<p>'+((s?.computing||s?.pending)?T('İç mekân fotoğrafları inceleniyor…','Checking interior photos…'):T('Saf analizi için iç mekân fotoğrafı ekleyebilirsiniz.','Add an interior photo to analyze rows.'))+'</p>';
+ return '<section class="profile100"><h3>'+T('Kıble ve saf yönü','Qibla and prayer rows')+'</h3><div class="readings100">'+
+  cell(T('Kıble','Qibla'),Number.isFinite(p.q)?format(p.q):'—')+cell(T('Bina farkı','Building offset'),offset)+cell(T('İbadet yönü','Prayer bearing'),bearing)+'</div>'+
+  frame+(a?'<small>'+T('Çizgiler fotoğraftaki saf adaylarını gösterir. Gerçek yön için bağımsız kuzey referansı gerekir.','Lines mark possible rows. An independent north reference is needed for a bearing.')+'</small>':'')+
+  '<div class="buttons100">'+el(a?'preview67':'lab',a?T('Çizgileri incele','Inspect lines'):labName())+el('tab:0',T('Ayrıntılı analiz','Full analysis'))+'</div></section>'
+}
 function facts(original){
  const p=Selected67.view(original),extra=Local71.extra(original,Selected67.state(original));
  const historical80=Fast70.valid(original,Selected67.state(original))?.profile80;
@@ -161,6 +179,7 @@ function facts(original){
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p),refs=references91(original,record,local,live);
  return `<div class="profile89" role="status">${notice}</div>
+ ${profile100(original,state)}
  ${dataRows(rows)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
  ${refs.html}

@@ -477,3 +477,18 @@ body:not(.noCard) .fix76 span{display:none}
  main:has(#results:not([hidden])) #card{visibility:hidden;pointer-events:none}
 }
 #searchbar #results[hidden]~#end98,#end98{display:none}
+
+.rev-main .profile100{border-radius:18px;background:var(--wash67);padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.profile100 h3{margin:0 0 12px;font-size:17px}
+.readings100,.buttons100{display:flex;gap:8px;flex-wrap:wrap}
+.readings100 div{flex:1 0 68px;display:grid;gap:4px;align-content:start}
+.profile100 small,.profile100 figcaption{font-size:12px;line-height:1.45;color:var(--soft)}
+.readings100 b{font-size:15px;font-variant-numeric:tabular-nums}
+.profile100 figure{width:100%;margin:14px 0 0}
+.profile100 .frame100{display:block;position:relative;width:100%;padding:0;border-radius:12px;overflow:hidden}
+.profile100 .frame100 img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto}
+.profile100 .frame100 svg{position:absolute;inset:0;width:100%;height:100%;stroke:#50ffcb;stroke-width:2;filter:drop-shadow(0 1px 2px #001)}
+.profile100 p{font-size:14px;line-height:1.45;margin:10px 0}
+.buttons100{margin-top:12px}
+.buttons100 button{flex:1 0 104px;min-height:44px;border-radius:12px;font-size:13px;background:var(--paper);padding:6px}
+.buttons100 button:first-child{background:var(--nav67);color:var(--paper)}
