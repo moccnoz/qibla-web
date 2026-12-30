@@ -1,3 +1,13 @@
+function fixTime140(timestamp,now,webkit){
+  let time=timestamp??now;
+// On some Apple devices Safari returns milliseconds since 2001 instead
+// of 1970. Only accept that epoch if the corrected fix is itself fresh.
+if(Number.isFinite(time)&&now-time>60000&&webkit){
+ const appleTime=time+Date.UTC(2001,0,1);
+ if(appleTime>=now-60000&&appleTime<=now+2000)time=appleTime
+}
+ return Number.isFinite(time)&&now-time<=60000&&time<=now+2000?Math.min(time,now):NaN
+}
 // One in-flight fix across map, compass and nearby. Never persist coordinates.
 const Geo139=(()=>{
  let current;
@@ -38,8 +48,9 @@ const Geo139=(()=>{
     };
     const success=({coords:c,timestamp}={})=>{
      if(done||seq!==id)return;
-     const now=Date.now(),time=Math.min(now,timestamp??now);
-     if(!c||![c.latitude,c.longitude,c.accuracy,time].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0||now-time>60000){
+     const now=Date.now();
+     const time=fixTime140(timestamp,now,/AppleWebKit/.test(navigator.userAgent));
+     if(!c||![c.latitude,c.longitude,c.accuracy,time].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0){
       if(step!==2)fail({code:2});
       return
      }

@@ -1,5 +1,5 @@
-const name120='qible-direction-139-v1';
-self.addEventListener('install',e=>e.waitUntil(caches.open(name120).then(c=>c.addAll(['./','style.css','math.js','geo139.js','guide.js','points.json','/atlas/vendor/leaflet/leaflet.js','/atlas/vendor/leaflet/leaflet.css']))));
+const name120='qible-direction-140-v1';
+self.addEventListener('install',e=>e.waitUntil(caches.open(name120).then(c=>c.addAll(['./','style.css','math.js','geo139.js?v=140','guide.js','points.json','/atlas/vendor/leaflet/leaflet.js','/atlas/vendor/leaflet/leaflet.css']))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('qible-direction-')&&k!==name120).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
