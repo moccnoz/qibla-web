@@ -98,6 +98,53 @@ const Interest131=(()=>{
 
 // Upgrade the existing atlas entry in place by index. A location without a
 // verified polygon never receives a made-up bearing or a zero-degree offset.
+// Independent directory entries are never OSM objects. Keep inferred footprints
+// outside the measured-axis model, route filters and alignment statistics.
+const Directory133=(()=>{
+ let records=new Map(),possible={};
+ const counts=Object.create(null);
+ const urls={Japan:'https://yumaki5555.github.io/mosque-map/mosque.html#',Halalmap:'https://halalmap.org/en/places/mosques/south-korea',Overture:'https://explore.overturemaps.org/?id='};
+ const key=p=>p.type[0]+p.id;
+ function info(p){
+  if(p.type!=='directory')return;
+  const r=records.get(p.id);
+  if(r&&r.cc===p.cc&&Math.abs(r.lat-p.lat)+Math.abs(r.lng-p.lng)<.00001)return r
+ }
+ function source(p){
+  const r=info(p);
+  if(!r)return '<div class="note9">'+T('Dizin kaydı doğrulanamadı','Directory record unavailable')+'</div>';
+  const name=r.from133==='Japan'?'Japan Mosque Map':r.from133;
+  const ref=urls[r.from133]+(r.from133==='Halalmap'?'':encodeURIComponent(r.ref));
+  const links=[link(ref,name+' ↗')];
+  if(r.proof)links.push(r.cc==='US'?link('https://www.arcgis.com/home/item.html?id=4dba295e62e64b4d9ca53bd90b35c2c7','HIFLD ↗'):link(urls.Overture+encodeURIComponent(r.proof),'Overture ↗'));
+  if(r.provider)links.push(link('https://qible.app/atlas/credits133.html',T('Lisans','License')));
+  return '<div class="note9 dir133">'+links.join(' · ')+'</div>'
+ }
+ function estimate(p){
+  if(!p.unknown||p.city||!['directory','node'].includes(p.type)||p.type==='directory'&&!info(p))return '';
+  const row=possible[key(p)];
+  if(!row||!Geometry131.usable(p,row[1]))return '';
+  const shape=shape5(row[1],p.q);
+  if(!shape||!Number.isFinite(shape.axis))return '';
+  const offset=Math.abs(Optics.ax(shape.axis-p.q));
+  return '<details class="geometry131 guess133"><summary>'+T('Olası bina farkı','Possible building offset')+' ≈ '+format(offset)+'</summary>'+
+   T('Konum bu binanın içinde. Camiyle eşleşmesi ve saf yönü doğrulanmadı.','The point lies inside this building. Its use and prayer rows are unverified.')+' '+link('https://www.openstreetmap.org/way/'+row[0],'© OpenStreetMap ↗')+'</details>'
+ }
+ async function load(pack){
+  records=new Map(pack.rows.map(r=>[r.id,r]));possible=pack.possible;
+  for(const [j,r] of pack.rows.entries()){
+   if(!Number.isSafeInteger(r.id)||!coord5(r.lat,r.lng)||!['JP','US','KR'].includes(r.cc)||!Object.hasOwn(urls,r.from133))continue;
+   const o={type:'directory',id:r.id,lat:r.lat,lng:r.lng,n:r.n,d:r.d,cc:r.cc,tags:{name:r.n,alt_name:r.alt||''}};
+   const i=add5(o);
+   if(i<0)continue;
+   Object.assign(places[i],o,{search6:null});bundled8.add(dbKey(o));
+   counts[o.cc]=(counts[o.cc]||0)+1;
+   if(j%150===149)await new Promise(done=>setTimeout(done,0))
+  }
+ }
+ return {source,estimate,load,count:cc=>counts[cc]||0}
+})();
+
 const Geometry131=(()=>{
  // Keep independent queues. A late response must only upgrade its own records.
  const packs=new Map(['LY','CN','HK','JP','KR','KP','US'].map(cc=>[cc,{
@@ -181,11 +228,11 @@ const Geometry131=(()=>{
   if(!pack||pack.items||pack.loading)return;
   pack.retryAt=0;attach(p);cardUI()
  }
- return {attach,selectedCard,note,retry,covered:p=>packs.has(p.cc)}
+ return {attach,selectedCard,note,retry,usable,update,covered:p=>packs.has(p.cc)}
 })();
 
 function add5(o){
- if(!coord5(o.lat,o.lng)||!['city','point','way','relation','node','konya','eren','geonames'].includes(o.type)||!Number.isSafeInteger(o.id))return -1;
+ if(!coord5(o.lat,o.lng)||!['city','point','way','relation','node','konya','eren','geonames','directory'].includes(o.type)||!Number.isSafeInteger(o.id))return -1;
  if(typeof Names50!=='undefined')o=Names50.apply({...o});
  Geometry131.attach(o);
  const old=idx5.get(dbKey(o));
@@ -263,7 +310,7 @@ function init5(){
  // Decode lightweight metro files concurrently, commit in canonical city order.
  const globalPack=optional('global');
  const metros=Promise.all(Packs29.metros.map(entry=>Region29.metro(entry))).then(regions=>({regions})).catch(()=>optional('places18'));
- const packs=[globalPack,metros,optional('gaps18')];
+ const packs=[globalPack,metros,optional('gaps18'),optional('directory133')];
  json('cities').then(async list=>{
   const codes={},cities=[];
   // Yield to input and first paint while building the multilingual index.
@@ -279,7 +326,7 @@ function init5(){
  json('land').then(a=>{land5=a.map(([l,t,r,b,d])=>[l,t,r,b,new Path2D(d),polygon64(d)]);queuePaint()}).catch(()=>{});
  packs.reduce((task,p,i)=>task.then(()=>p).then(async data=>{
   if(!data)return;
-  await [importGlobal8,import18,importGaps18][i](data);
+  await [importGlobal8,import18,importGaps18,Directory133.load][i](data);
   queuePaint()
  }).catch(()=>{globalError8=true}),Promise.resolve()).then(()=>{restore6();if(typeof Malls30!=='undefined')Malls30.seed();globalReady8=true;orbitUI.resume22?.();radar12.refresh();ready8();refresh6();updateInfo7();if(!results.hidden&&!querying5&&results.querySelector('.radius18')&&near6)nearList5(near6);else if(!results.hidden&&!querying5&&$('#query').value)showResults();cardUI();queuePaint()}).catch(()=>{});
 }
@@ -356,9 +403,9 @@ async function around5(p,one=false){
 function profile5(p){
  const regional=!p.city&&Geometry131.covered(p),numbers=`<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>`;
  const geo=p.type==='point'&&p.id>=7000000000000000;
- const source=geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Bina ekseni bilinmiyor','Building axis unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
+ const source=p.type==='directory'?Directory133.source(p):geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Bina ekseni bilinmiyor','Building axis unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
  const retry=!Geometry131.covered(p)&&!p.city&&p.unknown&&['way','relation'].includes(p.type)&&(Places18.kind(p.tags)||Places18.named(p.n));
- return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${regional?numbers:''}${typeof Names50==='undefined'?'':Names50.badge(p)}${(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}${Geometry131.note(p)}${regional?'':numbers}${typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
+ return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${regional?numbers:''}${typeof Names50==='undefined'?'':Names50.badge(p)}${p.type==='directory'?'<div class="pair67">'+Routes67.routeButton()+'</div>':(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}${Directory133.estimate(p)||(p.type==='directory'?'<div class="geometry131">'+T('Dizin konumu · Bina izi doğrulanmadı','Directory location · Footprint unverified')+'</div>':Geometry131.note(p))}${regional?'':numbers}${p.type==='directory'||typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
 }
 document.addEventListener('click',e=>{
  const [a,id]=e.target.closest('[data-a]')?.dataset.a.split(':')||[];

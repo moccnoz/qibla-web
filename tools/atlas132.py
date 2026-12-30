@@ -67,7 +67,10 @@ for k,r in rows.items():
         stats[cc]['no unique building']+=1
         continue
     oid,coords=shapes[k][0]
-    reason=reject(coords)
+    tags=objects[oid]['tags']
+    direct=(cc in ('JP','KR','US') and oid==k and k.startswith('w') and
+            tags.get('religion')=='muslim' and tags.get('amenity')=='place_of_worship')
+    reason=reject(coords,allow_concave=direct)
     if reason:
         stats[cc][reason]+=1
         if cc in ('KR','KP','JP'): print(cc,k,r[4],reason)

@@ -21,7 +21,7 @@ const Totals19=(()=>{
  function located45(id){
   if(typeof Coverage45==='undefined')return null;
   if(id==='TR')return counts19.countries[0][1].mapped;
-  return ((Coverage45.previous[id]||0)+(Coverage45.counts[id]||0))||null
+  return ((Coverage45.previous[id]||0)+(Coverage45.counts[id]||0)+(typeof Directory133==='undefined'?0:Directory133.count(id)))||null
  }
  function sources44(id){
   const info44=sources46[id]||coverage44.records[id],osm=pop43.osm[id],dir=coverage44.directory[id];
@@ -85,9 +85,9 @@ const Totals19=(()=>{
    return {...o,...entry,bands,m:null,r:null,mapped:null,secondary:{},local:false,estimate:false,refs:bands?[entry]:[]}
   });
   if(mode==='points')return atlas44().map(o=>{
-   const total=located45(o.id),tr=o.id==='TR';
-   const scope=tr?['Türkiye envanterindeki koordinat adayları','Coordinates in the Turkish inventory']:['OSM nesneleri, aynı mekan tekrarlanabilir','OSM objects, possible repeated sites'];
-   const item={total,scope,kind:total==null?'missing':'points',date:tr?info.date:Coverage45.date,by:tr?'Qible':'Qible · OSM',url:tr?registry30:'https://qlever.dev/osm-planet'};
+   const total=located45(o.id),tr=o.id==='TR',supplement=typeof Directory133!=='undefined'&&Directory133.count(o.id);
+   const scope=supplement?['OSM ve ek dizin kayıtları, resmî toplam değildir','OSM and directory entries, unofficial count']:tr?['Türkiye envanterindeki koordinat adayları','Coordinates in the Turkish inventory']:['OSM nesneleri, aynı mekan tekrarlanabilir','OSM objects, possible repeated sites'];
+   const item={total,scope,kind:total==null?'missing':'points',date:supplement?'2026-12-30':tr?info.date:Coverage45.date,by:supplement?'Qible · OSM + '+supplement:tr?'Qible':'Qible · OSM',url:supplement?'https://qible.app/atlas/credits133.html':tr?registry30:'https://qlever.dev/osm-planet'};
    return {...o,...item,m:null,r:null,mapped:total,secondary:{},local:false,estimate:false,refs:total==null?[]:[item]}
   });
   if(mode==='common')return common47();

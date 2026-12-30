@@ -784,3 +784,12 @@ dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-h
  #card.unknown5 .geo5:has(.geometry131) .pair67{margin-block:2px}
 }
 #card.unknown5 .geo5{animation:none}
+
+#card .guess133 summary{font-weight:600;cursor:pointer;padding-block:6px;line-height:1.45}
+#card .guess133[open] summary{margin-bottom:5px}
+#card .geo5:has(.dir133) .location{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:4px}
+#card .geo5:has(.dir133) .geoNumbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#card .dir133{display:block;overflow-wrap:anywhere;line-height:1.65}
+#card .dir133 a,#card .guess133 a{color:inherit;text-decoration:underline}
+#card .geo5:has(.dir133) .pair67{display:flex;margin-block:4px}
+#card .geo5:has(.dir133) .pair67 button{min-height:44px;width:100%;justify-content:center}
