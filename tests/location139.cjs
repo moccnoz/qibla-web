@@ -4,6 +4,11 @@ const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict
  try{for(const mobile of [false,true]){
  const p=await browser.newPage({isMobile:mobile,hasTouch:mobile,viewport:{width:mobile?375:1360,height:810},locale:'tr-TR',permissions:['geolocation'],geolocation:{latitude:39.93,longitude:32.85,accuracy:18},serviceWorkers:'block'});
  p.setDefaultTimeout(8500);
+ if(process.env.MOCK_GEO)await p.addInitScript(()=>{
+  Object.defineProperty(navigator,'geolocation',{value:{
+   getCurrentPosition(success){setTimeout(()=>success({coords:{latitude:39.93,longitude:32.85,accuracy:18},timestamp:Date.now()}),150)}
+  }})
+ });
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{
   const u=new URL(r.request().url());

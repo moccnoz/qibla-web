@@ -235,9 +235,9 @@ const Routes67=(()=>{
    ctrl?.abort();mini?.close()
   }
   dlg.addEventListener('close',cleanup);
-  const L=Location76;
+  const L=Location76;L.stop();
   const links=(to,from)=>{
-   const hint=from?'<small>'+esc(from===middle?center():here())+' · '+range6(metric6(from,to).m)+' '+t('kuş uçuşu','straight line','Luftlinie','à vol d’oiseau','直线','直線')+'</small>':'';
+   const hint=from?'<small>'+esc(from===middle?center():from.manual?L.manualName():here())+' · '+range6(metric6(from,to).m)+' '+t('kuş uçuşu','straight line','Luftlinie','à vol d’oiseau','直线','直線')+'</small>':'';
    return hint+'<div class="modes67">'+modes().map(([k,name])=>'<button type="button" class="mode67" data-mode="'+k+'">'+ic(k,22)+'<span>'+name+'</span></button>').join('')+'</div><small>Google Maps ↗ · '+
    (from?t('Seçtiğin ulaşım türüyle başlangıç ve varış konumu paylaşılır.','Choosing a mode shares your start and destination.','Auswahl teilt Start und Ziel.','Le choix partage le départ et l’arrivée.','选择方式会分享起点和终点。','選擇方式會分享起點和終點。'):t('Başlangıç noktasını harita uygulaması belirler.','The maps app chooses the start.','Start in Maps wählen.','Départ choisi dans Maps.','地图应用选择起点。','地圖應用選擇起點。'))+'</small>'
   };
@@ -310,6 +310,7 @@ const Routes67=(()=>{
     const recent=gps&&!refresh&&L.get();
     start=gps?(recent||await L.request()):middle;
     if(!current())return;
+    buttons[0].lastChild.textContent=start.manual?L.manualName():here();
     if(gps){if(!recent)L.save(start);target(start)}
     const local=filter?[]:rank(start,visible103(area6(start,2000).map(r=>r.p),includeMissing),2000);
     if(local.length){
@@ -373,7 +374,7 @@ const Routes67=(()=>{
     let expanded=false;
     const draw=i=>{
      const heading=t('Kuş uçuşu','Straight line','Luftlinie','À vol d’oiseau','直线距离','直線距離');
-     const coords=gps?here():center();
+     const coords=start.manual?L.manualName():gps?here():center();
      choices.innerHTML='<small>'+rows.length+' '+T('sonuç','results')+' · '+(radius/1000)+' km · '+heading+' · '+coords+(start.accuracy?' ±'+Math.round(start.accuracy)+' m':'')+'</small>'+
      (partial?'<p>'+t('Eksik veri · Yalnızca yüklenen kayıtlar','Partial data · Loaded places only','Unvollständige Daten','Données partielles','数据不完整','資料不完整')+'</p>':'')+
      (!rows.length?'<p>'+t('25 km içinde uygun kayıt bulunamadı.','No eligible result within 25 km.','Kein Treffer im Umkreis von 25 km.','Aucun résultat dans un rayon de 25 km.','25 公里内未找到结果。','25 公里內未找到結果。')+'</p>':
@@ -402,9 +403,13 @@ const Routes67=(()=>{
     if(!current())return;
     dest.hidden=!active;if(!start)target(L.get());
     choices.textContent=start?t('Arama tamamlanamadı. Tekrar dene.','Search failed. Try again.','Suche fehlgeschlagen.','Recherche interrompue.','搜索失败。','搜尋失敗。'):L.error(e)+' '+(e?.code===1?L.guidance101()+' ':'')+T('Harita merkezini de kullanabilirsin.','You can also use the map center.')
+    if(!start&&gps){
+     const pick=document.createElement('button');pick.className='secondary';pick.textContent=T('Haritadan konum seç','Pick location on map');
+     pick.onclick=L.pick;choices.append(pick)
+    }
    }
   };
-  buttons[0].onclick=()=>locate(true,true);buttons[1].onclick=()=>locate(false);
+  buttons[0].onclick=()=>locate(true,!L.get()?.manual);buttons[1].onclick=()=>locate(false);
   if(find)locate(true)
  }
  return {same97,open,available,rank,url,title,nearest,routeButton}
