@@ -135,7 +135,7 @@ async function buildCities28(cities){
  }
  if(cities===cities5)cityIndex28={ix,rows:cities}
 }
-function row5(o,i){return el('remote:'+i,`<i>${ic(o.type==='city'?'location':'world',19)}</i><span>${esc(Locale52.label(o))}<small>${esc(loc5({...o,foreign:true}))}</small></span>`,'searchrow')}
+function row5(o,i){return el('remote:'+i,`<i>${ic(o.type==='city'||o.level130!=null?'location':'world',19)}</i><span>${esc(Locale52.label(o))}<small>${esc(loc5({...o,foreign:true}))}</small></span>`,'searchrow')}
 function stop5(){if(querying5&&$('#near5')?.disabled)cardUI();token5++;ctrl5?.abort();querying5=false}
 async function get5(url,signal,timeout=10000){
  const resp=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),headers:{Accept:'application/json'}});
@@ -206,7 +206,7 @@ document.addEventListener('click',e=>{
  if(a==='remote'){
   const p=remote5[+id];if(!p)return;
   if(orbitUI.active)orbitUI.flip(false);
-  const k=add5(p.lookup===false?{...p,type:'point',id:Math.round((p.lat+90)*1e5)*36000001+Math.round((p.lng+180)*1e5)}:p);if(k<0)return;moveTo(k);if(p.lookup&&places[k].unknown)around5(places[k],true)
+  const k=add5(p.lookup===false?{...p,type:'point',id:Math.round((p.lat+90)*1e5)*36000001+Math.round((p.lng+180)*1e5)}:p);if(k<0)return;if(p.zoom130)places[k].zoom130=p.zoom130;moveTo(k);if(p.lookup&&places[k].unknown)around5(places[k],true)
  }
  if(a!=='world')return;
  if(id==='lookup')lookup5();if(id==='cancel')showResults();

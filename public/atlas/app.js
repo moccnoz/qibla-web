@@ -267,7 +267,7 @@ function moveTo(i,zoom=true){
   const old=recent97.indexOf(i);if(old>=0)recent97.splice(old,1);recent97.unshift(i);recent97.length=Math.min(8,recent97.length)
  }
  selected=i;if(Turkey20.number(places[i])!=null)Turkey20.start();Turkey20.attach(i);cardOpen=true;locked=true;hideMenus();if(dlg.open)dlg.close();
- if(zoom&&selectedPlace().city){manualZoom=.48;zoomChosen69=false}
+ if(zoom&&selectedPlace().city){manualZoom=selectedPlace().zoom130??.48;zoomChosen69=false}
  else if(zoom&&!zoomChosen69)manualZoom=1;
  cardUI();size();clampCenter();
  const x=cx,y=cy,scale=S,dist=Math.hypot(fromX-x,fromY-y)*S;
