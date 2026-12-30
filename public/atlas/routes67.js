@@ -26,6 +26,37 @@ const Routes67=(()=>{
   if(p.cc==='TR'&&name&&name===name.toLocaleLowerCase('tr'))return name.replace(/(^|\s)([a-zçğıöşü])/g,(_,space,c)=>space+c.toLocaleUpperCase('tr'));
   return name||T('İsimsiz cami','Unnamed mosque')
  }
+ // Deduplicate for display only. A short distance alone is not evidence of identity.
+ function same97(a,b,meters){
+  if(a.type===b.type&&a.id===b.id)return true;
+  if(meters>120||a.cc&&b.cc&&a.cc!==b.cc)return false;
+  const qa=a.tags?.wikidata,qb=b.tags?.wikidata;
+  if(qa&&qb)return qa===qb;
+  const key=name=>name.toLocaleLowerCase('tr').replaceAll('ı','i')
+   .normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+   .replace(/\b(camii|camisi|cami|mosque|masjid|mosquee)\b/g,' ').replace(/\s+/g,' ').trim();
+
+  const known=n=>n&&!/^(isimsiz|unnamed|unknown|yapi \d+|building \d+|mescit|mescid|prayer room)$/.test(n);
+  const names=p=>[p.n,p.tags?.name,p.tags?.['name:tr']].filter(Boolean).map(key).filter(known);
+  const left=names(a),right=names(b);
+  const inside=(p,poly)=>{
+   if(!Array.isArray(poly)||poly.length<4||poly.length>2000)return false;
+   let yes=false;
+   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const [u,v]=poly[i],[s,t]=poly[j];
+    if((u>p.lat)!==(s>p.lat)&&p.lng<(t-v)*(p.lat-u)/(s-u)+v)yes=!yes
+   }
+   return yes
+  };
+  const enclosed=inside(a,b.poly)||inside(b,a.poly);
+  if(left.length&&right.length){
+   const x=left.find(n=>right.includes(n));
+   if(!x)return false;
+   if(a.poly&&b.poly&&!enclosed&&meters>5)return false;
+   return enclosed||meters<=(/^(merkez|ulu|yeni|central|grand)$/.test(x)?12:45)
+  }
+  return enclosed||meters<=3
+ }
  function rank(start,all,radius,metric=metric6){
   const unique=new Set(),rows=[];
   const blocked=new Set(all.filter(p=>p&&point(p)&&!p.duplicate20&&!available(p)).map(p=>p.type+':'+p.id));
@@ -38,7 +69,7 @@ const Routes67=(()=>{
   rows.sort((a,b)=>a.m-b.m);
   const result=[];
   for(const hit of rows){
-   if(!result.some(v=>metric(v.p,hit.p).m<18))result.push(hit);
+   if(!result.some(v=>same97(v.p,hit.p,metric(v.p,hit.p).m)))result.push(hit);
    if(result.length===10)break
   }
   return result
@@ -87,16 +118,96 @@ const Routes67=(()=>{
   }
  }
  const routeButton=()=>el('route67',ic('route67',18)+'<span>'+title()+'</span>','route67',title());
+ // Use the same Mercator tile grid as the main atlas. Pixel offsets only
+ // separate touch targets. Leader lines end at the original coordinates.
+ function nearbyMap97(box,start,rows,select){
+  const base=xy5(start.lat,start.lng),tiles=[],coords=[start,...rows.map(r=>r.p)].map(p=>{
+   const [x,y]=xy5(p.lat,p.lng);
+   return [base[0]+((x-base[0]+24576)%16384)-8192,y]
+  });
+  let current=0;
+  function clear(){
+   for(const img of tiles.splice(0)){img.onload=img.onerror=null;map14.detach(img)}
+   box.replaceChildren()
+  }
+  function paint(){
+   const w=box.clientWidth,h=box.clientHeight;
+   if(!w||!h||!box.isConnected)return;
+   clear();
+   const xs=coords.map(c=>c[0]),ys=coords.map(c=>c[1]);
+   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+   const s=Math.min(740,(w-52)/Math.max(.001,right-left),(h-62)/Math.max(.001,bottom-top));
+   const ox=(left+right-w/s)/2,oy=(top+bottom-(h-12)/s)/2;
+   const local=s>100&&ox>=0&&oy>=-2&&ox+w/s<=10&&oy+h/s<=8;
+   const z=local?14:level42(false,s,w,h),n=2**(z-14);
+   const dx=local?0:9506,dy=local?0:6138;
+   let count=0;
+   const fallback=document.createElement('small');
+   fallback.textContent=T('Altlık yükleniyor…','Loading map…');
+   box.append(fallback);
+   for(let a=Math.floor((ox+dx)*n);a<(ox+dx+w/s)*n;a++){
+    for(let b=Math.floor((oy+dy)*n);b<(oy+dy+h/s)*n;b++){
+     const img=new Image();tiles.push(img);img.alt='';img.draggable=false;
+     img.style.cssText='position:absolute;left:'+((a/n-dx-ox)*s)+'px;top:'+((b/n-dy-oy)*s)+'px;width:'+(s/n+.6)+'px;height:'+(s/n+.6)+'px';
+     img.onload=()=>{map14.release(img);fallback.hidden=true};
+     img.onerror=()=>{img.hidden=true;map14.release(img);if(++count===tiles.length)fallback.textContent=T('Yalnız konumlar','Positions only')};
+     box.append(img);
+     if(local)img.src=(dark?'night/':'atlas/')+a+b+'.webp';
+     else map14.load(img,z,(a+2**z)%2**z,b)
+    }
+   }
+   const placed=[];
+   coords.forEach(([x,y],i)=>{
+    const u=(x-ox)*s,v=(y-oy)*s;
+    let X=u,Y=v;
+    if(i){
+     let best=Infinity;
+     for(let radius=0;radius<Math.max(w,h)*1.5;radius+=5){
+      for(let j=0;j<32;j++){
+       const a=u+radius*Math.cos(j*Math.PI/16),b=v+radius*Math.sin(j*Math.PI/16);
+       if(a<19||a>w-19||b<19||b>h-32)continue;
+       const gap=Math.min(...placed.map(([p,q],k)=>Math.hypot(a-p,b-q)-(k?38:26)));
+       const score=radius+Math.max(0,-gap)*100;
+       if(score<best){best=score;X=a;Y=b}
+      }
+      if(best<=radius)break
+     }
+     const len=Math.hypot(X-u,Y-v);
+     if(len>3){
+      const line=document.createElement('i');
+      line.style.cssText='left:'+u+'px;top:'+v+'px;width:'+len+'px;transform:rotate('+Math.atan2(Y-v,X-u)+'rad)';
+      box.append(line)
+     }
+    }
+    placed.push([X,Y]);
+    const pin=document.createElement(i?'button':'span');
+    pin.style.left=X+'px';pin.style.top=Y+'px';
+    if(i){
+     pin.type='button';pin.dataset.pin97=i-1;pin.textContent=i;
+     pin.setAttribute('aria-label',i+' · '+nearLabel96(rows[i-1].p));
+     pin.onclick=()=>select(i-1,true)
+    }else{pin.className='origin97';pin.title=T('Başlangıç','Start')}
+    box.append(pin)
+   });
+   highlight(current)
+  }
+  function highlight(i){
+   current=i;box.querySelectorAll('[data-pin97]').forEach(p=>p.setAttribute('aria-pressed',+p.dataset.pin97===i))
+  }
+  const observer=new ResizeObserver(paint);observer.observe(box);
+  return {highlight,close(){observer.disconnect();clear()}}
+ }
  function open(find=false){
   const p=selectedPlace(),active=cardOpen&&available(p)&&!find;
   const middle={lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180};
   const host=Center33.panel(find?nearest():title(),'<div class="trip67"><div class="dest67"></div><div class="origin67"></div><div class="choices67" aria-live="polite"></div></div>');
   const dest=host.querySelector('.dest67'),choices=host.querySelector('.choices67'),origin=host.querySelector('.origin67');
-  let ctrl;
+  let ctrl,mini;
+  if(find)host.classList.add('near97');
   function cleanup(){
    if(dlg.open&&host.isConnected)return;
    dlg.removeEventListener('close',cleanup);
-   ctrl?.abort()
+   ctrl?.abort();mini?.close()
   }
   dlg.addEventListener('close',cleanup);
   const L=Location76;
@@ -151,7 +262,7 @@ const Routes67=(()=>{
   }
   const buttons=origin.querySelectorAll('button');
   const locate=async (gps,refresh=false)=>{
-   ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;
+   mini?.close();mini=null;ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;
    const current=()=>!signal.aborted&&host.isConnected&&dlg.open;
    dest.hidden=!active;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!gps)));
    choices.textContent=t('Aranıyor…','Searching…','Suche…','Recherche…','搜索中…','搜尋中…');
@@ -168,6 +279,44 @@ const Routes67=(()=>{
     }
     const {rows,partial,radius}=await search(start,signal);
     if(!current())return;
+    if(find&&rows.length){
+     choices.innerHTML='<small>'+rows.length+' '+T('sonuç','results')+' · '+radius/1000+' km · '+T('Kuş uçuşu','Straight line')+(start.accuracy?' · ±'+Math.round(start.accuracy)+' m':'')+(partial?' · '+T('Kısmi veri','Partial data'):'')+'</small>'+
+      '<div class="map97" role="group" aria-label="'+nearest()+'"></div><div class="credit97">OpenFreeMap · OpenMapTiles · © OpenStreetMap</div>'+
+      '<div class="list97" role="group" aria-label="'+nearest()+'">'+rows.map(({p,m},j)=>'<button data-stop="'+j+'"><i>'+(j+1)+'</i><span>'+esc(nearLabel96(p))+'</span><b>'+range6(m)+'</b></button>').join('')+'</div>'+
+      '<div class="foot97"><div class="target96"></div><div class="go97"><button class="show77">'+ic('map',16)+L.show()+'</button><button class="travel97">'+ic('route67',16)+title()+'</button></div></div>';
+     const list=choices.querySelector('.list97'),foot=choices.querySelector('.foot97'),go=foot.querySelector('.travel97');
+     let index=0;
+     function choose(j,fromPin){
+      index=j;mini.highlight(j);
+      for(const b of list.children)b.setAttribute('aria-pressed',+b.dataset.stop===j);
+      if(fromPin){
+       const b=list.children[j];
+       list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-b.offsetHeight)/2
+      }
+      foot.querySelector('.target96').textContent=(j+1)+' · '+nearLabel96(rows[j].p);
+      go.setAttribute('aria-expanded','false');
+      foot.querySelector('.travelOptions97')?.remove()
+     }
+     mini=nearbyMap97(choices.querySelector('.map97'),start,rows,choose);
+     for(const b of list.children)b.onclick=()=>choose(+b.dataset.stop,false);
+     foot.querySelector('.show77').onclick=()=>{
+      if(!current())return;
+      const place=rows[index].p,j=Turkey20.number(place),idx=j==null?add5(place):-1-j;
+      if(j==null&&idx<0)return toast(L.error());
+      if(orbitUI.active)orbitUI.flip(false);
+      moveTo(idx)
+     };
+     go.onclick=()=>{
+      const old=foot.querySelector('.travelOptions97');
+      if(old){old.remove();go.setAttribute('aria-expanded','false');return}
+      const node=document.createElement('div'),to=rows[index].p;
+      node.className='travelOptions97';node.innerHTML=links(to,start);
+      foot.append(node);bind(node,to,start);go.setAttribute('aria-expanded','true');
+      node.scrollIntoView({block:'nearest'})
+     };
+     choose(0,false);
+     return
+    }
     let expanded=false;
     const draw=i=>{
      const heading=t('Kuş uçuşu','Straight line','Luftlinie','À vol d’oiseau','直线距离','直線距離');
@@ -205,6 +354,6 @@ const Routes67=(()=>{
   buttons[0].onclick=()=>locate(true,true);buttons[1].onclick=()=>locate(false);
   if(find)locate(true)
  }
- return {open,available,rank,url,title,nearest,routeButton}
+ return {same97,open,available,rank,url,title,nearest,routeButton}
 })();
 if(typeof module==='object')module.exports=Routes67;

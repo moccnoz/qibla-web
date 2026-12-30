@@ -76,10 +76,46 @@ function importGaps18({gaps}){
 function candidates18(){
  return maybe18.length?'<div class="sectiontitle">'+T('Doğrulanmamış adaylar','Unverified candidates')+' · GeoNames · '+maybe18.length+'</div>'+batch6('g',0):''
 }
+let order97=false,onlySaved97=false,lastQuery97='';
+function results97(ids,q){
+ if(lastQuery97!==q){lastQuery97=q;order97=onlySaved97=false}
+ const here=Location76.get(),seen=new Set(),bins=new Map(),out=[];
+ for(const id of ids){
+  if(seen.has(id)||onlySaved97&&!saved.includes(id))continue;
+  seen.add(id);
+  const p=id<0?Turkey20.preview(-1-id):places[id];
+  if(!p||p.duplicate20)continue;
+  // A 0.002 degree latitude bin covers more than 120 m. Widen longitude
+  // bins towards the poles. Never merge by similar names alone.
+  const x=Math.floor(p.lng*50),y=Math.floor(p.lat*500);
+  let match=false;
+  for(let i=x-1;i<=x+1&&!match;i++)for(let j=y-1;j<=y+1&&!match;j++){
+   const pool=bins.get(i+':'+j);
+   if(pool)match=pool.find(t=>Routes67.same97(t.p,p,metric6(t.p,p).m))
+  }
+  const row={id,p,m:here&&order97?metric6(here,p).m:0};
+  if(match){
+   if(match.id<0&&id>=0)Object.assign(match,row);
+   continue
+  }
+  const cell=x+':'+y;
+  if(!bins.has(cell))bins.set(cell,[]);
+  bins.get(cell).push(row);
+  out.push(row)
+ }
+ if(order97&&here)out.sort((a,b)=>a.m-b.m);
+ return out.map(o=>o.id)
+}
+function filters97(){
+ const item=(id,active,text)=>'<button data-a="filter97:'+id+'" aria-pressed="'+active+'">'+text+'</button>';
+ const content=(Location76.get()?item('distance',order97,T('Yakından uzağa','Nearest first')):'')+
+  (saved.length?item('saved',onlySaved97,T('Kaydedilenler','Saved')):'');
+ return content?'<div class="filters97">'+content+'</div>':''
+}
 function local5(q){
  const pair=q.match(/^(-?\d+\.?\d*)\s*[,; ]\s*(-?\d+\.?\d*)$/);
  remote5=normalize6(q).length>=2?match6(q):[];
- const mosques=match6(q,false);hits=Turkey20.search(q,mosques.map(p=>idx5.get(dbKey(p))));hits.fuzzy=mosques.fuzzy&&hits.length===mosques.length;
+ const mosques=match6(q,false);hits=results97(Turkey20.search(q,mosques.map(p=>idx5.get(dbKey(p)))),q);hits.fuzzy=mosques.fuzzy&&hits.length===mosques.length;
  if(pair&&coord5(+pair[1],+pair[2]))remote5.unshift({type:'point',lat:+pair[1],lng:+pair[2],id:Math.round((+pair[1]+90)*1e5)*36000001+Math.round((+pair[2]+180)*1e5),n:q});
  const parts=normalize6(q).split(' ');
  maybe18=normalize6(q).length>=2?gaps18.filter(g=>Turkey20.number({type:"geonames",id:g.id-7000000000000000})==null&&parts.every(k=>g.words.includes(k)||Places18.words.test(k))):[];
@@ -95,7 +131,9 @@ function local5(q){
  const extra50=typeof Names50==='undefined'?'':Names50.search(q);
  const extra53=typeof Asia53==='undefined'?'':Asia53.suggestion(q);
  const extra45=typeof Atlas45==='undefined'?'':Atlas45.search(q,!(extra53||c||overview||m||extra30||other||status));
- return (extra53+(first?c+overview+m:overview+m+c)+extra50+extra45+extra30+other+status||`<div class="sectiontitle">${T('Kayıtlı sonuç yok','No local results')}</div>`)+el('world:lookup',ic('world',18)+T('Dünya genelinde ara','Search worldwide')+' ↗','wide5')
+ const filters=filters97();
+ if(onlySaved97)return filters+(m||'<p class="muted">'+T('Kayıtlı eşleşme yok','No saved matches')+'</p>');
+ return filters+(extra53+(first?c+overview+m:overview+m+c)+extra50+extra45+extra30+other+status||`<div class="sectiontitle">${T('Kayıtlı sonuç yok','No local results')}</div>`)+el('world:lookup',ic('world',18)+T('Dünya genelinde ara','Search worldwide')+' ↗','wide5')
 }
 function batch6(kind,start){
  const list=kind==='m'?hits:kind==='c'?remote5:kind==='g'?maybe18:current6;

@@ -59,6 +59,8 @@ function topUI(){
  document.body.classList.toggle('dark',dark);
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
  $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
+ const nav=$('#top .navi');
+ nav.insertAdjacentHTML('afterbegin',el('feature:nearest67',ic('route67',19)+'<span>'+T('Yakınımda','Nearby')+'</span>','nearBtn97',Routes67.nearest()));
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
  $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('locate87','center',T('Konumumu kullan','My location'),'floater loc locate87',22);
  legendUI()
@@ -109,6 +111,7 @@ function paint(){
 
  const pending29=Turkey20.region29(),pending30=Geo30.follow();
  Geo30.anticipate(pending29||pending30);
+ const visible97=cardOpen?[p]:[];
  let visible28=0;
  const drawOne20=(item,i)=>{
   if(item.duplicate20)return;
@@ -119,6 +122,9 @@ function paint(){
   if(x>W-174&&y<99||x>W-94&&y>H-245&&!mobile||!mobile&&cardOpen&&x<fx*2-W+102&&y<630||mobile&&y<80)return;
   if(cardOpen&&layers.ray&&(Math.abs((x-a)*qy-(y-b)*qx)<24&&y>b||Math.abs(x-a-qx*beam)<94&&Math.abs(y-b-qy*beam)<41))return;
   spots.push([x,y,item.featured&&!layers.all&&manualZoom<1.28?Math.max(48,Math.min(S*.26,115)):manualZoom>1.7?(mobile?41:39):74]);
+  const source97=i<0?Turkey20.preview(-1-i):item;
+  if(visible97.some(v=>Math.abs(v.lat-source97.lat)<.0011&&Routes67.same97(v,source97,metric6(v,source97).m))){spots.pop();return}
+  visible97.push(source97);
   overlays9.pin(i,item,x,y)
  };
  if(layers.pins){pins28.each(places,cx,cy,W/(2*S),H/(2*S),drawOne20);Turkey20.visible(drawOne20)}
@@ -186,7 +192,46 @@ const qLabel=()=>T('Kıble yönü','Qibla bearing'),bLabel=()=>T('Bina ekseni','
 function diagram(p){
  return '<div class="missing66" aria-hidden="true">'+ic('photo',24)+'<span>'+Selected67.placeholder(p)+'</span></div>'
 }
+let sheetPlace97,level97=1;
+const recent97=[];
+function sheet97(p){
+ if(!matchMedia('(max-width:760px) and (orientation:portrait)').matches)return;
+ if(sheetPlace97!==p){sheetPlace97=p;level97=1}
+ const actions=card.querySelector('.cardactions'),loc=card.querySelector('.location');
+ if(!actions||!loc)return;
+ card.querySelector('h1').onclick=()=>{if(level97===0)set(1)};
+ const extra=document.createElement('div');extra.className='extra97';
+ for(const b of [...actions.querySelectorAll('.secondary')]){
+  const text=document.createElement('span');
+  text.textContent=b.matches('.openLab,.rowIcon69')?T('Saf analizi','Row analysis'):b.getAttribute('aria-label')||b.title;
+  b.append(text);extra.append(b)
+ }
+ const profile=loc.querySelector('[data-a="tab:1"]'),route=loc.querySelector('[data-a="route67"]');
+ if(profile)actions.prepend(profile);
+ if(route)actions.append(route);
+ const grip=document.createElement('button');
+ grip.className='grip97';grip.innerHTML='<i></i>';
+ const more=ib('sheet97','down',T('Kart boyutunu değiştir','Resize card'),'toggle97',17);
+ actions.insertAdjacentHTML('beforeend',more);
+ card.prepend(grip);card.append(extra);
+ function set(v){
+  level97=v;card.dataset.level97=v;card.scrollTop=0;
+  grip.setAttribute('aria-label',v===2?T('Kartı küçült','Collapse card'):T('Kartı genişlet','Expand card'));
+  actions.querySelector('.toggle97').setAttribute('aria-expanded',v===2)
+ }
+ set(level97);
+ let y=null,moved=false;
+ grip.onpointerdown=e=>{y=e.clientY;moved=false;grip.setPointerCapture(e.pointerId)};
+ grip.onpointercancel=()=>{y=null};
+ grip.onpointerup=e=>{
+  if(y!=null&&Math.abs(y-e.clientY)>18){moved=true;set(Math.max(0,Math.min(2,level97+(y>e.clientY?1:-1))))}
+  y=null
+ };
+ grip.onclick=e=>{if(!moved||!e.detail)set(level97===2?1:level97+1);moved=false};
+ actions.querySelector('.toggle97').onclick=()=>set(level97===2?1:2)
+}
 function cardUI(){
+ delete card.dataset.level97;
  document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
  Selected67.activate(cardOpen?selectedPlace():null);
  if(!cardOpen)return;
@@ -202,7 +247,7 @@ function cardUI(){
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>
  <div class="metric"><div class="statname">${ic('angle',19)}${T('Bina ekseni farkı','Building offset')}</div><div class="tags"><span class="inside ${ok?'':'out'}">${ok?ic('ok',14):''}${ok?inTol():outTol()}</span><strong class="delta ${ok?'':'out'}">${format(p.delta)}</strong></div></div></div>
  <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${T('Bina farkı','Building gap')} ${format(p.delta)}</strong></div>`}${summaryLine(p)}${typeof Trust33==='undefined'?'':Trust33.badge(p)}${small()?'':actions}</div>${small()?actions:''}`;
- Covers19.update();
+ sheet97(p);Covers19.update();
 }
 let flyFrame=0;
 function stopFly(){cancelAnimationFrame(flyFrame);flyFrame=0}
@@ -213,6 +258,9 @@ function moveTo(i,zoom=true){
  if(i<0)return Turkey20.pick(-1-i);
  stopFly();const fromX=cx,fromY=cy,fromScale=S,was=selected;
 
+ if(places[i]&&!places[i].city&&Routes67.available(places[i])){
+  const old=recent97.indexOf(i);if(old>=0)recent97.splice(old,1);recent97.unshift(i);recent97.length=Math.min(8,recent97.length)
+ }
  selected=i;if(Turkey20.number(places[i])!=null)Turkey20.start();Turkey20.attach(i);cardOpen=true;locked=true;hideMenus();if(dlg.open)dlg.close();
  if(zoom&&selectedPlace().city){manualZoom=.48;zoomChosen69=false}
  else if(zoom&&!zoomChosen69)manualZoom=1;
@@ -300,7 +348,7 @@ window.addEventListener('blur',cancelTap78);
 map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-Math.min(110,Math.max(-110,e.deltaY))*.0024),e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)},{passive:false});
 map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)};
 const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc(loc5(p))+'</small></span>','searchrow')};
+const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+'</small></span>','searchrow')};
 let cursor=-1,hits=[];
 function showResults(){
  near6=null;roam28.cancel();
@@ -311,7 +359,7 @@ function showResults(){
  results.hidden=false;results.innerHTML='<div class="sectiontitle">'+(q?(hits.length+' '+T('sonuç','results')):T('İstanbul · Öne çıkan camiler','Istanbul · Featured mosques'))+'</div>'+hits.slice(0,q?hits.length:7).map(entry).join('')+(!hits.length?'<p class="muted" style="padding:8px">'+T('İstanbul pilotundaki 504 kayıtta eşleşme bulunamadı.','No matches in this 504-record Istanbul pilot.')+'</p>':'');
 }
 function searchKeys(e){
- const rows=$$('#results button');if(!rows.length)return;
+ const rows=$$('#results button:not([data-a^="filter97:"])');if(!rows.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cursor=(cursor<0&&e.key==='ArrowUp')?rows.length-1:(cursor+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle('focused',cursor===i));rows[cursor].scrollIntoView({block:'nearest'})}
  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(cursor<0&&rows.length===1&&rows[0].dataset.a==='world:lookup'&&results.querySelector('[role=status]'))return;rows[Math.max(0,cursor)].click()}
 }
@@ -335,6 +383,7 @@ function openModal(id){
  hideMenus();modal=id;if(id==='detail'){showDetail();return}dlg.classList.remove('review');
  let p=selectedPlace(),h='',s='';
  if(id==='bookmarks'){h=T('Kaydedilenler','Saved');s=saved.length?saved.map(entry).join(''):'<p>'+T('Cami kartındaki yer imi simgesine dokunarak favorilerini bu cihazda saklayabilirsin.','Use the bookmark on a mosque card to save it to this device.')+'</p>'}
+ if(id==='bookmarks'&&recent97.some(i=>!saved.includes(i)))s+='<h3 class="recent97">'+T('Bu oturumda açılanlar','Recently viewed this session')+'</h3>'+recent97.filter(i=>!saved.includes(i)).map(entry).join('');
  if(id==='compare')return Tools87.open('compare');
  if(id==='about'){
  const intro=Locale52.intro;
@@ -365,6 +414,10 @@ document.addEventListener('click',async e=>{
  if(e.target===dlg){dlg.close();return}
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
+ if(a==='filter97'){
+  if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;
+  showResults();results.querySelector('[data-a="filter97:'+b+'"]')?.focus({preventScroll:true});return
+ }
  if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
  if(a==='feature'&&b==='compass')metric80('live_compass_open');
  if(a==='tab'&&b==='1')metric80('mosque_profile_open');
@@ -381,6 +434,7 @@ document.addEventListener('click',async e=>{
  if(a==='save'){
  const was=saved.includes(selected);saved=was?saved.filter(v=>v!==selected):[selected,...saved];write('saved',saved.filter(i=>i<atlasN));write('savedWorld5',saved.filter(i=>i>=atlasN).map(i=>dbKey(places[i])));remember5();cardUI();toast(was?T('Kaydedilenlerden kaldırıldı','Removed from saved'):T('Cami kaydedildi','Mosque saved'))
  }
+ if(['theme','lang'].includes(a)&&dlg.open&&modal==='tools87')dlg.close();
  if(a==='theme'){dark=!dark;write('dark',dark);topUI();paint()}
  if(['tol','lang','layers'].includes(a)){
   if(b!==undefined){english=Locale52.select(b,null,navigator.languages||[navigator.language])!=='tr';write('locale52',b);hideMenus();topUI();cardUI();paint()}

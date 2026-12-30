@@ -245,6 +245,11 @@ const Tools87=(()=>{
    task('rank','world',rankName(),T('Ülkeler, şehir merkezleri ve iller','Countries, city centers and provinces'))+
    task('vs','compare',tr('vs'),T('Sayı ve nüfusa oran','Counts and population ratios'))+
    task('layers','layers',tr('layers'),T('Uydu, sapma ve AVM mescitleri','Satellite, deviations, mall prayer rooms'))+
+   '</div><div class="shortcuts97">'+
+    el('bookmarks',ic('bookmark',17)+T('Kaydedilenler','Saved'))+
+    el('theme',ic(dark?'sun':'moon',17)+T('Tema','Theme'))+
+    el('lang',ic('world',17)+T('Dil','Language'))+
+    el('v33:guide',ic('help',17)+T('Yardım','Help'))+
    '</div>'+btn('pro',tr('pro'),'pro88'));
   locationBox()
  }

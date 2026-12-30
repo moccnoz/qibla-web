@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),R=require('../public/atlas/routes67.js');
+const p=(id,n,meters,opts={})=>({id,type:'way',n,lat:0,lng:meters/111000,...opts});
+const a=p(1,'Şehzade Camii',0),b=p(2,'Sehzade Cami',24,{type:'node'}),c=p(3,'Şehzade Mescidi',4);
+const distance=(p,q)=>({m:Math.abs(p.lng-q.lng)*111000});
+assert(R.same97(a,b,24));
+assert(!R.same97(a,c,4));
+assert(!R.same97(a,b,100));
+assert(!R.same97({...a,tags:{wikidata:'Q1'}},{...b,tags:{wikidata:'Q2'}},2));
+assert(R.same97({...a,tags:{wikidata:'Q1'}},{...c,tags:{wikidata:'Q1'}},35));
+const building={...a,poly:[[-.001,-.001],[-.001,.001],[.001,.001],[.001,-.001],[-.001,-.001]]};
+assert(R.same97(building,p(8,'İsimsiz cami',30),30));
+assert(!R.same97(building,c,4));
+assert.deepEqual(R.rank(a,[a,b,c],250,distance).map(o=>o.p.id),[1,3]);
+assert.deepEqual(R.rank(a,[p(4,'Merkez Camii',10),p(5,'Merkez Camii',35)],250,distance).map(o=>o.p.id),[4,5]);
+console.log('duplicates97 OK');
