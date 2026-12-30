@@ -162,7 +162,7 @@
 .attach52 input{max-width:100%;width:100%;font-size:14px}
 @media(min-width:761px) and (max-width:1050px){
  #top .navi{left:47%}#top .navi button{padding:0 9px;font-size:13px;gap:5px}
- #top .navi button:not(.live52) svg,#top .actions .bar{display:none}
+ #top .actions .bar{display:none}
  #top .actions{gap:4px}#top .lang{padding:0 7px}
 }
 @media(min-width:761px) and (max-width:920px){

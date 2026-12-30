@@ -116,12 +116,12 @@ const Location76=(()=>{
   return T('Adres çubuğundaki site ayarlarında Konum’u ve cihazındaki Konum Servisleri’ni kontrol et.','Check Location in the browser’s site settings and Location Services on your device.')
  }
  function help101(e){
-  if(![1,2,3,4,5].includes(e?.code))return toast(error(e),6000);
+  if(![1,2,3,4,5].includes(e?.code))e={code:2};
   clearTimeout(toastTimer);$('#toast').style.display='none';
   modal='location101';dlg.classList.remove('review');
   dlg.innerHTML='<div class="help101"><h2>'+T('Konum alınamadı','Location unavailable')+'</h2><p>'+error(e)+'</p>'+(e.code===1?'<p>'+guidance101()+'</p>':'')+UX120.link()+
    el('retryGPS101',T('Konumumu tekrar iste','Request location again'),'primary')+
-   el('close',T('Haritaya dön','Back to map'),'secondary')+'</div>';
+   el('v33:find52',T('Yer adıyla ara','Search by place name'),'secondary')+el('close',T('Haritaya dön','Back to map'),'secondary')+'</div>';
   dlg.showModal()
  }
  let point=null,expiry,marker,serial=0,pair;

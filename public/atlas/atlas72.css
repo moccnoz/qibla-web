@@ -793,3 +793,40 @@ dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-h
 #card .dir133 a,#card .guess133 a{color:inherit;text-decoration:underline}
 #card .geo5:has(.dir133) .pair67{display:flex;margin-block:4px}
 #card .geo5:has(.dir133) .pair67 button{min-height:44px;width:100%;justify-content:center}
+
+/* V135 Keep the controls visible when labels collapse. */
+@media(min-width:761px) and (max-width:1120px){
+ #top .navi button:not(.live52):not(.nearBtn97){width:44px;padding:0;justify-content:center}
+ #top .navi button svg{display:block;flex:none}
+ #top .navi button:is(.live52,.nearBtn97){padding-inline:10px}
+}
+#dialog:has(.guideBody52){max-height:calc(100dvh - 16px);width:min(500px,calc(100vw - 16px));max-width:calc(100vw - 16px);padding:0;overflow:auto}
+#dialog .guideBody52{padding:14px 18px;width:100%;max-height:none}
+.guideBody52>.row:first-child{margin:0 0 6px;min-height:44px}
+#dialog .guideBody52 h2{font-size:20px;margin:0}
+.guideBody52 .step52{padding:9px 0;gap:10px;align-items:center}
+.guideBody52 .step52 i{padding:7px;border-radius:10px}
+.guideBody52 .step52 b{font-size:15px;line-height:1.2}
+#dialog .guideBody52 .step52 p{font-size:14px;line-height:1.32;margin:2px 0 0}
+.links135{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+#dialog .links135 .act33{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px;margin:0;font-size:13px;min-height:44px;line-height:1.2;white-space:normal;border-radius:12px}
+.guideBody52 .creator70{margin-top:10px;padding:8px 0;gap:8px}
+.guideBody52 .creator70 div{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.guideBody52 .creator70 small{font-size:13px}
+.guideBody52 .creator70 img{width:26px;height:26px}
+#dialog .guideBody52 a.roots134{padding:10px 12px;gap:4px;margin:0}
+.guideBody52 .roots134 strong{font-size:17px}
+.guideBody52 .roots134 span{font-size:13px;line-height:1.3}
+@media(max-height:670px),(max-width:370px){
+ #dialog .guideBody52{padding:8px 12px}
+ .guideBody52 .step52{padding:5px 0}
+ #dialog .guideBody52 .step52 p{font-size:13px}
+ .guideBody52 .roots134 span,.links135 svg{display:none}
+ .guideBody52 .creator70{margin-top:6px;padding:5px 0}
+ #dialog .guideBody52 a.roots134{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+ .guideBody52 .roots134 b{margin:0;padding:0 9px;font-size:13px}
+}
+#dialog .guideBody52>.row:first-child button{margin-right:0}
+.guideBody52 .links135 .act33 span{min-width:0}
+.guideBody52 .links135 .act33 small{display:block;color:var(--soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#dialog .guideBody52{animation:none}
