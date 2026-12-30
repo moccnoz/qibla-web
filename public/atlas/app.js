@@ -58,9 +58,12 @@ function topUI(){
  if(guide79){guide79.textContent=T('Cami rehberi','Mosque guide');guide79.href=Locale52.guidePath()}
  document.body.classList.toggle('dark',dark);
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
- $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
+ $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" enterkeyhint="search" aria-controls="results" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
  const nav=$('#top .navi');
  nav.insertAdjacentHTML('afterbegin',el('feature:nearest67',ic('route67',19)+'<span>'+T('Yakınımda','Nearby')+'</span>','nearBtn97',Routes67.nearest()));
+ let end=$('#end98');
+ if(!end){end=document.createElement('button');end.id='end98';end.onclick=hideMenus;results.after(end)}
+ end.textContent=T('Kapat','Close');
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
  $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('locate87','center',T('Konumumu kullan','My location'),'floater loc locate87',22);
  legendUI()
@@ -350,6 +353,16 @@ map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getB
 const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+'</small></span>','searchrow')};
 let cursor=-1,hits=[];
+function fit98(){
+ if(results.hidden)return;
+ const v=window.visualViewport;
+ const bottom=v?v.offsetTop+v.height:innerHeight;
+ const available=Math.min(innerHeight,bottom)-results.getBoundingClientRect().top-14;
+ results.style.setProperty('--room98',Math.max(64,Math.floor(available))+'px')
+}
+window.visualViewport?.addEventListener('resize',fit98);
+window.visualViewport?.addEventListener('scroll',fit98);
+new MutationObserver(fit98).observe(results,{attributes:true,attributeFilter:['hidden']});
 function showResults(){
  near6=null;roam28.cancel();
  $('#area6').hidden=true;box.hidden=true;menu='';cursor=-1;let q=norm($('#query').value.trim());

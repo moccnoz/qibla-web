@@ -465,3 +465,15 @@ body:not(.noCard) .fix76 span{display:none}
  .filters97{gap:4px;padding:5px 2px}
  .filters97 button{font-size:12px;padding:6px;flex:1 0 auto;min-height:44px}
 }
+
+@media(max-width:700px){
+ main #searchbar:has(#results:not([hidden])){width:auto;right:var(--gutter);z-index:15}
+ #searchbar #query{font-size:16px}
+ #searchbar #results{max-height:var(--room98,55dvh);overscroll-behavior:contain;scroll-padding-block:6px 54px}
+ #searchbar #results .wide5{position:static}
+ #searchbar #results button{min-height:44px}
+ #searchbar:has(#results:not([hidden])) #searchbox{padding-inline:12px 54px;gap:7px}
+ #searchbar #end98{display:flex;position:absolute;inset-inline-end:2px;top:1px;min-width:48px;height:44px;background:var(--light);border-radius:12px;font-size:13px}
+ main:has(#results:not([hidden])) #card{visibility:hidden;pointer-events:none}
+}
+#searchbar #results[hidden]~#end98,#end98{display:none}
