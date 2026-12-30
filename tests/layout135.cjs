@@ -5,7 +5,10 @@ const {setup,inspect}=require('./mobile96.cjs'),{chromium,webkit}=require('playw
  if(process.env.LIVE)await p.route('https://qible.app/**',r=>r.continue());
  p.setDefaultTimeout(8000);
  const url='https://qible.app/tr/camilerin-kiblesi-dogru-mu/';
- await p.goto(url);
+ if(process.env.MOCK_GEO)await p.addInitScript(()=>{
+ Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:ok=>ok({coords:{latitude:41.0086,longitude:28.9802,accuracy:12},timestamp:Date.now()})}})
+});
+await p.goto(url);
  assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'),url);
  assert.equal(JSON.parse(await p.locator('script[type="application/ld+json"]').textContent()).url,url);
  for(const width of [320,390,820]){
@@ -35,7 +38,7 @@ const {setup,inspect}=require('./mobile96.cjs'),{chromium,webkit}=require('playw
  await p.locator('.live52').first().click();
  await p.waitForFunction(()=>nav7?.gps&&Math.abs(nav7.point.q-151.6)<0.2);
  console.log(d.name(),'map + compass OK');
- await p.evaluate(()=>{dlg.close();Location76.clear();Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:(_,err)=>err({code:2})})});
+ await p.evaluate(()=>{dlg.close();Location76.clear();Object.defineProperty(navigator.geolocation,'watchPosition',{value:undefined});Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:(_,err)=>err({code:2})})});
  await p.locator('.locate87').click();
  await p.locator('.help101 [data-a="v33:find52"]').click();
  await p.waitForFunction(()=>!dlg.open&&document.activeElement.id==='query');

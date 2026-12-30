@@ -150,7 +150,7 @@ function facts(original){
  const provincial=localFacts103(original,record);
  const revisions=[...new Set([historical80?.id,info81?.id].filter(Boolean))];
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
- const state=Selected67.state(original),t=p.tags,w=p.wiki,dates=time7(p);
+ const state=Selected67.state(original),t={...UX120.tags(original),...p.tags},w=p.wiki,dates=time7(p);
  const combine=(...values)=>[...new Set(values.filter(Boolean).flatMap(v=>String(v).split(' / ')))].join(' / ');
  const year=combine(dates.label,w.year,t.construction_date),opening=combine(dates.open,w.open,t.opening_date);
  const yr=year7(year),c=yr?Math.ceil(yr/100):null;
@@ -408,10 +408,14 @@ function showDetail(n=0){
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
  dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
- <div class="rev-main">${n===0?'<div id="outside101"></div>':n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
+ <div class="rev-main">${n===0?'<div id="outside101"></div>'+Plus200.detail(p):n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(n===0||n===1)refresh101(p);
- if(n===1)Enrich121.hydrate(p);
+ if(n===1){
+  Enrich121.hydrate(p);
+  const node=dlg.querySelector('.factsBody121');
+  UX120.load().then(ok=>{if(ok&&node?.isConnected&&p===selectedPlace())node.innerHTML=facts(p)})
+ }
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
  if(n===1&&Selected67.state(p)?.auto&&!Selected67.state(p)?.pending)wikiRead(Selected67.view(p));
  if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}

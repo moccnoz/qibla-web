@@ -901,3 +901,29 @@ body:has(#geo141:not([hidden])).noCard #toast{bottom:calc(158px + env(safe-area-
 @media(max-width:390px){#geo141 button{padding:0 7px}#geo141{font-size:12px}#geo141 span{padding:0 4px}}
 @media(max-height:530px) and (orientation:landscape){#geo141{bottom:18px}}
 #toast [data-a=pick141]{pointer-events:auto;display:flex;margin:6px auto 0;min-height:40px;padding:0 14px;border-radius:10px}
+
+/* V200. Keep labels readable at narrow widths and with text zoom. */
+.plus200{display:grid;min-width:0;gap:10px;margin:12px 0;color:var(--ink);text-align:start;font-size:14px;line-height:1.4}
+.plus200 :is(button,input,select,a){min-width:0;max-width:100%;color:inherit;font:inherit;overflow-wrap:anywhere;white-space:normal}
+.plus200 :is(button,input,select){background:var(--light);border:1px solid var(--line);padding:8px 10px;min-height:44px;border-radius:12px;font-weight:550;width:100%}
+.plus200 button.blue200{background:#284acb;color:white}
+.plus200 button:disabled{opacity:.6}
+.plus200 a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.plus200 :is(small,p){font-size:13px;line-height:1.42;color:var(--soft);margin:0;overflow-wrap:anywhere}
+.plus200 :is(.tiles200,.inputs200,.angles200,.times200){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.plus200 .tiles200 button{display:flex;gap:7px;justify-content:center;align-items:center}
+.plus200 .tiles200 svg{flex:none}
+.plus200 :is(.times200,.angles200){grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
+.plus200 :is(.times200,.angles200)>div{background:var(--wash67);border-radius:12px;padding:9px;overflow-wrap:anywhere}
+.plus200 strong{display:block;font-size:clamp(15px,3vw,20px);font-variant-numeric:tabular-nums}
+.plus200 label{display:grid;min-width:0;font-size:13px;gap:4px}
+.plus200 .list200 button{display:flex;align-items:center;justify-content:space-between;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;gap:6px}
+.plus200 .list200 small{flex:none;max-width:46%}
+#journal200,.lens200{height:clamp(180px,38dvh,360px);border-radius:15px;overflow:hidden;position:relative}
+.lens200{background:#101725}
+.lens200 video{width:100%;height:100%;object-fit:cover}
+.lens200 b{position:absolute;top:50%;left:50%;font-size:82px;color:white;text-shadow:0 0 14px #001845;background:#234ac8bd;border-radius:50%;width:114px;text-align:center}
+.plus200 button:focus-visible,.plus200 a:focus-visible{outline:3px solid var(--nav67);outline-offset:1px}
+@media(max-width:480px){.plus200 :is(input,select){font-size:16px}.plus200 .tiles200 button{font-size:13px;padding:7px}.plus200 .angles200>div{padding:7px}}
+@media(max-width:370px){.plus200 :is(.inputs200,.tiles200){grid-template-columns:1fr}}
+@media(hover:hover){.plus200 button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--nav67)}}

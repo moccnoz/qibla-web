@@ -6,6 +6,9 @@ const p=await setup(b);p.setDefaultTimeout(8000);
 p.on('pageerror',e=>console.log(e.message));
 await p.context().grantPermissions(['geolocation'],{origin:'https://qible.app'});
 await p.context().setGeolocation({latitude:41.0086,longitude:28.9802,accuracy:12});
+if(process.env.MOCK_GEO)await p.addInitScript(()=>{
+ Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:ok=>ok({coords:{latitude:41.0086,longitude:28.9802,accuracy:12},timestamp:Date.now()})}})
+});
 await p.goto('https://qible.app/tr/');await p.waitForTimeout(1100);
 const shot=async name=>{await p.waitForTimeout(480);console.log(name,await p.evaluate(inspect));if(process.env.V)await p.screenshot({path:'../'+process.env.V+name+'.png'})};
 for(const [width,height] of [[820,1180],[1180,820],[390,844],[320,568]]){

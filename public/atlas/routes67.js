@@ -53,7 +53,14 @@ const Routes67=(()=>{
   const enclosed=inside(a,b.poly)||inside(b,a.poly);
   if(left.length&&right.length){
    const x=left.find(n=>right.includes(n));
-   if(!x)return false;
+   if(!x){
+    // Turkish registry prefixes and hyphen variants. Require the same district
+    // and a named footprint or registry record. Never join two buildings.
+    if(meters>100||a.cc!=='TR'||b.cc!=='TR'||!a.d||a.d!==b.d||
+      ![a.type,b.type].includes('eren')||a.poly&&b.poly)return false;
+    const bare=n=>n.replace(/^t c .{1,42}? muftulugu /,'').replace(/\s+/g,'');
+    return left.some(l=>bare(l).length>=10&&right.some(r=>bare(l)===bare(r)))
+   }
    if(a.poly&&b.poly&&!enclosed&&meters>5)return false;
    return enclosed||meters<=(/^(merkez|ulu|yeni|central|grand)$/.test(x)?12:45)
   }

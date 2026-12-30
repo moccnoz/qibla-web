@@ -1,0 +1,230 @@
+// Session-only map anchors. Only explicit visits are persisted.
+const Plus200=(()=>{
+ const btn=(id,name,cls='')=>'<button type="button" class="'+cls+'" data-plus="'+id+'">'+name+'</button>';
+ const wrap=s=>'<section class="plus200">'+s+'</section>';
+ const panel=(name,s)=>Center33.panel(name,wrap(s)).querySelector('.plus200');
+ const names=()=>[T('Namaz vakitleri','Prayer times'),T('Kamera ile kıble','Camera qibla'),T('Yol üzerindeki camiler','Mosques along a route'),T('Ziyaret haritam','Visit map')];
+ const title=()=>T('Günlük araçlar','Daily tools');
+ const control=()=>'<button class="line87" data-plus="home">'+ic('compass',21)+'<span>'+title()+'<small>'+T('Vakitler, kamera, rota ve ziyaretler','Prayer times, camera, route and visits')+'</small></span></button>';
+ const center=()=>({lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180});
+ const source=()=>Location76.get()||center();
+ const sourceName=()=>Location76.get()?.manual?Location76.manualName():Location76.get()?Location76.here():T('Harita merkezi','Map center');
+ const back=()=>btn('home','← '+title());
+ const identify=p=>p.type+':'+p.id;
+ const visits=()=>{try{const v=JSON.parse(localStorage.getItem('visits200'));return Array.isArray(v)?v.filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&typeof p.name==='string'):[]}catch{return []}};
+ const currentVisit=p=>visits().some(x=>identify(x)===identify(p));
+ function home(){
+  Tools87.leave();
+  panel(title(),'<p>'+T('Başlangıç','Starting point')+' · '+sourceName()+'</p><div class="tiles200">'+names().map((n,i)=>btn(['times','camera','route','visits'][i],ic(['world','compass','route67','bookmark'][i],18)+n)).join('')+'</div>'+
+   '<a href="/yon/?lang='+(english?'en':'tr')+'">'+T('Evde kıble · Gölge ve çevrimdışı hesap','Home qibla · Shadow and offline calculation')+' ↗</a>'+
+   '<a href="/tr/camiler/" lang="tr">Cami rehberi ↗</a>'+btn('pick',T('Haritadan başlangıç seç','Pick a starting point'))+btn('gps',T('Konumumu kullan','Use my location'),'blue200'))
+ }
+ let library;
+ async function times(){
+  const p=source(),isTR=p.lat>=35.8&&p.lat<=42.2&&p.lng>=25.5&&p.lng<=45;
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  const host=panel(names()[0],'<p>'+sourceName()+' · '+T('Hesaplanan yaklaşık vakitler','Calculated estimates')+'</p><div class="inputs200"><label>'+T('Gün','Day')+'<input type="date" id="day200"></label><label>'+T('Saat dilimi','Time zone')+'<select id="zone200">'+[...new Set([zone,'Europe/Istanbul','UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])].map(z=>'<option>'+esc(z)+'</option>').join('')+'</select></label><label>'+T('Yöntem','Method')+'<select id="method200"><option value="MuslimWorldLeague">MWL</option><option value="Turkey">'+T('Türkiye · yaklaşık','Turkey · estimate')+'</option><option value="Egyptian">Egyptian</option><option value="NorthAmerica">ISNA</option><option value="Karachi">Karachi</option><option value="UmmAlQura">Umm al-Qura</option></select></label><label>'+T('İkindi','Asr')+'<select id="asr200"><option value="Shafi">'+T('Standart','Standard')+'</option><option value="Hanafi">'+T('Hanefî','Hanafi')+'</option></select></label></div><div role="status" class="times200"></div><small>'+T('Yerel takvimle karşılaştır. Türkiye yöntemi resmî Diyanet takvimi değildir.','Check against your local timetable. The Turkey method approximates the official calendar.')+' · <a href="/yon/adhan-LICENSE.txt">Adhan 4.4.3</a></small>'+back());
+  const [day,tz,method,asr]=host.querySelectorAll('input,select'),output=host.querySelector('.times200');
+  if(isTR){tz.value='Europe/Istanbul';method.value='Turkey'}
+  const dateOf=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz.value,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  day.value=dateOf(new Date());
+  output.textContent=T('Hesaplanıyor…','Calculating…');
+  try{
+   await (library??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/yon/adhan.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}))
+  }catch{library=null;output.textContent=T('Hesaplama yüklenemedi.','Calculation unavailable.');return}
+  function draw(){
+   if(!day.value){output.textContent=T('Tarih seç.','Select a date.');return}
+   const [y,m,d]=day.value.split('-').map(Number),params=adhan.CalculationMethod[method.value]();
+   params.madhab=adhan.Madhab[asr.value];
+   const values=new adhan.PrayerTimes(new adhan.Coordinates(p.lat,p.lng),new Date(y,m-1,d,12),params);
+   const time=new Intl.DateTimeFormat(english?'en-GB':'tr-TR',{timeZone:tz.value,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+   const labels=english?['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha']:['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'];
+   output.innerHTML=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map((k,i)=>{
+    const v=values[k],valid=Number.isFinite(+v),suffix=valid&&dateOf(v)!==day.value?' ('+dateOf(v)+')':'';
+    return '<div>'+labels[i]+'<strong>'+(valid?time.format(v)+suffix:'—')+'</strong></div>'
+   }).join('')
+  }
+  host.onchange=draw;draw()
+ }
+ let shutdown=()=>{};
+ async function camera(){
+  const p={...source()};calc(p);
+  const host=panel(names()[1],'<p>'+sourceName()+' · '+format(p.q)+'</p><div class="lens200"><video playsinline muted autoplay></video><b>↑</b></div><p role="status">'+T('Kamera ve yön sensörü bekleniyor…','Waiting for camera and heading…')+'</p><small>'+T('Telefonu dikey ve dik tut. Manyetik parazit yönü etkileyebilir. Görüntü kaydedilmez.','Hold upright in portrait. Magnetic interference can affect heading. Video is not recorded.')+'</small>'+btn('home',T('Kapat','Close')));
+  const video=host.querySelector('video'),arrow=host.querySelector('b'),status=host.querySelector('[role=status]');
+  let stream,ended=false,timeout,absolute=false;
+  arrow.hidden=true;
+  function sample(e){
+   if(ended||!host.isConnected)return;
+   if(e.type==='deviceorientationabsolute')absolute=true;
+   const apple=Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0;
+   if(!apple&&(!e.absolute||absolute&&e.type!=='deviceorientationabsolute'||!Number.isFinite(e.alpha)))return;
+   clearTimeout(timeout);
+   if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||(screen.orientation?.angle??window.orientation??0)!==0||Math.abs(e.gamma)>25||e.beta<50||e.beta>125||e.webkitCompassAccuracy<0||e.webkitCompassAccuracy>25){
+    arrow.hidden=true;status.textContent=T('Telefonu dik tut ve pusulayı kalibre et.','Hold upright and calibrate your compass.');return
+   }
+   const delta=Optics.diff(p.q,apple?e.webkitCompassHeading:-e.alpha);
+   arrow.hidden=false;arrow.style.transform='translate(-50%,-50%) rotate('+delta+'deg)';
+   status.textContent=Math.abs(delta)<4?T('Kıble yönündesin','Aligned'):format(Math.abs(delta))+' '+(delta>0?T('sağa dön','turn right'):T('sola dön','turn left'))
+  }
+  const observer=new MutationObserver(()=>{if(!host.isConnected)stop()});
+  observer.observe(dlg,{childList:true});
+  const stop=shutdown=()=>{
+   observer.disconnect();
+   ended=true;clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop());video.srcObject=null;arrow.hidden=true;
+   for(const k of ['deviceorientation','deviceorientationabsolute'])window.removeEventListener(k,sample);
+   shutdown=()=>{}
+  };
+  try{
+   const sensor=window.DeviceOrientationEvent;
+   if(!sensor||!navigator.mediaDevices?.getUserMedia)throw Error();
+   if(sensor.requestPermission&&await sensor.requestPermission()!=='granted')throw Error();
+   if(ended)return;
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+   if(ended||!host.isConnected||document.hidden){stop();return}
+   video.srcObject=stream;await video.play();if(ended)return;
+   for(const k of ['deviceorientation','deviceorientationabsolute'])window.addEventListener(k,sample);
+   timeout=setTimeout(()=>{stop();status.textContent=T('Mutlak yön alınamadı. Haritayı kullan.','No absolute heading. Use the map.')},9000)
+  }catch{stop();status.textContent=T('Kamera veya pusula kullanılamıyor. Haritayı kullan.','Camera or compass unavailable. Use the map.')}
+ }
+ const cleanup=()=>shutdown();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.querySelector('.lens200 video')){
+ cleanup();document.querySelector('.lens200').nextElementSibling.textContent=T('Kamera durdu. Geri dönüp yeniden aç.','Camera stopped. Go back and reopen.')
+ }});
+ window.addEventListener('pagehide',cleanup);
+ function visit(p){
+  const list=visits(),exists=currentVisit(p);
+  const row={type:p.type,id:p.id,lat:p.lat,lng:p.lng,name:Locale52.label(p),date:new Date().toISOString()};
+  try{localStorage.setItem('visits200',JSON.stringify(exists?list.filter(o=>identify(o)!==identify(p)):[row,...list]))}
+  catch{toast(T('Kayıt yapılamadı','Storage unavailable'));return}
+  showDetail(section)
+ }
+ function go(p){
+  dlg.close();
+  if(p.j!=null)return Turkey20.pick(p.j);
+  const i=add5({...p,n:p.name||p.n});if(i>=0)moveTo(i)
+ }
+ function journal(){
+  const list=visits();
+  const host=panel(names()[3],'<p>'+list.length+' · '+T('Liste bu tarayıcıda saklanır. Harita altlığı OpenStreetMap üzerinden yüklenir. Cami detayından ekle veya kaldır.','Visits are stored in this browser. Tiles load from OpenStreetMap. Add or remove in mosque details.')+'</p>'+(list.length?'<div id="journal200"></div>':'')+'<div class="list200">'+list.map((p,i)=>btn('item',esc(p.name)+'<small>'+new Date(p.date).toLocaleDateString()+'</small>')).join('')+'</div>'+back());
+  if(!list.length)return;
+  host.querySelectorAll('[data-plus=item]').forEach((b,i)=>b.onclick=()=>go(list[i]));
+  const box=host.querySelector('#journal200');
+  const plot=()=>{
+   if(!box.isConnected||!window.L)return;
+   const view=L.map(box,{attributionControl:false}).fitBounds(list.map(p=>[p.lat,p.lng]),{maxZoom:14,padding:[20,20]});
+   L.control.attribution({prefix:false}).addTo(view);
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(view);
+   for(const p of list)L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',fillColor:'#284acb',fillOpacity:1,weight:2}).addTo(view).on('click',()=>go(p));
+   shutdown=()=>{view.remove();shutdown=()=>{}}
+  };
+  if(window.L)plot();else{
+   const style=document.createElement('link');style.rel='stylesheet';style.href='/atlas/vendor/leaflet/leaflet.css';document.head.append(style);
+   const js=document.createElement('script');js.src='/atlas/vendor/leaflet/leaflet.js';js.onload=plot;document.head.append(js)
+  }
+ }
+ let line=[];
+ function route(){
+  if(!line.length)line=[{...source(),label:sourceName()}];
+  const host=panel(names()[2],'<p>'+T('Haritayı bir sonraki durağa kaydırıp ekle. Her iki nokta arasındaki düz hattın çevresi taranır. Yol veya sürüş süresi hesaplanmaz.','Pan to each stop and add it. Searches straight segments, without road or driving-time estimates.')+'</p><div class="list200">'+line.map((o,i)=>btn('remove',esc((i+1)+'. '+o.label)+'<small>'+T('Kaldır','Remove')+'</small>')).join('')+'</div><div class="tiles200">'+btn('pan',T('Haritaya dön','Pan map'))+btn('add',T('Merkezi ekle','Add center'))+(cardOpen?btn('target',T('Seçili camiyi ekle','Add mosque')):'')+btn('reset',T('Sıfırla','Reset'))+'</div><label>'+T('Hatta uzaklık','Distance to line')+'<select><option value="500">500 m</option><option value="1500" selected>1,5 km</option><option value="3000">3 km</option></select></label>'+btn('run',T('Hat boyunca ara','Find along route'),'blue200')+'<div role="status"></div><div class="list200" id="along200"></div>'+back());
+  const report=host.querySelector('[role=status]'),out=host.querySelector('#along200');
+  host.querySelectorAll('[data-plus=remove]').forEach((b,i)=>b.onclick=()=>{line.splice(i,1);line=line.filter((p,j,a)=>!j||metric6(a[j-1],p).m>=20);route()});
+  host.querySelector('[data-plus=pan]').onclick=()=>dlg.close();
+  host.querySelector('[data-plus=reset]').onclick=()=>{line=[];route()};
+  for(const k of ['add','target']){
+   const b=host.querySelector('[data-plus='+k+']');if(!b)continue;
+   b.onclick=()=>{
+    const p=k==='target'?selectedPlace():center();
+    if(metric6(line.at(-1),p).m<20||line.length>=12){report.textContent=T('Farklı bir nokta seç. En fazla 12 durak.','Choose a different point. Maximum 12 stops.');return}
+    line.push({lat:p.lat,lng:p.lng,label:k==='target'?Locale52.label(p):T('Harita noktası','Map point')+' · '+p.lat.toFixed(3)+', '+p.lng.toFixed(3)});route()
+   }
+  }
+  const run=host.querySelector('[data-plus=run]');
+  run.disabled=line.length<2;
+  run.onclick=async()=>{
+   run.disabled=true;out.replaceChildren();report.textContent=T('Taranıyor…','Scanning…');
+   try{
+    const radius=+host.querySelector('select').value,all=new Map();
+    const tr=await Turkey20.start();if(!host.isConnected)return;
+    const pts=line.slice();let total=0;
+    for(let i=1;i<pts.length;i++){
+     const a=pts[i-1],b=pts[i],len=metric6(a,b).m;
+     if(total+len>2000000||Math.abs(a.lng-b.lng)>180||Math.max(Math.abs(a.lat),Math.abs(b.lat))>80)throw Error('range');
+     const count=Math.ceil(len/3000),pool=[];
+     for(let j=0;j<=count;j++){
+      const p={lat:a.lat+(b.lat-a.lat)*j/count,lng:a.lng+(b.lng-a.lng)*j/count};
+      Turkey20.near(p,radius+1800,pool);
+      if(j%40===39)await new Promise(resolve=>setTimeout(resolve,0));
+      if(!host.isConnected)return
+     }
+     const scale=111195*Math.cos((a.lat+b.lat)*rad/2),dx=(b.lng-a.lng)*scale,dy=(b.lat-a.lat)*111195;
+     function consider(p){
+      if(!Routes67.available(p)||!Locale52.name102(p))return;
+      const x=(p.lng-a.lng)*scale,y=(p.lat-a.lat)*111195,t=Math.max(0,Math.min(1,(dx*x+dy*y)/(dx*dx+dy*dy)));
+      const m=Math.hypot(x-dx*t,y-dy*t),k=identify(p);
+      if(m<=radius&&(!all.has(k)||all.get(k).m>m))all.set(k,{p,m,along:total+t*len})
+     }
+     pool.forEach(o=>consider(o.p));places.forEach(consider);total+=len
+    }
+    const found=[];
+    for(const row of [...all.values()].sort((a,b)=>a.m-b.m)){
+     if(!found.some(v=>Routes67.same97(v.p,row.p,metric6(v.p,row.p).m)))found.push(row);
+     if(found.length===60)break
+    }
+    found.sort((a,b)=>a.along-b.along);
+    report.textContent=found.length+T(' sonuç · Hatta en yakın 60 kayıt. Türkiye envanteri ve yüklenmiş dünya kayıtları.',' results · Up to 60 closest. Turkish inventory and loaded world records.')+(tr?'':T(' Türkiye kısmen yüklendi.',' Partial Turkish data.'));
+    for(const {p,m,along} of found){
+     const b=document.createElement('button');b.innerHTML='<span>'+esc(Locale52.label(p))+'</span><small>'+range6(along)+' · '+T('hatta ','offset ')+range6(m)+'</small>';
+     b.onclick=()=>go({...p,j:Turkey20.number(p)});out.append(b)
+    }
+   }catch(e){report.textContent=e?.message!=='range'?T('Tarama tamamlanamadı. Yeniden dene.','Scan failed. Please retry.'):T('Daha kısa bir rota seç. En fazla 2.000 km.','Choose a shorter route, up to 2,000 km.')}
+   finally{run.disabled=false}
+  }
+ }
+ function detail(p){
+  const r=resultFor(p),key=p.type[0]+p.id,extra=Turkey20.update142?.(key);
+  const a=baseBearing(p),usable=Number.isFinite(r.axis)&&!['unknown','conflict','empty'].includes(r.kind);
+  const cell=(name,val)=>'<div>'+name+'<strong>'+val+'</strong></div>';
+  return wrap('<div class="angles200">'+cell(qLabel(),format(p.q))+cell(bLabel(),a==null?'—':format(a))+cell(T('Saf yönü','Prayer rows'),usable?format(r.axis):'—')+'</div>'+
+    '<small>'+ (usable?T('Saf kanıt puanı','Row evidence score')+' · '+r.score+'/100 · '+T('Kıble farkı','Qibla gap')+' '+format(r.gap):T('Saf yönü için yeterli bağımsız ölçüm yok. Bina farkı tek başına saf yönünü göstermez.','Insufficient independent row readings. A building axis alone does not establish prayer direction.'))+'</small>'+
+    (extra?.way?'<a href="https://www.openstreetmap.org/way/'+extra.way.slice(1)+'" target="_blank" rel="noopener">'+T('Eksen tahmini · OSM bina izi','Axis estimate · OSM footprint')+' ↗</a>':'')+
+    (extra?.peer?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
+    '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[2])+'</div>')
+ }
+ document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-plus]')?.dataset.plus;
+  const f={home,times,camera,route,visits:journal,visit:()=>visit(selectedPlace()),pick:()=>Location76.pick(),gps:()=>{dlg.close();Location76.mapRequest()}};
+  if(Object.hasOwn(f,k)){
+   if(['times','route','visits','camera'].includes(k))metric80('daily_tool_open',{tool:k});
+   cleanup();f[k]()
+  }
+ });
+ document.addEventListener('DOMContentLoaded',()=>{dlg.addEventListener('close',cleanup)});
+ async function batch(photos,current){
+  const frames=[],status=document.querySelector('#lab-status');
+  if(!status)return;
+  let failed=0;
+  for(const o of photos){
+   if(!current()||!status.isConnected)return;
+   let worker,timer;
+   try{
+    const im=new Image();im.src=o.img;await im.decode();
+    if(!current())return;
+    const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,480/Math.max(w,h));
+    const cv=document.createElement('canvas'),width=cv.width=Math.max(1,Math.round(w*s)),height=cv.height=Math.max(1,Math.round(h*s)),ctx=cv.getContext('2d');
+    ctx.drawImage(im,0,0,width,height);
+    const pixels=ctx.getImageData(0,0,width,height).data,signature=Multi77.signature(pixels,width,height);
+    if(signature&&frames.some(a=>a.signature&&Multi77.samePhoto(signature,a.signature)))continue;
+    worker=new Worker('/atlas/worker14.js?v=84');
+    const pred=await new Promise((ok,no)=>{
+     timer=setTimeout(no,10000);worker.onmessage=e=>ok(e.data);worker.onerror=no;
+     worker.postMessage({width,height,pixels},[pixels.buffer])
+    });
+    frames.push({...Multi77.inspect(pred,w,h,o.f),signature,o})
+   }catch{failed++}finally{clearTimeout(timer);worker?.terminate()}
+  }
+  if(current()&&status.isConnected)status.textContent=frames.length+T(' ayrı kare · Saf çizgisi adayı olan kare ',' distinct views · Views with row cues ')+frames.filter(a=>a.rows.length).length+
+   T(' · Mihrap adayı olan kare ',' · Views with niche cues ')+frames.filter(a=>a.x!=null).length+
+   (failed?' · '+failed+T(' okunamadı',' failed'):'')+T('. Mutlak yön için kuzey referansını doğrula.','. Verify north before measuring a bearing.')
+ }
+ return {control,detail,home,batch}
+})();

@@ -79,7 +79,16 @@ function renderLab(){
   if(photo.complete&&photo.naturalWidth)photo.onload();
   $('#marks').onclick=markPoint
  }
- const upload=$('#fromdevice');if(upload)upload.onchange=()=>loadLocal(upload.files[0]);
+ const upload=$('#fromdevice');if(upload)upload.onchange=async()=>{
+  const session=work,files=[...upload.files];
+  if(files.length>6){$('#lab-status').textContent=T('En fazla 6 fotoğraf seç.','Select up to 6 photos.');return}
+  const before=session.photos.length;
+  for(const file of files){
+   if(work!==session||!labNode.open||work.mode!==0)break;
+   await loadLocal(file)
+  }
+  if(files.length>1&&work===session&&session.photos.length>before)await Plus200.batch(session.photos.slice(before),()=>work===session&&labNode.open&&work.mode===0);
+ };
  labNode.querySelectorAll('[data-key]').forEach(i=>i.oninput=()=>{
   work[i.dataset.key]=i.type==='checkbox'?i.checked:i.type==='number'&&i.value!==''?Number(i.value):i.value;
   if(!['confirmed','niche16','date','source','note'].includes(i.dataset.key)){wChange(i.dataset.key);if(i.dataset.key==='side'){renderLab();return}if(i.dataset.key==='f')inspection10.render()}
@@ -107,7 +116,7 @@ function photoView(){
  <div class="source-caption">${o.url?link(o.url,esc(o.by||(o.local?via(o.url):'Commons'))):esc(photoTitle(o))} ${o.license?' · '+(o.link?link(o.link,esc(o.license)):esc(o.license)):''} ${o.date?' · '+esc(o.date):''}${work.sample?' · '+T('Arşiv örneği','Archive sample'):''}</div>
  <div id="vision10" role="status"></div><div id="quickRead"></div><div id="lineTools">${lineTools()}</div>`:`<div class="no-photo">${ic('scan',46)}<h3>${T('Safları gösteren bir kare seç','Select a photo of prayer rows')}</h3><p>${T('Mihrap duvarı, iki dik kenar ve halı şeritleri aynı karede görünmeli.','Look for a front wall, two vertical edges and the carpet rows.')}</p></div>`}
  <div id="strip">${sourceList()}</div><div class="lab-tools">${lb('discover',ic('search',17)+T('Commons’ta tara','Find on Commons'),'subaction')}${lb('upload',ic('photo',17)+T('Fotoğraf seç','Open photo'),'subaction')}</div>
- <input type="file" id="fromdevice" hidden accept="image/png,image/webp,image/jpeg"><div id="lab-status" role="status"></div>
+ <input type="file" id="fromdevice" multiple hidden accept="image/png,image/webp,image/jpeg"><div id="lab-status" role="status"></div>
  <div class="tip">${T('Aday görselleri cami adı, çekim tarihi ve mihrap konumuyla karşılaştır. Yerel fotoğraflar cihazında işlenir.','Verify the mosque, date and mihrab. Local photos stay on your device.')} ${link('https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+encodeURIComponent((p.wiki.en||p.n)+' interior '+loc5(p)),T('Kaynakları aç ↗','Open sources ↗'))}</div>
  ${!work.sample?lb('example',T('Şehzade Camii örneğini incele','Explore Şehzade Mosque example')+ic('next',16),'example'):''}`
 }
@@ -295,6 +304,8 @@ async function loadLocal(file,metadata={}){
  if(file.size>32*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type)){msg.textContent=T('32 MB altında JPEG, PNG veya WebP seç.','Use JPEG, PNG or WebP under 32 MB.');return}
  try{
  const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
+ if(work!==w||!labNode.open)return;
+ if(w.photos.some(o=>o.hash===hash)){$('#lab-status').textContent=T('Bu görsel zaten eklendi.','Photo already added.');return}
  const img=URL.createObjectURL(file);if(work!==w){URL.revokeObjectURL(img);return}
  w.local.push(img);
  const photo=new Image();photo.src=img;await photo.decode();
