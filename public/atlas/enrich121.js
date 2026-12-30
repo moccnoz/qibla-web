@@ -72,6 +72,7 @@ const Enrich121=(()=>{
   if(!slot)return;
   profile(p).then(record=>{
    if(slot.isConnected&&dlg.open&&selectedPlace()===p){
+    if(record?.history&&!Selected67.state(p)?.r?.mismatch){const note=dlg.querySelector('.profile89');if(note)note.hidden=true}
     slot.innerHTML=Selected67.state(p)?.r?.mismatch?'':contextCard(p,record)
    }
   })
