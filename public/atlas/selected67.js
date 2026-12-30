@@ -66,6 +66,11 @@ const Selected67=(()=>{
    crops19[reviewed.img]=reviewed.meta;
    return [{...reviewed,file:'File:'+reviewed.title,facade65:true,candidate69:true}]
   }
+  const indexed=s.image101;
+  if(indexed&&national(s)?.q===indexed.q&&!failed(indexed.img)){
+   crops19[indexed.img]=indexed.meta;
+   return [{...indexed,facade65:true,candidate69:true}]
+  }
   const fallback=(s?.r?.exterior||[]).filter(o=>!failed(o.img)).map(o=>{
    crops19[o.img]=o.meta;return {...o,file:'File:'+o.title,facade65:true}
   });
@@ -181,6 +186,7 @@ const Selected67=(()=>{
   const tip=card.querySelector('.missing66 span');if(tip)tip.textContent=placeholder(s.p);
   const cue=card.querySelector('[data-cue67]');if(cue)cue.innerHTML=cueBadge(s.p);
   if(dlg.open&&modal==='detail'&&section===0){
+   refresh101(s.p);
    const node=dlg.querySelector('#auto92'),html=auto92(s);
    if(node&&node.innerHTML!==html)node.innerHTML=html
   }
@@ -203,7 +209,13 @@ const Selected67=(()=>{
   const local=Promise.allSettled([
    Fast70.load(s.p,showHint).then(showHint),
    Fast70.local91(s.p).then(h=>{if(h&&current(s)){s.local91=h;redraw(s)}}),
-   Fast70.national(s.p).then(h=>{if(h&&current(s)){s.national=h;redraw(s)}})
+   Fast70.national(s.p).then(async h=>{
+    if(!h||!current(s))return;
+    s.national=h;redraw(s);
+    if(!s.auto||!national(s))return;
+    const image=await Fast70.photo101(s.p,h);
+    if(image&&current(s)){s.image101=image;redraw(s)}
+   })
   ]).then(()=>{if(current(s)){s.localPending=false;redraw(s)}});
   if(s.auto){
    if(s.p.unknown&&typeof Footprint66!=='undefined'&&typeof Vector14!=='undefined'){

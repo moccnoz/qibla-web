@@ -102,6 +102,10 @@ const Fast70=(()=>{
   const title=({ko:'개발자',tr:'Geliştiren',de:'Entwicklung',fr:'Développement','zh-Hans':'开发者','zh-Hant':'開發者'})[Locale52.current]||'Developed by';
   return '<a class="creator70" href="https://guzingoksu.com/?utm_source=qible&amp;utm_medium=referral&amp;utm_campaign=koklere_donus&amp;utm_content=about" data-editorial79="about" rel="noopener noreferrer" target="_blank"><img src="qible.svg?v=71" width="34" height="34" alt=""><span><small>'+title+'</small><strong>Güzin Göksu</strong></span><span>Köklere Dönüş</span></a><a class="guideLink79" href="'+(Locale52.guidePath())+'">'+T('İstanbul camileri ve kıble açıları','Istanbul mosque guide')+'</a>'
  }
- return {local91,national,load,valid,directory81,profile81,credit,cover72,cover73,source72}
+ async function photo101(p,record){
+  const o=(await fetchIndex('photos101.json'))[key(p)];
+  return o&&o.q===record.q&&Live67.permitted(dbKey(p),o,'exterior')&&Evidence9.photo(o.img)?o:null
+ }
+ return {photo101,local91,national,load,valid,directory81,profile81,credit,cover72,cover73,source72}
 })();
 if(typeof module==='object')module.exports=Fast70;

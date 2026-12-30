@@ -492,3 +492,14 @@ body:not(.noCard) .fix76 span{display:none}
 .buttons100{margin-top:12px}
 .buttons100 button{flex:1 0 104px;min-height:44px;border-radius:12px;font-size:13px;background:var(--paper);padding:6px}
 .buttons100 button:first-child{background:var(--nav67);color:var(--paper)}
+
+#card .name101{display:block;text-align:start;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;max-width:100%;white-space:inherit;overflow-wrap:anywhere}
+#outside101:not(:empty){margin-bottom:14px}
+#outside101 button[data-a="zoom101"]{width:100%;display:block;position:relative;border-radius:15px;overflow:hidden;background:var(--light);padding:0}
+#outside101 .exterior101 img{width:100%;height:clamp(150px,26dvh,290px);object-fit:contain;display:block}
+#outside101 [aria-expanded=true] img{height:auto}
+.exterior101 span{position:absolute;inset-inline-end:8px;bottom:8px;color:white;background:#111c;padding:5px 9px;border-radius:10px;font-size:12px}
+.exterior101 figcaption{font-size:12px;overflow-wrap:anywhere;line-height:1.4;margin-top:5px}
+.help101{padding:22px;max-width:430px;line-height:1.5;font-size:15px}
+.help101 h2{font-size:21px;margin:0}
+.help101 button{width:100%;margin-top:8px;min-height:46px}

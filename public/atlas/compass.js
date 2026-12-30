@@ -107,7 +107,22 @@ const Location76=(()=>{
  const here=()=>t('Konumum','My location','Mein Standort','Ma position','我的位置','我的位置');
  const show=()=>t('Haritada göster','Show on map','Auf Karte zeigen','Voir sur la carte','在地图上显示','在地圖上顯示');
  const locating=()=>t('Konum aranıyor…','Locating…','Standortsuche…','Localisation…','定位中…','定位中…');
- const error=e=>e?.code===4?T('Konum için sayfayı HTTPS üzerinden ayrı sekmede aç.','Open this page over HTTPS in its own tab.'):e?.code===5?T('Tarayıcı konum hizmeti sunmuyor.','Location services unavailable in this browser.'):e?.code===3?T('Konum zaman aşımına uğradı. Cihaz konumunu açıp tekrar dene.','Location timed out. Enable location and retry.'):e?.code===1?t('Konum izni kapalı. Tarayıcı ayarlarından izin verebilirsin.','Allow location in browser settings.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
+ const error=e=>e?.code===4?T('Konum için sayfayı HTTPS üzerinden ayrı sekmede aç.','Open this page over HTTPS in its own tab.'):e?.code===5?T('Tarayıcı konum hizmeti sunmuyor.','Location services unavailable in this browser.'):e?.code===3?T('Konum zaman aşımına uğradı. Cihaz konumunu açıp tekrar dene.','Location timed out. Enable location and retry.'):e?.code===1?t('Tarayıcı konum erişimini sağlayamadı.','The browser could not provide location access.','Standort im Browser zulassen.','Autorisez la position dans le navigateur.','请在浏览器中允许定位。','請在瀏覽器中允許定位。'):t('Konum alınamadı. Tekrar dene.','Location unavailable. Try again.','Standort nicht verfügbar. Erneut versuchen.','Position indisponible. Réessayez.','无法定位，请重试。','無法定位，請重試。');
+ function guidance101(){
+  const ios=/iP(ad|hone|od)/.test(navigator.userAgent+' '+navigator.platform)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  if(ios)return T('Safari’de sayfa menüsünden Web Sitesi Ayarları → Konum → Sor veya İzin Ver’i seç. Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Safari Web Siteleri seçeneğini de kontrol et.','In Safari’s page menu, open Website Settings → Location → Ask or Allow. Also check Settings → Privacy & Security → Location Services → Safari Websites.');
+  if(/Safari/.test(navigator.userAgent)&&!/Chrom(e|ium)|Android/.test(navigator.userAgent))return T('Safari → Ayarlar → Web Siteleri → Konum bölümünde bu siteyi kontrol et. Sistem Ayarları → Gizlilik ve Güvenlik → Konum Servisleri bölümünde Safari’ye izin ver.','Check Safari → Settings → Websites → Location and System Settings → Privacy & Security → Location Services → Safari.');
+  return T('Adres çubuğundaki site ayarlarında Konum’u ve cihazındaki Konum Servisleri’ni kontrol et.','Check Location in the browser’s site settings and Location Services on your device.')
+ }
+ function help101(e){
+  if(e?.code!==1&&e?.code!==2)return toast(error(e),6000);
+  clearTimeout(toastTimer);$('#toast').style.display='none';
+  modal='location101';dlg.classList.remove('review');
+  dlg.innerHTML='<div class="help101"><h2>'+T('Konum alınamadı','Location unavailable')+'</h2><p>'+error(e)+'</p><p>'+guidance101()+'</p>'+
+   el('retryGPS101',T('Konumumu tekrar iste','Request location again'),'primary')+
+   el('close',T('Haritaya dön','Back to map'),'secondary')+'</div>';
+  dlg.showModal()
+ }
  let point=null,expiry,marker,serial=0,pair;
  function endPair(){
   pair?.node.remove();pair=null
@@ -168,6 +183,18 @@ const Location76=(()=>{
     const fail=e=>{
      if(done||returned)return;
      returned=true;clearTimeout(timer);
+     // A browser can report an access error while its site permission is granted.
+     // Retry once without high accuracy only with an explicit grant.
+     if(id===serial&&precise&&e?.code===1&&navigator.permissions?.query){
+      timer=setTimeout(()=>finish(false,e),1200);
+      Promise.resolve().then(()=>navigator.permissions.query({name:'geolocation'})).then(status=>{
+       if(done)return;
+       clearTimeout(timer);
+       if(id===serial&&status.state==='granted')attempt(false);
+       else finish(false,e)
+      }).catch(()=>finish(false,e));
+      return
+     }
      if(id===serial&&precise&&(e?.code===2||e?.code===3))return attempt(false);
      finish(false,e)
     };
@@ -178,7 +205,7 @@ const Location76=(()=>{
      const time=Math.min(Date.now(),timestamp||Date.now());
      if(!Number.isFinite(time)||Date.now()-time>60000)return fail();
      finish(true,{lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time})
-    },fail,{enableHighAccuracy:precise,timeout:precise?9000:6000,maximumAge:precise?20000:55000})}
+    },fail,{enableHighAccuracy:precise,timeout:precise?9000:6000,maximumAge:precise?0:55000})}
     catch(e){fail(e?.name==='SecurityError'?{code:1}:e)}
    }
    attempt(true)
@@ -194,7 +221,7 @@ const Location76=(()=>{
    const fix=await request();
    if(selected!==at||dlg.open)return;
    save(fix);focus();toast(here()+' · ±'+range6(fix.accuracy))
-  }catch(e){if(e?.message!=='cancelled'&&!dlg.open)toast(error(e),6000)}
+  }catch(e){if(e?.message!=='cancelled'&&!dlg.open&&selected===at)help101(e)}
   finally{if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
  }
  function save(fix){
@@ -239,7 +266,7 @@ const Location76=(()=>{
   manualZoom=Math.max(manualZoom,1.9);zoomChosen69=true;
   cardUI();size();[cx,cy]=xy5(p.lat,p.lng);paint();map.focus({preventScroll:true})
  }
- return {get,request,mapRequest,save,clear,focus,draw,t,here,show,locating,error,fit,both,overlay,endPair,paired:()=>!!pair}
+ return {guidance101,get,request,mapRequest,save,clear,focus,draw,t,here,show,locating,error,fit,both,overlay,endPair,paired:()=>!!pair}
 })();
 function locate7(){
  const v=nav7;if(!v||v.locating)return;

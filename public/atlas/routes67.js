@@ -350,7 +350,7 @@ const Routes67=(()=>{
    }catch(e){
     if(!current())return;
     dest.hidden=!active;if(!start)target(L.get());
-    choices.textContent=start?t('Arama tamamlanamadı. Tekrar dene.','Search failed. Try again.','Suche fehlgeschlagen.','Recherche interrompue.','搜索失败。','搜尋失敗。'):L.error(e)+' '+T('Harita merkezini de kullanabilirsin.','You can also use the map center.')
+    choices.textContent=start?t('Arama tamamlanamadı. Tekrar dene.','Search failed. Try again.','Suche fehlgeschlagen.','Recherche interrompue.','搜索失败。','搜尋失敗。'):L.error(e)+' '+(e?.code===1?L.guidance101()+' ':'')+T('Harita merkezini de kullanabilirsin.','You can also use the map center.')
    }
   };
   buttons[0].onclick=()=>locate(true,true);buttons[1].onclick=()=>locate(false);

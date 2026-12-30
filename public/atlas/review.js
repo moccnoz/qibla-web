@@ -265,7 +265,33 @@ function auto92(s){
   (stats.fits?' · '+stats.groups+' '+T('tarihli çekim grubu','dated capture groups'):'')+'</p><p>'+
   T('Fotoğraftaki çizgiler tek başına kuzeyi göstermez.','Image lines alone cannot establish north.')+'</p></section>'
 }
+function exterior101(p){
+ const items=Selected67.display(p);
+ const current=card.querySelector('img.facade19');
+ const src=current?.dataset.origin67||current?.getAttribute('src');
+ const o=items.find(x=>x.img===src)||items[0];
+ if(!o)return Selected67.photoSource(p)||'';
+ const url=src===o.img&&current.dataset.origin67?current.getAttribute('src'):o.img;
+ const text=o.street68?T('Sokak görüntüsü · aday','Street view · candidate'):o.candidate69?T('Dış cephe adayı','Possible exterior'):T('Dış görünüm','Exterior');
+ return '<figure class="exterior101"><button data-a="zoom101" aria-expanded="false" aria-label="'+T('Fotoğraf boyutunu değiştir','Toggle photo size')+'"><img alt="'+esc(Locale52.label(p))+'" referrerpolicy="no-referrer" src="'+esc(url)+'"><span>'+text+' · ⤢</span></button>'+credits(o)+'</figure>'
+}
+function refresh101(p){
+ const node=dlg.querySelector('#outside101');
+ if(!node||p!==selectedPlace())return;
+ const html=exterior101(p);
+ if(node.dataset.last===html)return;
+ node.dataset.last=html;node.innerHTML=html;
+ const img=node.querySelector('img');
+ if(!img)return;
+ img.onerror=()=>{
+  if(!img.isConnected||p!==selectedPlace())return;
+  const alt=!img.dataset.tried&&Evidence9.alternate75(img.getAttribute('src'));
+  if(alt){img.dataset.tried='1';img.src=alt;return}
+  node.innerHTML=Selected67.photoSource(p)||'';
+ }
+}
 function analysisView(p){
+ if(p.unknown||Live67.secondary(p))return directions92(p)+action('tab:1','building',T('Künyeyi aç','View profile'));
  if(!p.aux&&!Number.isFinite(p.axis))return directions92(p)+labAction()+sourcesView(p);
  if(p.aux)return Turkey20.badge(p)+reviewLink48(p)+drawing(p)+'<p>'+auxMessage()+'</p>'+sourcesView(p);
  return `${Turkey20.badge(p)}${drawing(p)}<div class="planlegend"><span><i></i>${qLabel()}</span><span style="color:${statusColor(p)}"><i></i>${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</span></div>
@@ -339,12 +365,13 @@ function traceInput(e){
  $('[data-a=acceptdraw]').disabled=guidePoints.length!==2
 }
 function showDetail(n=0){
- const p=selectedPlace(),simple=Live67.secondary(p);if(simple)n=1;section=n;modal='detail';hideMenus();
+ const p=selectedPlace(),simple=Live67.secondary(p)||p.unknown;if(simple&&n>1)n=1;section=n;modal='detail';hideMenus();
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
- dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i!==1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
- <div class="rev-main">${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
+ dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
+ <div class="rev-main">${n===0?'<div id="outside101"></div>':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ if(n===0)refresh101(p);
  if(typeof Auto56!=='undefined')Auto56.detail(p,dlg.querySelector('[data-auto56]'));
  if(n===1&&Selected67.state(p)?.auto&&!Selected67.state(p)?.pending)wikiRead(Selected67.view(p));
  if(n===4){renderThree(p);$('#yaw').oninput=$('#pitch').oninput=()=>renderThree(p)}
