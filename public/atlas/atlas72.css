@@ -671,3 +671,38 @@ dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-h
 .edit120 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.45;margin:0;padding:12px;border-radius:12px;background:var(--wash67)}
 .edit120 output:empty,.edit120 .review127[hidden]{display:none}
 @media(max-width:370px){.edit120 form{padding:0 14px 16px;gap:9px}}
+
+/* V128 Readable, touch-sized building references and profile actions */
+.profileGrid121>div{min-width:0}
+.profileActions128{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin:0 0 14px}
+.profileActions128 .manual120{padding:9px 10px;min-height:46px;white-space:normal;overflow-wrap:anywhere;line-height:1.34}
+.profileActions128 [data-a=scan128]{background:var(--nav67,#254bc5);color:var(--paper)}
+.local121 .wd128{gap:6px;grid-column:1/-1}
+.wd128 .facts{margin:0;background:none;padding:0}
+.wd128 .facts>div{padding:8px 0;gap:12px;align-items:start}
+.wd128 .facts dd,.wd128 .facts dt{font-size:14px;overflow-wrap:anywhere;white-space:normal;line-height:1.38}
+.local121 .wd128 nav{display:flex;gap:4px 8px;flex-wrap:wrap;margin:3px 0 0;position:static}
+.local121 .wd128 nav a{display:flex;min-height:44px;align-items:center;text-decoration:none;font-size:13px;font-weight:600;border-radius:12px;background:var(--paper);padding:6px 11px;line-height:1.3}
+.local121 .wd128 nav a:focus-visible,.profileActions128 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(min-width:760px){
+ .profileGrid121 #outside101:not(.pair121) .exterior101 [aria-expanded=false] img{height:auto;max-height:clamp(230px,42dvh,470px)}
+ .profileGrid121 #outside101:has(figure){overscroll-behavior:auto}
+}
+@media(max-width:360px){
+ .profileActions128 .manual120{font-size:13px;padding:8px 5px}
+ .local121 .wd128 nav a{padding-inline:8px}
+}
+
+@media(min-width:760px) and (min-height:540px){
+ .profileGrid121:has(#outside101 [aria-expanded=true]) #outside101{grid-column:1/-1;position:static;max-height:none}
+ .profileGrid121:has(#outside101 [aria-expanded=true])>div+div{grid-column:1/-1}
+ .profileGrid121 #outside101 [aria-expanded=true] img{object-fit:contain;max-height:68dvh}
+}
+.profileGrid121 #outside101 .credit121 a{min-height:40px;display:inline-flex;align-items:center;vertical-align:middle}
+.profileGrid121 #outside101 .credit121{margin-top:0}
+.profileGrid121 .local121 .wd128 nav{gap:6px}
+@media(max-width:759px){
+ .profileGrid121 #outside101:not(.pair121) [aria-expanded=true]{overflow:auto;max-height:56dvh}
+ .profileGrid121 #outside101:not(.pair121) [aria-expanded=true] img{width:165%;max-width:none;max-height:none}
+ .profileGrid121 #outside101:not(.pair121) [aria-expanded=true] span{display:none}
+}

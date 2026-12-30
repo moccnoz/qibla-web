@@ -72,7 +72,7 @@ const UX120=(()=>{
   const b=e.target.closest('#results .searchrow');
   if(b){outcome();metric80('search_select',{kind:b.dataset.a?.startsWith('pick:')?'mosque':'place'})}
  },true);
- function contribute(p){
+ function contribute(p,scan=false){
   const panel=document.createElement('dialog');panel.className='edit120';panel.setAttribute('aria-labelledby','title127');
   panel.innerHTML=`<form>
    <header><h2 id="title127">${T('Katkı öner','Suggest an edit')}</h2><button type="button" aria-label="${T('Kapat','Close')}">×</button></header>
@@ -113,7 +113,11 @@ const UX120=(()=>{
    preview.querySelector('[download]').href=url;
    preview.hidden=false;preview.scrollIntoView({block:'nearest'})
   };
-  panel.showModal()
+  panel.showModal();
+  if(scan){
+   select.selectedIndex=2;
+   panel.querySelector('[data-file126]').click()
+  }
  }
  return {load,streetMatches,filters,facility,matches,address,link,measure,contribute}
 })();

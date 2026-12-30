@@ -77,7 +77,7 @@ const Selected67=(()=>{
    return [{...reviewed,file:'File:'+reviewed.title,facade65:true,candidate69:true}]
   }
   const town=s.town125;
-  if(town&&!s.r?.mismatch&&!failed(town.img)&&!['private','no'].includes(s.r?.tags?.access)){
+  if(town&&(!town.q||![p.tags?.wikidata,s.r?.tags?.wikidata,s.national?.q,s.hint?.q].some(v=>v&&v!==town.q))&&!s.r?.mismatch&&!failed(town.img)&&!['private','no'].includes(s.r?.tags?.access)){
    crops19[town.img]=town.meta;return [town]
   }
   const indexed=s.image101;

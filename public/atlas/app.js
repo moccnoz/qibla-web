@@ -429,6 +429,7 @@ document.addEventListener('click',async e=>{
  if(e.target===dlg){dlg.close();return}
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
+ if(a==='scan128')return UX120.contribute(selectedPlace(),true);
  if(a==='correct120')return UX120.contribute(selectedPlace());
  if(a==='filter97'){
   if(b==='unnamed')unknown102=!unknown102;else if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;

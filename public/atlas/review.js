@@ -204,7 +204,7 @@ function facts(original){
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p),refs=references91(original,record,local,live);
  return `${UX120.facility(original)}${dataRows(rows)}
- ${el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')}
+
  <div class="profile89" role="status">${notice}</div>
  ${profile100(original,state)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
@@ -408,7 +408,7 @@ function showDetail(n=0){
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
  dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
- <div class="rev-main">${n===0?'<div id="outside101"></div>':n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
+ <div class="rev-main">${n===0?'<div id="outside101"></div>':n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(n===0||n===1)refresh101(p);
  if(n===1)Enrich121.hydrate(p);
