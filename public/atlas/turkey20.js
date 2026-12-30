@@ -331,6 +331,28 @@ const fmt=n=>n.toLocaleString(english?'en':'tr');
   const method={...methods34(),local32:T('mahalle ve ad','area and name'),street32:T('sokak ve ad','street and name'),name:T('ad','name'),address:T('adres','address'),'address+name':T('ad ve adres','name and address'),mall:T('AVM','Mall')};
   return '<small>'+T('2026 · Aday eşleşme','2026 · Proposed match')+' · CSV #'+m[0]+' · '+method[m[1]]+(cross30.villages?.[k]?T(' · Köy merkezine ',' · Village center ')+cross30.villages[k][1]+' m':'')+'</small>'
  };
+ const queue99=new Map();
+ let loaded99=false;
+ function decision99(a,b){
+  if(!Object.keys(decisions).length)return;
+  const x=rows[number(a)]?.[0],y=rows[number(b)]?.[0];
+  if(x&&y&&x!==y)return decisions[pairKey(x,y)]||decisions[pairKey(y,x)]
+ }
+ async function load99(){
+  if(loaded99)return;
+  const pairs=await get('pairs99');
+  for(const pair of pairs){
+   const [a,b]=pair;
+   if(!lookup.has(a)||!lookup.has(b))continue;
+   for(const k of [a,b]){
+    if(!queue99.has(k))queue99.set(k,[]);
+    queue99.get(k).push(pair)
+   }
+  }
+  loaded99=true;
+  if(panel().open&&find('#flag20')&&!find('[value="near99"]'))find('#flag20').add(new Option(title99(),'near99'))
+ }
+ const title99=()=>T('Yakın ve aynı adlı kayıtlar','Nearby matching names');
  let grouped=false,pairs,audit,province='',mode='',term='',offset=0,list=[],seq=0;
  const reasons=()=>({
   name:T('Aynı ad','Same name'),spelling:T('Yazım benzerliği','Similar spelling'),suffix:T('Ortak ad sonu','Shared suffix'),
@@ -358,6 +380,9 @@ const fmt=n=>n.toLocaleString(english?'en':'tr');
    if(log)audit=log;
    const matches=log?log.merged.filter(a=>a[0]===r[0]):[];
    const linked=links.filter(([a,b])=>a===r[0]||b===r[0]);
+   for(const pair of queue99.get(r[0])||[]){
+    if(!linked.some(x=>x[0]===pair[0]&&x[1]===pair[1]))linked.push(pair)
+   }
    find('#evidence20').innerHTML=(matches.length?`<h3>${T('Otomatik eşleştirme','Automatic matches')}</h3>`+matches.map(([,k,reason,d])=>`<p>${k} · ${reasons()[reason]} · ${fmt(d)} m</p>`).join(''):'')+
     (linked.length?`<h3>${T('Olası tekrarlar','Possible duplicates')}</h3><p>${T('Kararın bu cihazda saklanır. Kaynak verisi ve toplamlar korunur.','Decisions stay on this device. Source data and totals stay intact.')}</p>`+linked.map(([a,b,m])=>{
      const k=pairKey(a,b),other=lookup.get(a===r[0]?b:a);
@@ -371,7 +396,7 @@ const fmt=n=>n.toLocaleString(english?'en':'tr');
   for(let j=0;j<rows.length;j++){
    const r=rows[j];
    if(province&&districts[r[4]][0]!==province)continue;
-   if(mode.startsWith('35-')?!matches35(r[0],mode):mode==='waiting34'?!code34(j):mode==='new34'?!matched30(r[0])?.[1]?.endsWith('34'):mode==='village34'?!cross30?.villages?.[r[0]]:mode.startsWith('why34-')?mode.slice(6)!==code34(j):mode==='conflict32'?!cross30?.conflicts?.[r[0]]:mode==='cross32'?!['local32','street32'].includes(matched30(r[0])?.[1]):mode==='reg30'?!matched30(r[0]):mode==='review30'?!review30?.has(r[0]):Checks21.isMode(mode)?!Checks21.matches(r[0],mode):mode==='merged'?!r[6]:mode==='label50'?!!r[1]||!name50(r):mode==='blank'?!!name50(r):mode&&!(r[5]&Number(mode)))continue;
+   if(mode==='near99'?!queue99.has(r[0]):mode.startsWith('35-')?!matches35(r[0],mode):mode==='waiting34'?!code34(j):mode==='new34'?!matched30(r[0])?.[1]?.endsWith('34'):mode==='village34'?!cross30?.villages?.[r[0]]:mode.startsWith('why34-')?mode.slice(6)!==code34(j):mode==='conflict32'?!cross30?.conflicts?.[r[0]]:mode==='cross32'?!['local32','street32'].includes(matched30(r[0])?.[1]):mode==='reg30'?!matched30(r[0]):mode==='review30'?!review30?.has(r[0]):Checks21.isMode(mode)?!Checks21.matches(r[0],mode):mode==='merged'?!r[6]:mode==='label50'?!!r[1]||!name50(r):mode==='blank'?!!name50(r):mode&&!(r[5]&Number(mode)))continue;
    if(terms.every(x=>words[j].includes(x)||report35?.search.get(j)?.includes(x)||Checks21.suggested(r[0]).includes(x)||lookup.get(x)===j||room.test(x)&&!!(r[5]&8)))list.push(j)
   }
   if(grouped&&!mode){list=[...new Set(list.map(j=>lookup.get(Checks21.group(rows[j][0]))??j))]}
@@ -393,10 +418,11 @@ const fmt=n=>n.toLocaleString(english?'en':'tr');
    <h2>${T('Türkiye envanteri','Türkiye inventory')}</h2>
    <select id="area20" aria-label="${T('İl','Province')}"><option value="">${T('Türkiye geneli','All of Türkiye')}</option>${areas.slice().sort((a,b)=>a.localeCompare(b,'tr')).map(a=>`<option ${a===province?'selected':''}>${esc(a)}</option>`).join('')}</select>
    <div class="counts20">${items.map((s,i)=>`<div><strong>${fmt(values[i])}</strong><small>${s}</small></div>`).join('')}</div>
+   ${mode==='near99'?'<p>'+T('Aynı ilçede, adı eşleşen ve en fazla 75 m uzaklıktaki kayıtlar. Karşılaştırmak için kayda dokunun.','Matching names within 75 m in the same district. Tap a record to compare.')+'</p>':''}
    <div id="audit34">${audit34()}</div><div id="audit35" aria-live="polite">${cross30?summary35():''}</div>
    ${Checks21.summary(province,mode)}${Checks21.context(mode)}
    <div class="filter20"><input type="search" id="q20" maxlength="90" aria-label="${T('Envanterde ara','Search inventory')}" placeholder="${T('Cami, ilçe veya kayıt kodu','Name, district or ID')}" value="${esc(term)}">
-   <select id="flag20" aria-label="${T('Filtre','Filter')}">${[['',T('Tüm konumlar','All locations')],...(cross30?[['reg30',T('2026 · Eşleşme önerileri','2026 · Proposed links')],['review30',T('2026 · Liste dışı adaylar','2026 · Unresolved candidates')],...options32(),...options35()]:[]),...Object.entries(Checks21.title()),['2',T('Olası tekrarlar','Possible duplicates')],['merged',T('Eşleştirilmiş','Matched')],['8',T('Adında mescit','Named prayer room')],['1',T('Bina izi var','Has outline')],['label50',T('Bulunan adlar','Recovered names')],['blank',T('Adı eksik','Missing name')],['4',T('Özel erişim','Private access')]].map(([v,t])=>`<option value="${v}" ${v===mode?'selected':''}>${t}</option>`).join('')}</select></div>
+   <select id="flag20" aria-label="${T('Filtre','Filter')}">${[['',T('Tüm konumlar','All locations')],...(loaded99?[['near99',title99()]]:[]),...(cross30?[['reg30',T('2026 · Eşleşme önerileri','2026 · Proposed links')],['review30',T('2026 · Liste dışı adaylar','2026 · Unresolved candidates')],...options32(),...options35()]:[]),...Object.entries(Checks21.title()),['2',T('Olası tekrarlar','Possible duplicates')],['merged',T('Eşleştirilmiş','Matched')],['8',T('Adında mescit','Named prayer room')],['1',T('Bina izi var','Has outline')],['label50',T('Bulunan adlar','Recovered names')],['blank',T('Adı eksik','Missing name')],['4',T('Özel erişim','Private access')]].map(([v,t])=>`<option value="${v}" ${v===mode?'selected':''}>${t}</option>`).join('')}</select></div>
    ${!mode?`<label class="group21"><input id="group21" type="checkbox" ${grouped?"checked":""}>${T("İkinci incelemede aynı ada çıkan çiftleri listede grupla","Group matching names in the list")}</label>`:""}<div class="line20"><b id="number20" aria-live="polite"></b><button data-op="csv">${ic('save8',15)} CSV</button></div>
    <details><summary>${T('Yöntem, kaynaklar ve inceleme kararları','Method, credits and decisions')}</summary>
    <p>${T("Liste gruplama, tek adaylı çiftlerde yazım farkı giderilince adı eşleşenleri ve aynı yer olarak işaretlediklerinizi birleştirir. Ayrı yerler seçimi önceliklidir. Gruplama listeye ve CSV dosyasına uygulanır. Üstteki toplamlar olası tekrarları içerir.","Grouping combines unique normalized pairs and reviewed matches in the list and CSV. Distinct votes take priority. Totals include possible duplicates.")}</p>
@@ -420,6 +446,7 @@ async function open(j=null){
    return
   }
   if(request!==seq||!node.open)return;
+  load99().catch(()=>{});
   if(!cross30&&typeof counts19!=='undefined')fetch('matches30.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)}).then(r=>r.json()).then(doc=>{
    if(doc.sha256!==counts19.info.sha256||!doc.links||!Array.isArray(doc.review)||doc.codes?.length!==rows.length||Object.keys(doc.links).length!==counts19.countries[0][1].linked)throw Error('snapshot');
    cross30=doc;review30=new Set(doc.review);
@@ -476,5 +503,5 @@ async function open(j=null){
   if(!r||r[5]&4||Math.hypot((p.lat-r[2]/1e6)*111200,(p.lng-r[3]/1e6)*84000)>45)return;
   return {area:districts[r[4]],name:name50(r),key:r[0],aliases:r[7]||[]}
  }
- return {region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
+ return {decision99,region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
 })();

@@ -32,6 +32,8 @@ const Routes67=(()=>{
   if(meters>120||a.cc&&b.cc&&a.cc!==b.cc)return false;
   const qa=a.tags?.wikidata,qb=b.tags?.wikidata;
   if(qa&&qb)return qa===qb;
+  const decision=typeof Turkey20!=='undefined'&&Turkey20.decision99?.(a,b);
+  if(decision)return decision==='same';
   const key=name=>name.toLocaleLowerCase('tr').replaceAll('ı','i')
    .normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
    .replace(/\b(camii|camisi|cami|mosque|masjid|mosquee)\b/g,' ').replace(/\s+/g,' ').trim();
