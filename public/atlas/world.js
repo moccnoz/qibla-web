@@ -401,7 +401,7 @@ async function around5(p,one=false){
  finally{if(ticket===token5){querying5=false;cardUI();paint()}}
 }
 function profile5(p){
- const regional=!p.city&&Geometry131.covered(p),numbers=`<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>`;
+ const regional=!p.city&&Geometry131.covered(p),numbers=p.lat===21.4225&&p.lng===39.8262?'<div class="geoNumbers"><span>'+T('Kâbe noktası · Kıble açısı tanımsız','At the Kaaba · Bearing undefined')+'</span></div>':`<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>`;
  const geo=p.type==='point'&&p.id>=7000000000000000;
  const source=p.type==='directory'?Directory133.source(p):geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Bina ekseni bilinmiyor','Building axis unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
  const retry=!Geometry131.covered(p)&&!p.city&&p.unknown&&['way','relation'].includes(p.type)&&(Places18.kind(p.tags)||Places18.named(p.n));

@@ -168,6 +168,7 @@ function paint(){
  }
 }
 function heading(p,r,beam,qx,qy){
+ if(p.lat===21.4225&&p.lng===39.8262)return '<svg class="dial" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#214ccb" stroke="white" stroke-width="3"/></svg>';
  const provisional=Footprint66.context(p),shape=Footprint66.model(p)||provisional,building=Footprint66.svg(shape,r);
  const label=provisional?esc(Locale52.label(p)+' · '+T('Bina izi adayı','Possible building footprint')+' · '+qLabel()+' '+format(p.q)):shape?esc([Locale52.label(p),({de:'Gebäudeumriss',fr:'Emprise du bâtiment','zh-Hans':'建筑轮廓','zh-Hant':'建築輪廓'}[Locale52.current]||T('Bina izi','Building footprint')),qLabel()+' '+format(p.q),bLabel()+' '+format(p.axis),diffLabel()+' '+format(p.delta),statusName(p)].join(' · ')):'';
  const dial=shape?'class="dial dial66" role="img" aria-label="'+label+'"':'class="dial"';
