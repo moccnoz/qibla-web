@@ -179,7 +179,7 @@ const Tools87=(()=>{
  }
  const assets={};
  function load(key){
-  return assets[key]??=fetch(key.endsWith('95')?key+'.json':key==='trCities'?'trCities88.json':key+'87.json',{signal:AbortSignal.timeout(9000)}).then(r=>{
+  return assets[key]??=fetch(key==='global129'?'global129.json?v=129':key.endsWith('95')?key+'.json':key==='trCities'?'trCities88.json':key+'87.json',{signal:AbortSignal.timeout(9000)}).then(r=>{
    if(!r.ok)throw Error('Network');return r.json()
   }).catch(e=>{delete assets[key];throw e})
  }
@@ -243,6 +243,7 @@ const Tools87=(()=>{
    UX120.link()+task('location','center',tr('source'),T('Haritada göster · Canlı kıble','Show on map · Live Qibla'))+
    task('stats','analysis',tr('stats'),T('İl, ülke ve şehir kayıtları','Provinces, countries and cities'))+
    task('rank','world',rankName(),T('Ülkeler, şehir merkezleri ve iller','Countries, city centers and provinces'))+
+   task('world:old','world',globalName129(),T('En eski ve en büyük camiler','Oldest and largest mosques'))+
    task('vs','compare',tr('vs'),T('Sayı ve nüfusa oran','Counts and population ratios'))+
    task('layers','layers',tr('layers'),T('Uydu, sapma ve AVM mescitleri','Satellite, deviations, mall prayer rooms'))+
    '</div>'+UX120.measure()+'<div class="shortcuts97">'+
@@ -437,6 +438,87 @@ const Tools87=(()=>{
    world.onpointerleave=()=>{label.textContent=mapName()}
   }).catch(()=>{if(host.isConnected)host.textContent=T('Harita yüklenemedi. Listeden seçebilirsin.','Map unavailable. Use the list.')})
  }
+ // Worldwide lists are independent of the selected country and of count rankings.
+ const globalName129=()=>T('Dünya camileri','World mosques');
+ const mode129=m=>({
+  old:T('En eskiler','Oldest'),area:T('En büyükler','Largest'),
+  total:T('Cami alanı','Mosque area'),site:T('Yerleşke','Grounds'),hall:T('Ana salon','Main hall')
+ })[m];
+ function entry129(){
+  return '<section class="entry129"><strong>'+ic('world',17)+globalName129()+'</strong><div>'+
+   ['old','total'].map(m=>btn('world:'+m,mode129(m==='old'?'old':'area')+ic('next',14))).join('')+'</div></section>'
+ }
+ let measure129='old',traditional129=false,query129='';
+ function ranking129(){
+  const attempt=++seq,metric=measure129,old=metric==='old';
+  if(!assets.global129)show(globalName129(),'<p role="status">'+T('Yükleniyor…','Loading…')+'</p>');
+  load('global129').then(data=>{
+   if(attempt!==seq||!dlg.open||page!=='world')return;
+   const loc=a=>a[Locale52.current==='tr'?0:1];
+   const note={
+    old:T('Bilinen kuruluş veya inşa başlangıcı. Bugünkü bina daha yeni olabilir.','Known founding or construction start. Today’s structure may be newer.'),
+    total:T('Hesaba katılan kat ve avlular değişir. Aynı tür alanları karşılaştırmak için yerleşke veya ana salonu seç.','Floors and courts vary by source. Choose grounds or main hall to compare like areas.'),
+    site:T('Açık alanlar ve yan yapılarla birlikte yerleşkenin arazi büyüklüğü.','Land occupied by the complex, including open spaces and ancillary buildings.'),
+    hall:T('Ana ibadet mekânının alanı. Diğer salonlar ve avlular hariç.','Area of the main prayer space, excluding other halls and courtyards.')
+   }[metric];
+   const compare=old?1:-1;
+   const rows=data[metric].filter(r=>traditional129||r.flag!=='tradition').slice().sort((a,b)=>compare*(a.value-b.value));
+   let place=0;
+   const ranked=rows.map((r,i)=>{
+    if(!i||rows[i-1].value!==r.value)place=i+1;
+    return {...r,place}
+   });
+   const unit=old?T('Yıl (MS)','Year (CE)'):'m²';
+   const more=T('Ölçüt ve kapsam','Method and coverage');
+   const qualifier=r=>r.flag==='tradition'?T('Rivayet','Tradition'):r.flag==='lower'?T('Alt sınır','Lower bound'):r.flag==='approx'?T('Yaklaşık','Approximate'):'';
+   const scopeLabel=r=>r.scope==='closed'?T('Kapalı alan','Enclosed'):r.scope==='mixed'?T('Katlar ve avlular','Floors and courts'):r.scope==='reported'?T('Bildirilen alan','Reported area'):'';
+   const source=r=>{
+    const u=new URL(r.source);
+    const host=u.hostname.replace(/^www\./,'');
+    return '<p>'+esc(loc(r.note))+'</p>'+link(u.href,esc(T('Kaynak','Source')+' · '+host)+' ↗','source129')
+   };
+   const unranked=old?'<details class="method129 undated129"><summary>'+T('Mescid-i Harâm ve Mescid-i Aksâ neden sırasız?','Why are Mecca and Al-Aqsa unranked?')+'</summary>'+
+    data.undated.map(r=>'<strong>'+esc(loc(r.name))+'</strong>'+source(r)).join('')+'</details>':'';
+   const caption=old?T('Kuruluş veya inşa','Foundation or construction'):mode129(metric);
+   show(globalName129(),'<div class="global129">'+tabs(['old','area'],old?'old':'area',globalName129(),mode129,'world:')+
+    (old?'':tabs(['total','site','hall'],metric,tr('unit'),mode129,'world:'))+
+    '<div class="intro129"><b>'+caption+' · '+unit+'</b><p>'+note+'</p></div>'+
+    (old?'<label class="trad129"><input type="checkbox" '+(traditional129?'checked':'')+'>'+T('Rivayete dayalı tarihleri ekle','Include traditional dates')+'</label>':'')+
+    '<div class="find88 download95"><label>'+ic('search',19)+'<input type="search" autocomplete="off" aria-label="'+tr('search')+'" placeholder="'+T('Cami veya yer ara','Mosque or place')+'"></label>'+
+    '<button type="button" aria-label="'+T('Görünen listeyi CSV indir','Download visible rows as CSV')+'">CSV</button></div>'+
+    '<div class="coverage129"><small role="status"></small><span>'+T('Dünya seçkisi','Global selection')+'</span></div>'+
+    '<section class="list129"></section>'+unranked+
+    '<details class="method129"><summary>'+more+'</summary><p>'+T('Bu liste dünya genelinden kaynaklı örnekler içerir. Eksiksiz bir dünya envanteri değildir. Eşit değerler aynı sırayı paylaşır. Arama sıraları değiştirmez.','This selection is not a complete world inventory. Ties share a rank. Searching preserves ranks.')+'</p><p>'+
+    (old?T('Tarih aralıklarında başlangıç yılı kullanıldı. Tarihî kalıntılar ve sonradan başka amaçla kullanılan yapılar da dahildir.','For date ranges the earliest year is used. Ruins and converted buildings are included.'):
+     T('Yalnız seçilen ölçü için verisi bulunan camiler gösterilir. 1 hektar 10.000 m² eder. Alanlar toplanmaz. Her satıra dokunarak kapsamı kontrol edebilirsin.','Only mosques with a published figure for the selected measure appear. One hectare equals 10,000 m². Measures are never added together. Tap a row to see its scope.'))+
+    '</p><p>'+T('≈ yaklaşık değer · &gt; bildirilen alt sınır','≈ approximate · &gt; reported lower bound')+'</p></details></div>');
+   const box=dlg.querySelector('.global129'),input=box.querySelector('input[type=search]'),download=box.querySelector('.download95 button');
+   const list=box.querySelector('.list129'),status=box.querySelector('[role=status]');
+   input.value=query129;
+   let filtered=[];
+   function render(){
+    query129=input.value;
+    const terms=Places18.fold(query129).split(/\s+/).filter(Boolean);
+    filtered=ranked.filter(r=>terms.every(t=>Places18.fold([...r.name,...r.location].join(' ')).includes(t)));
+    const other=box.querySelector('.undated129');
+    if(other){
+     other.open=!!terms.length&&data.undated.some(r=>terms.every(t=>Places18.fold([...r.name,...r.location].join(' ')).includes(t)));
+    }
+    download.disabled=!filtered.length;
+    status.textContent=filtered.length+' / '+ranked.length+' '+T('cami','mosques');
+    list.innerHTML=filtered.map(r=>{
+     const val=(r.flag==='lower'?'&gt;':r.flag==='approx'||r.flag==='tradition'?'≈':'')+(old?r.value:fmt(r.value));
+     return '<details><summary><i>'+r.place+'</i><span><strong>'+esc(loc(r.name))+'</strong><small>'+esc(loc(r.location))+'</small>'+
+      (r.scope?'<em>'+scopeLabel(r)+'</em>':r.flag==='tradition'?'<em>'+qualifier(r)+'</em>':'')+'</span><b>'+val+(old?'':'<small>m²</small>')+'</b>'+ic('down',15)+'</summary><div>'+source(r)+'</div></details>'
+    }).join('')||'<p>'+(other?.open?T('Tarihi sıralanamayan kayıtlar aşağıda.','See the undated entries below.'):T('Eşleşme yok. Başka bir ad veya şehir dene.','No matches. Try another name or city.'))+'</p>'
+   }
+   input.oninput=render;render();
+   download.onclick=()=>csv8('qible-world-'+metric,[[T('Sıra','Rank'),T('Cami','Mosque'),T('Yer','Place'),caption+' ('+unit+')',T('Nitelik','Qualifier'),T('Kapsam','Scope'),'URL'],...filtered.map(r=>[r.place,loc(r.name),loc(r.location),r.value,[qualifier(r),scopeLabel(r)].filter(Boolean).join(' · '),loc(r.note),r.source])]);
+   if(old)box.querySelector('.trad129 input').onchange=e=>{traditional129=e.target.checked;ranking129()};
+  }).catch(()=>{
+   if(attempt===seq&&dlg.open&&page==='world')show(globalName129(),btn('world:'+metric,T('Tekrar dene','Retry'),'plain88'))
+  })
+ }
  function ranking95(list){
   const city=scope==='cities',country=scope==='countries',k=city?'total':'m';
   const caption=city?T('Şehir merkezleri · 5 km','City centers · 5 km'):T('Cami sayısı','Mosque count');
@@ -454,7 +536,7 @@ const Tools87=(()=>{
    if(!i||n!==measure(rows[i-1],k,'count'))rank=i+1;
    return {o,n,rank,text:searchText(o)}
   });
-  show(rankName(),tabs(modes,scope,tr('stats'),titleFor)+'<h3>'+fmt(rows.length)+' '+(city?T('şehir merkezi · 5 km','city centers · 5 km'):country?T('ülke ve bölge','countries and regions'):T('il','provinces'))+'</h3><p class="hint88">'+note+'</p>'+
+  show(rankName(),tabs(modes,scope,tr('stats'),titleFor)+entry129()+'<h3>'+fmt(rows.length)+' '+(city?T('şehir merkezi · 5 km','city centers · 5 km'):country?T('ülke ve bölge','countries and regions'):T('il','provinces'))+'</h3><p class="hint88">'+note+'</p>'+
    (country?'<label class="strict95"><input type="checkbox" '+(restricted?'checked':'')+'>'+T('Kısmi kayıtları ve tahminleri gizle','Hide partial counts and estimates')+'</label>':'')+
    '<div class="find88 download95"><label>'+ic('search',19)+'<input type="search" aria-label="'+tr('search')+'" placeholder="'+titleFor(scope)+'"></label><button type="button" aria-label="'+T('Tüm sıralamayı CSV olarak indir','Download complete ranking as CSV')+'">CSV ↓</button></div><div class="rank95"></div>'+
    (city?'<small>© OpenStreetMap contributors · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · CC BY 4.0</small>':''));
@@ -523,6 +605,7 @@ const Tools87=(()=>{
   return card+sources+'<p class="hint88">'+note+'</p>'+
    (!city?'<div class="pop88"><span>'+tr('pop')+' · 2025</span><b>'+fmt(o.pop)+'</b></div>':'')+
    '<div class="actions95">'+btn('fromstats',ic('compare',18)+tr('vs'),'action88')+rankLink()+'</div>'+
+   entry129()+
    (scope==='countries'?btn('pick:-2',ic('map',18)+mapName(),'plain88'):'')+
    (city||scope==='provinces'&&o.id==='İstanbul'?cityLink():'')+
    (scope==='countries'&&o.id==='TR'?btn('provinces',tr('province')+' · 81','plain88'):scope==='provinces'?btn('nation',tr('tr'),'plain88'):'')+
@@ -551,6 +634,7 @@ const Tools87=(()=>{
    (rows.length<4?btn('pick:'+rows.length,ic('plus',17)+tr('add'),'plain88'):'')+details(rows,k,u)
  }
  function paintHub(){
+  if(page==='world')return ranking129();
   if(page==='stats'||page==='vs')last[page]=scope;
   if(page==='home')return home();
   if(page==='location'||page==='layers'||page==='pro')return misc();
@@ -631,6 +715,12 @@ const Tools87=(()=>{
   if(key==='home'){document.querySelector('#tr20')?.close();trail=[];page='home';return home()}
   if(key==='choose')return startHere();
   if(key==='stats'||key==='vs')return navigate(key,last[key]||selectedScope());
+  if(key==='world'){
+   if(page!=='world'){traditional129=false;query129=''}
+   const next=param==='area'&&page==='world'&&measure129!=='old'?measure129:['old','site','hall'].includes(param)?param:'total';
+   if(next!==measure129)query129='';
+   measure129=next;return navigate('world')
+  }
   if(key==='rank'){rankState95=null;return navigate('rank',page==='home'?'countries':scope)}
   if(key==='rankrow'){
    choices[scope]=param;return navigate('stats')

@@ -1,0 +1,787 @@
+{
+ "old": [
+  {
+   "value": 622,
+   "name": [
+    "Kubâ Mescidi",
+    "Quba Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Hicret sırasında kuruldu. Sonraki dönemlerde yeniden inşa edildi.",
+    "Founded during the Hijra and rebuilt in later periods."
+   ],
+   "source": "https://saudipedia.com/en/quba-mosque",
+   "flag": ""
+  },
+  {
+   "value": 622,
+   "name": [
+    "Mescid-i Nebevî",
+    "Prophet’s Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "İnşasına Eylül 622’de başlandı. Cami daha sonra birçok kez genişletildi.",
+    "Construction began in September 622. The mosque was expanded many times."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/mescid-i-nebevi",
+   "flag": ""
+  },
+  {
+   "value": 623,
+   "name": [
+    "Mescid-i Kıbleteyn",
+    "Qiblatayn Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Saudipedia ilk yapıyı 623’e tarihlendiriyor. Cami kıble değişimiyle anılır.",
+    "Saudipedia dates the original building to 623. The mosque is associated with the change of qibla."
+   ],
+   "source": "https://saudipedia.com/en/list-of-islamic-historical-sites-in-al-madinah-al-munawarah",
+   "flag": ""
+  },
+  {
+   "value": 628,
+   "name": [
+    "Cüvâsâ Camii",
+    "Jawatha Mosque"
+   ],
+   "location": [
+    "Ahsa, Suudi Arabistan",
+    "Al-Ahsa, Saudi Arabia"
+   ],
+   "note": [
+    "İlk yapının tarihi. Tarihî cami onarımlardan geçti.",
+    "Date of the original structure. The historic mosque has undergone restoration."
+   ],
+   "source": "https://saudipedia.com/en/when-was-jawatha-mosque-built-in-the-eastern-province",
+   "flag": ""
+  },
+  {
+   "value": 629,
+   "name": [
+    "Çeraman Cuma Camii",
+    "Cheraman Juma Mosque"
+   ],
+   "location": [
+    "Kodungallur, Hindistan",
+    "Kodungallur, India"
+   ],
+   "note": [
+    "Kerala’da aktarılan kuruluş tarihi. İlk yapının tarihi kesinleşmiş değil.",
+    "Traditional founding date reported in Kerala. The exact date remains uncertain."
+   ],
+   "source": "https://www.keralatourism.org/islam-in-kerala/pilgrim-centres/cheraman-masjid",
+   "flag": "tradition"
+  },
+  {
+   "value": 630,
+   "name": [
+    "Sanâ Ulu Camii",
+    "Great Mosque of Sanaa"
+   ],
+   "location": [
+    "Sanâ, Yemen",
+    "Sanaa, Yemen"
+   ],
+   "note": [
+    "Archnet, 630 dolaylarına ilişkin kuruluş anlatısını destekleyen kanıtların sınırlı olduğunu belirtiyor.",
+    "Archnet notes limited evidence for the traditional date around 630."
+   ],
+   "source": "https://www.archnet.org/sites/3800",
+   "flag": "tradition"
+  },
+  {
+   "value": 635,
+   "name": [
+    "Basra Ulu Camii",
+    "Great Mosque of Basra"
+   ],
+   "location": [
+    "Eski Basra, Irak",
+    "Old Basra, Iraq"
+   ],
+   "note": [
+    "İlk yerleşimdeki tarihî mescit esas alındı.",
+    "Refers to the early mosque at the original settlement."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/arap",
+   "flag": ""
+  },
+  {
+   "value": 636,
+   "name": [
+    "Kûfe Ulu Camii",
+    "Great Mosque of Kufa"
+   ],
+   "location": [
+    "Kûfe, Irak",
+    "Kufa, Iraq"
+   ],
+   "note": [
+    "TDV, ilk camiyi Basra’dan bir yıl sonraya tarihler. Şehrin kuruluşuna ilişkin rivayetler farklıdır.",
+    "TDV places the mosque one year after Basra. Accounts of the city’s foundation vary."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/arap",
+   "flag": "approx"
+  },
+  {
+   "value": 638,
+   "name": [
+    "Habib-i Neccar Camii",
+    "Habib-i Neccar Mosque"
+   ],
+   "location": [
+    "Antakya, Türkiye",
+    "Antakya, Türkiye"
+   ],
+   "note": [
+    "Hatay İl Kültür ve Turizm Müdürlüğü, ilk kuruluşu Antakya’nın 638’deki fethine tarihler.",
+    "The provincial authority associates the mosque’s origin with the conquest of Antioch in 638."
+   ],
+   "source": "https://hatay.ktb.gov.tr/Eklenti/103877%2Chabib-i-neccar-brosur-turkcepdf.pdf?0=#page=2",
+   "flag": "approx"
+  },
+  {
+   "value": 639,
+   "name": [
+    "Diyarbakır Ulu Camii",
+    "Great Mosque of Diyarbakır"
+   ],
+   "location": [
+    "Diyarbakır, Türkiye",
+    "Diyarbakır, Türkiye"
+   ],
+   "note": [
+    "Sur Kaymakamlığı, alanın cami olarak kullanımını 639’a dayandırıyor. Yapı çeşitli dönemlerde onarıldı.",
+    "The district authority dates mosque use at the site to 639. It has undergone later rebuilding."
+   ],
+   "source": "https://www.sur.gov.tr/ulu-camii",
+   "flag": "approx"
+  },
+  {
+   "value": 642,
+   "name": [
+    "Amr b. Âs Camii",
+    "Mosque of Amr ibn al-As"
+   ],
+   "location": [
+    "Fustat, Mısır",
+    "Fustat, Egypt"
+   ],
+   "note": [
+    "TDV, ilk caminin yapımını 642’ye tarihler. Bugünkü yapı sonraki dönemlerin izlerini taşır.",
+    "TDV dates the first mosque to 642. The present structure reflects later work."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/amr-b-as-camii",
+   "flag": ""
+  },
+  {
+   "value": 670,
+   "name": [
+    "Kayrevan Ulu Camii",
+    "Great Mosque of Kairouan"
+   ],
+   "location": [
+    "Kayrevan, Tunus",
+    "Kairouan, Tunisia"
+   ],
+   "note": [
+    "Sîdî Ukbe Camii olarak da bilinir. İlk temeller 670’te atıldı.",
+    "Also called the Mosque of Uqba. Its first foundations were laid in 670."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/sidi-ukbe-camii",
+   "flag": ""
+  },
+  {
+   "value": 709,
+   "name": [
+    "Emeviyye Camii",
+    "Umayyad Mosque"
+   ],
+   "location": [
+    "Şam, Suriye",
+    "Damascus, Syria"
+   ],
+   "note": [
+    "Archnet, Emevî yapısını 709–715’e tarihler. Alanda daha önce de ibadet ediliyordu.",
+    "Archnet dates the Umayyad building to 709–715. The site had earlier religious uses."
+   ],
+   "source": "https://www.archnet.org/sites/31",
+   "flag": "approx"
+  },
+  {
+   "value": 712,
+   "name": [
+    "Buhara İlk Cuma Camii",
+    "First Friday Mosque of Bukhara"
+   ],
+   "location": [
+    "Buhara, Özbekistan",
+    "Bukhara, Uzbekistan"
+   ],
+   "note": [
+    "Kuteybe b. Müslim’in yaptırdığı ilk cami günümüze ulaşmadı.",
+    "The mosque commissioned by Qutayba ibn Muslim has not survived."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/ozbekistan",
+   "flag": ""
+  },
+  {
+   "value": 744,
+   "name": [
+    "Harran Ulu Camii",
+    "Great Mosque of Harran"
+   ],
+   "location": [
+    "Şanlıurfa, Türkiye",
+    "Şanlıurfa, Türkiye"
+   ],
+   "note": [
+    "TDV’de 744–750’ye tarihlenen tarihî yapının kalıntıları bulunuyor.",
+    "Remains of the historic building dated by TDV to 744–750."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/avlu",
+   "flag": "approx"
+  },
+  {
+   "value": 784,
+   "name": [
+    "Kurtuba Ulu Camii",
+    "Great Mosque of Córdoba"
+   ],
+   "location": [
+    "Kurtuba, İspanya",
+    "Córdoba, Spain"
+   ],
+   "note": [
+    "İnşasına 784–786 arasında başlandı. Yapı bugün katedral olarak kullanılıyor.",
+    "Construction began between 784 and 786. The building now serves as a cathedral."
+   ],
+   "source": "https://www.archnet.org/sites/2715",
+   "flag": "approx"
+  },
+  {
+   "value": 849,
+   "name": [
+    "Sâmerrâ Ulu Camii",
+    "Great Mosque of Samarra"
+   ],
+   "location": [
+    "Sâmerrâ, Irak",
+    "Samarra, Iraq"
+   ],
+   "note": [
+    "UNESCO belgesinde 849–852 tarihleri verilen tarihî yapı.",
+    "The historic building dates to 849–852 in the UNESCO document."
+   ],
+   "source": "https://whc.unesco.org/document/8815#page=46",
+   "flag": "approx"
+  },
+  {
+   "value": 876,
+   "name": [
+    "İbn Tolun Camii",
+    "Mosque of Ibn Tulun"
+   ],
+   "location": [
+    "Kahire, Mısır",
+    "Cairo, Egypt"
+   ],
+   "note": [
+    "876’da başlayan inşaat 879’da tamamlandı.",
+    "Construction began in 876 and ended in 879."
+   ],
+   "source": "https://egymonuments.gov.eg/en/monuments/ahmad-ibn-tulun-mosque",
+   "flag": ""
+  }
+ ],
+ "undated": [
+  {
+   "value": null,
+   "name": [
+    "Mescid-i Harâm",
+    "Grand Mosque of Mecca"
+   ],
+   "location": [
+    "Mekke, Suudi Arabistan",
+    "Mecca, Saudi Arabia"
+   ],
+   "note": [
+    "Kâbe çevresindeki ibadet alanı İslâm öncesine uzanır. 638’deki çevre duvarı ilk kuruluş tarihi sayılamaz.",
+    "Worship around the Kaaba predates Islam. The enclosure of 638 does not date the origin of the sanctuary."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/mescid-i-haram",
+   "flag": ""
+  },
+  {
+   "value": null,
+   "name": [
+    "Mescid-i Aksâ",
+    "Al-Aqsa Mosque"
+   ],
+   "location": [
+    "Kudüs",
+    "Jerusalem"
+   ],
+   "note": [
+    "Tarihî kutsal alan, Hz. Ömer dönemindeki mescit ve sonraki kıble yapısı farklı dönemlere aittir.",
+    "The sacred precinct, the early mosque under Umar and the later congregational building have different histories."
+   ],
+   "source": "https://islamansiklopedisi.org.tr/mescid-i-aksa",
+   "flag": ""
+  }
+ ],
+ "total": [
+  {
+   "value": 1500000,
+   "name": [
+    "Mescid-i Harâm",
+    "Grand Mosque of Mecca"
+   ],
+   "location": [
+    "Mekke, Suudi Arabistan",
+    "Mecca, Saudi Arabia"
+   ],
+   "note": [
+    "Katlar, açık avlular ve çatılar dahil yaklaşık toplam. Zemindeki arsa büyüklüğünü göstermez.",
+    "Approximate total including multiple levels, open courts and roofs. This is not the land footprint."
+   ],
+   "source": "https://saudipedia.com/en/grand-mosque",
+   "flag": "approx",
+   "scope": "mixed"
+  },
+  {
+   "value": 400500,
+   "name": [
+    "Mescid-i Nebevî",
+    "Prophet’s Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Saudipedia’nın genişletmeler sonrasında verdiği yaklaşık toplam. Avlular ayrıca eklenmedi.",
+    "Approximate expanded total reported by Saudipedia. No courtyard figures were added."
+   ],
+   "source": "https://saudipedia.com/en/courtyards-of-the-prophet%22s-mosque",
+   "flag": "approx",
+   "scope": "reported"
+  },
+  {
+   "value": 110000,
+   "name": [
+    "Nemire Mescidi",
+    "Namirah Mosque"
+   ],
+   "location": [
+    "Arafat, Suudi Arabistan",
+    "Arafat, Saudi Arabia"
+   ],
+   "note": [
+    "Kaynak 110.000 m² üzerinde bir alan bildiriyor. Arka avlu ayrıca eklenmedi.",
+    "The source reports more than 110,000 m². The rear courtyard is not added separately."
+   ],
+   "source": "https://saudipedia.com/en/the-arafat-sermon-at-masjid-al-namirah",
+   "flag": "lower",
+   "scope": "reported"
+  },
+  {
+   "value": 68062,
+   "name": [
+    "Astana Ulu Camii",
+    "Astana Grand Mosque"
+   ],
+   "location": [
+    "Astana, Kazakistan",
+    "Astana, Kazakhstan"
+   ],
+   "note": [
+    "2022’de açılan caminin yayımlanan alanı. Kompleks arsası ayrıca hesaplanmadı.",
+    "Reported mosque area for the building opened in 2022. Land was not added separately."
+   ],
+   "source": "https://astanatimes.com/2023/01/breathtaking-video-shows-aerial-view-of-grand-mosque-in-kazakh-capital/",
+   "flag": "",
+   "scope": "reported"
+  },
+  {
+   "value": 46000,
+   "name": [
+    "Abdülhamid Han Camii",
+    "Abdulhamid Han Mosque"
+   ],
+   "location": [
+    "Kahramanmaraş, Türkiye",
+    "Kahramanmaraş, Türkiye"
+   ],
+   "note": [
+    "Anadolu Ajansının 2016’da bildirdiği toplam kapalı alan.",
+    "Enclosed area reported by Anadolu Agency in 2016."
+   ],
+   "source": "https://www.aa.com.tr/tr/yasam/turkiyenin-ucuncu-buyuk-camisi-sosyal-hayatin-da-merkezi/594484",
+   "flag": "approx",
+   "scope": "closed"
+  },
+  {
+   "value": 23500,
+   "name": [
+    "Hayf Mescidi",
+    "Al-Khayf Mosque"
+   ],
+   "location": [
+    "Mekke, Suudi Arabistan",
+    "Mecca, Saudi Arabia"
+   ],
+   "note": [
+    "Yalnız cami. Yardımcı tesisler dahil alan 38.000 m².",
+    "Mosque only. The total with ancillary facilities is 38,000 m²."
+   ],
+   "source": "https://saudipedia.com/en/al-khayf-mosque",
+   "flag": "",
+   "scope": "reported"
+  },
+  {
+   "value": 19000,
+   "name": [
+    "Moskova Merkez Camii",
+    "Moscow Cathedral Mosque"
+   ],
+   "location": [
+    "Moskova, Rusya",
+    "Moscow, Russia"
+   ],
+   "note": [
+    "Türkiye Diyanet Vakfının açıkladığı yaklaşık kapalı alan.",
+    "Approximate enclosed area published by Türkiye Diyanet Foundation."
+   ],
+   "source": "https://tdv.org/tr-TR/proje/moskova-merkez-camii/",
+   "flag": "approx",
+   "scope": "closed"
+  },
+  {
+   "value": 18000,
+   "name": [
+    "Hazret Sultan Camii",
+    "Hazrat Sultan Mosque"
+   ],
+   "location": [
+    "Astana, Kazakistan",
+    "Astana, Kazakhstan"
+   ],
+   "note": [
+    "Kapalı alanın yuvarlanmış değeri. Yerleşke 11 hektar.",
+    "Rounded enclosed area. The grounds cover 11 hectares."
+   ],
+   "source": "https://www.aa.com.tr/tr/dunya/orta-asyanin-ikinci-buyuk-camisine-turist-ilgisi/979358",
+   "flag": "approx",
+   "scope": "closed"
+  },
+  {
+   "value": 15000,
+   "name": [
+    "Taksim Camii",
+    "Taksim Mosque"
+   ],
+   "location": [
+    "İstanbul, Türkiye",
+    "Istanbul, Türkiye"
+   ],
+   "note": [
+    "Kapalı mekânların toplamı. Ana ibadet salonu daha küçüktür.",
+    "Enclosed space across the building. The main prayer hall is smaller."
+   ],
+   "source": "https://www.aa.com.tr/tr/gundem/taksim-camii-ibadetin-yani-sira-kultur-sanat-etkinliklerine-ev-sahipligi-yapiyor/2974233",
+   "flag": "approx",
+   "scope": "closed"
+  },
+  {
+   "value": 3920,
+   "name": [
+    "Mescid-i Kıbleteyn",
+    "Qiblatayn Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Güncel cami alanı. İlk yapının boyutlarını göstermez.",
+    "Present mosque area, distinct from the original structure."
+   ],
+   "source": "https://saudipedia.com/en/list-of-islamic-historical-sites-in-al-madinah-al-munawarah",
+   "flag": "",
+   "scope": "reported"
+  }
+ ],
+ "site": [
+  {
+   "value": 555000,
+   "name": [
+    "Şeyh Zayed Büyük Camii",
+    "Sheikh Zayed Grand Mosque"
+   ],
+   "location": [
+    "Abu Dabi, BAE",
+    "Abu Dhabi, UAE"
+   ],
+   "note": [
+    "Cami merkezinin bildirdiği arazi alanı 555.000 m²’yi aşıyor.",
+    "The mosque centre reports a site exceeding 555,000 m²."
+   ],
+   "source": "https://www.szgmc.gov.ae/en/islamic-architecture/overview",
+   "flag": "lower"
+  },
+  {
+   "value": 416000,
+   "name": [
+    "Sultan Kâbus Ulu Camii",
+    "Sultan Qaboos Grand Mosque"
+   ],
+   "location": [
+    "Maskat, Umman",
+    "Muscat, Oman"
+   ],
+   "note": [
+    "Peyzaj dahil düzenlenmiş yerleşkenin tamamı.",
+    "Developed site including landscaping."
+   ],
+   "source": "https://sultanqaboosgrandmosque.com/wp-content/uploads/2013/03/englishfactsheet.pdf",
+   "flag": ""
+  },
+  {
+   "value": 277500,
+   "name": [
+    "Cezayir Ulu Camii",
+    "Great Mosque of Algiers"
+   ],
+   "location": [
+    "Cezayir, Cezayir",
+    "Algiers, Algeria"
+   ],
+   "note": [
+    "Külliyenin bulunduğu 27,75 hektarlık arazi.",
+    "The complex occupies 27.75 hectares."
+   ],
+   "source": "https://www.aa.com.tr/tr/pg/foto-galeri/dunyanin-ucuncu-buyuk-camisi-cezayir-ulu-cami/119198",
+   "flag": ""
+  },
+  {
+   "value": 189705,
+   "name": [
+    "Faysal Camii",
+    "Faisal Mosque"
+   ],
+   "location": [
+    "İslamabad, Pakistan",
+    "Islamabad, Pakistan"
+   ],
+   "note": [
+    "İslamabad Uluslararası İslam Üniversitesinin bildirdiği yerleşke alanı.",
+    "Site area reported by International Islamic University Islamabad."
+   ],
+   "source": "https://www.iiu.edu.pk/about-iiu/about/",
+   "flag": ""
+  },
+  {
+   "value": 110000,
+   "name": [
+    "Hazret Sultan Camii",
+    "Hazrat Sultan Mosque"
+   ],
+   "location": [
+    "Astana, Kazakistan",
+    "Astana, Kazakhstan"
+   ],
+   "note": [
+    "Külliyenin 11 hektarlık arazisi.",
+    "The complex occupies 11 hectares."
+   ],
+   "source": "https://www.aa.com.tr/tr/dunya/orta-asyanin-ikinci-buyuk-camisine-turist-ilgisi/979358",
+   "flag": "approx"
+  },
+  {
+   "value": 95000,
+   "name": [
+    "İstiklal Camii",
+    "Istiqlal Mosque"
+   ],
+   "location": [
+    "Cakarta, Endonezya",
+    "Jakarta, Indonesia"
+   ],
+   "note": [
+    "Cami yönetiminin verdiği 9,5 hektarlık alan.",
+    "The mosque administration reports grounds of 9.5 hectares."
+   ],
+   "source": "https://www.istiqlal.or.id/",
+   "flag": ""
+  },
+  {
+   "value": 57500,
+   "name": [
+    "Büyük Çamlıca Camii",
+    "Grand Çamlıca Mosque"
+   ],
+   "location": [
+    "İstanbul, Türkiye",
+    "Istanbul, Türkiye"
+   ],
+   "note": [
+    "Yerleşke arazisi. Tüm katların toplam inşaat alanı 350.000 m².",
+    "Land area. Combined construction area across all floors is 350,000 m²."
+   ],
+   "source": "https://www.iletisim.gov.tr/turkce/haberler/detay/cumhurbaskani-erdogan-turkiyenin-en-buyuk-camisi-buyuk-camlica-camisini-istanbula-kazandirmanin-huzuru-icerisindeyiz",
+   "flag": ""
+  },
+  {
+   "value": 13700,
+   "name": [
+    "Putra Camii",
+    "Putra Mosque"
+   ],
+   "location": [
+    "Putrajaya, Malezya",
+    "Putrajaya, Malaysia"
+   ],
+   "note": [
+    "Cami sınırlarındaki 1,37 hektarlık alan. Putra Meydanı hariç.",
+    "Mosque grounds of 1.37 hectares, excluding Putra Square."
+   ],
+   "source": "https://www.malaysia.travel/index.php/explore/putra-mosque",
+   "flag": ""
+  },
+  {
+   "value": 13500,
+   "name": [
+    "Kubâ Mescidi",
+    "Quba Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Saudipedia’da hizmet birimleriyle birlikte bildirilen alan. Planlanan genişleme dahil edilmedi.",
+    "Area with services reported by Saudipedia. Planned expansion excluded."
+   ],
+   "source": "https://saudipedia.com/en/quba-mosque",
+   "flag": ""
+  }
+ ],
+ "hall": [
+  {
+   "value": 20000,
+   "name": [
+    "Cezayir Ulu Camii",
+    "Great Mosque of Algiers"
+   ],
+   "location": [
+    "Cezayir, Cezayir",
+    "Algiers, Algeria"
+   ],
+   "note": [
+    "Ana ibadet salonu. Açık meydan ve diğer binalar hariç.",
+    "Main prayer hall excluding the open plaza and other buildings."
+   ],
+   "source": "https://embpretoria.mfa.gov.dz/news-and-press-releases/president-of-the-republic-chairs-official-inauguration-of-djamaa-el-djazair",
+   "flag": ""
+  },
+  {
+   "value": 20000,
+   "name": [
+    "II. Hasan Camii",
+    "Hassan II Mosque"
+   ],
+   "location": [
+    "Kazablanka, Fas",
+    "Casablanca, Morocco"
+   ],
+   "note": [
+    "200 × 100 metre ölçülerindeki ibadet salonu.",
+    "The main hall measures 200 by 100 metres."
+   ],
+   "source": "https://www.aat.ac.ma/en/mosque/outbuildings/prayer-hall",
+   "flag": ""
+  },
+  {
+   "value": 9600,
+   "name": [
+    "Mısır Ulu Camii",
+    "Grand Mosque of Egypt"
+   ],
+   "location": [
+    "Yeni İdari Başkent, Mısır",
+    "New Administrative Capital, Egypt"
+   ],
+   "note": [
+    "İslam Kültür Merkezi içindeki caminin ibadet salonu.",
+    "Prayer hall of the mosque in the Islamic Cultural Centre."
+   ],
+   "source": "https://sis.gov.eg/en/media-center/news/islamic-cultural-center-egypts-islamic-architectural-masterpiece/",
+   "flag": ""
+  },
+  {
+   "value": 5700,
+   "name": [
+    "Şeyh Zayed Büyük Camii",
+    "Sheikh Zayed Grand Mosque"
+   ],
+   "location": [
+    "Abu Dabi, BAE",
+    "Abu Dhabi, UAE"
+   ],
+   "note": [
+    "En büyük ibadet salonu olan El Nur’un alanı. Halı ayrıca ölçülür.",
+    "Area of Al Noor, the largest prayer hall. Carpet area is a separate measure."
+   ],
+   "source": "https://szgmc.gov.ae/Files/uploads/pdf/otherpages/MapEnglish.pdf#page=3",
+   "flag": ""
+  },
+  {
+   "value": 5035,
+   "name": [
+    "Kubâ Mescidi",
+    "Quba Mosque"
+   ],
+   "location": [
+    "Medine, Suudi Arabistan",
+    "Medina, Saudi Arabia"
+   ],
+   "note": [
+    "Saudipedia’nın ibadet salonu için bildirdiği ölçü. Genişleme hedefleri hariç.",
+    "Prayer hall area reported by Saudipedia, excluding expansion targets."
+   ],
+   "source": "https://saudipedia.com/en/quba-mosque",
+   "flag": ""
+  },
+  {
+   "value": 4000,
+   "name": [
+    "Sultan Kâbus Ulu Camii",
+    "Sultan Qaboos Grand Mosque"
+   ],
+   "location": [
+    "Maskat, Umman",
+    "Muscat, Oman"
+   ],
+   "note": [
+    "Teknik föydeki ana salonun iç alanı.",
+    "Interior area of the main hall in the mosque’s technical sheet."
+   ],
+   "source": "https://sultanqaboosgrandmosque.com/wp-content/uploads/2013/03/englishfactsheet.pdf",
+   "flag": ""
+  }
+ ]
+}

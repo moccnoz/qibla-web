@@ -706,3 +706,50 @@ dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-h
  .profileGrid121 #outside101:not(.pair121) [aria-expanded=true] img{width:165%;max-width:none;max-height:none}
  .profileGrid121 #outside101:not(.pair121) [aria-expanded=true] span{display:none}
 }
+
+/* V129 worldwide mosque rankings */
+.ui88 .entry129{margin:12px 0;padding:14px;background:var(--wash67);border-radius:18px}
+.ui88 .entry129 strong{display:flex;align-items:center;gap:7px;font-size:15px;margin-bottom:9px}
+.ui88 .entry129>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ui88 .entry129 button{display:flex;align-items:center;justify-content:space-between;border-radius:12px;min-height:44px;background:var(--paper);color:var(--nav67);font-size:14px;line-height:1.25;text-align:start;padding:8px 10px;font-weight:600;white-space:normal}
+.entry129 button svg{flex:none}
+.ui88 .global129{font-variant-numeric:tabular-nums;padding-bottom:16px;overflow-wrap:anywhere}
+.global129 .toggle88{margin:0 0 9px}
+.ui88 .global129 .toggle88 button{flex:1;padding:8px 4px;line-height:1.25;font-size:14px;min-height:44px;white-space:normal}
+.ui88 .global129 .toggle88+.toggle88{background:transparent;border-radius:0;padding:0;gap:6px}
+.ui88 .global129 .toggle88+.toggle88 button{border:1px solid var(--line);border-radius:12px;color:var(--soft);background:transparent;box-shadow:none;font-size:13px}
+.ui88 .global129 .toggle88+.toggle88 button[aria-pressed=true]{background:var(--wash67);color:var(--nav67);border-color:transparent}
+.global129 .intro129{background:var(--wash67);border-radius:16px;padding:13px 15px;margin:12px 0 6px}
+.global129 .intro129 b{font-size:15px}
+.ui88 .global129 p{font-size:14px;line-height:1.47;margin:5px 0;color:var(--soft)}
+.global129 .trad129{display:flex;gap:9px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
+.global129 .trad129 input{width:18px;height:18px;accent-color:var(--nav67)}
+.global129 .coverage129{display:flex;justify-content:space-between;gap:5px;margin-top:14px;color:var(--soft);font-size:13px}
+.ui88 .global129 .coverage129 small{font-size:inherit}
+.global129 details{border-bottom:1px solid var(--line)}
+.global129 summary{cursor:pointer;list-style:none}
+.global129 summary::-webkit-details-marker{display:none}
+.global129 .list129 summary{display:grid;grid-template-columns:24px minmax(0,1fr) auto 15px;align-items:center;gap:10px;padding:15px 0;line-height:1.28}
+.list129 summary i{font-style:normal;text-align:center;font-weight:600;color:var(--soft);font-size:14px}
+.list129 details:nth-child(-n+3) summary i{color:var(--nav67)}
+.list129 summary strong{font-size:16px;font-weight:600}
+.list129 summary b{text-align:right;font-size:17px;letter-spacing:-.025em;white-space:nowrap}
+.ui88 .list129 summary small{display:block;font-size:12.5px;font-weight:400;color:var(--soft);margin-top:3px;letter-spacing:0}
+.list129 summary em{font-size:12px;color:var(--nav67);font-style:normal}
+.list129 details[open] svg{transform:rotate(180deg)}
+.list129 details[open] summary{padding-bottom:5px;color:var(--nav67)}
+.global129 .list129 details>div{padding:0 0 7px 34px}
+.global129 .source129{display:inline-flex;min-height:44px;max-width:100%;align-items:center;color:var(--nav67);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.global129 .method129 summary{padding:15px 0;font-size:14px;font-weight:600;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.method129 summary::after{content:'+';font-size:20px}
+.method129[open] summary::after{content:'−'}
+.method129 strong{display:block;font-size:14px;margin-top:5px}
+.global129 :is(a,button,summary):focus-visible{outline:2px solid var(--nav67);outline-offset:1px}
+@media(max-width:365px){
+ .global129 .list129 summary{grid-template-columns:18px minmax(0,1fr) auto 13px;gap:6px}
+ .list129 summary strong,.list129 summary b{font-size:14px}
+ .global129 .list129 details>div{padding-left:24px}
+ .ui88 .entry129{padding:10px}
+ .ui88 .entry129 button{font-size:13px;padding:6px}
+ .ui88 .global129 .toggle88+.toggle88 button{font-size:12px}
+}
