@@ -12,7 +12,13 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
  const shapes=new Map(),number=p=>lookup.get(id(p));
  const provenance=p=>rows[number(p)]?credit(rows[number(p)]):licenses.w;
  const cell=(x,y)=>x*10000+y;
- const name50=r=>r[1]&&!/^camii?$/i.test(r[1])?r[1]:(typeof Names50!=='undefined'&&Names50.label(r[0]))||r[1]||'';
+ // OSM names matched by object ID and coordinates when building the inventory.
+ const tagged102={"w380034658": "Önder Merkez Camii", "w601490839": "Yolçatı Köyü Cami", "w1252219340": "Yeşiltepe Köyü Cami", "w1258514580": "Tavak Köü Cami", "w600763924": "Mustafa Emine Durna Cami", "w960057635": "Bakacak Köyü Cami", "w506395383": "Ahmediye Cami", "w461296115": "İpekyolu Hatuniye Camii", "w1592186111": "Doğtaş Camii", "w1564754180": "Molla Gürani Cami"};
+ const name50=r=>r[1]&&!Locale52.unnamed102(r[1])?r[1]:tagged102[r[0]]||(typeof Names50!=='undefined'&&Names50.label(r[0]))||'';
+ function known102(p){
+  const r=rows[number(p)];
+  if(r&&Math.hypot(p.lat-r[2]/1e6,(p.lng-r[3]/1e6)*.78)*111200<=45)return name50(r)
+ }
  function bind(p,i){
   const j=number(p);if(j==null)return;
   const old=bound.get(j);
@@ -185,7 +191,7 @@ const fmt=n=>n.toLocaleString(english?'en':'tr');
   return `<button class="badge20" data-a="tr20:${j}">${ic('map',16)}${r[5]&2?T('Olası tekrar','Possible duplicate'):T('Konum kaydı','Location record')} · ${refs(r).length} ${T('kayıt','records')} ↗</button>`
  };
  const close20=()=>`<button class="x20" data-op="close" aria-label="${T('Kapat','Close')}">${ic('x',19)}</button>`;
- const label=r=>esc((typeof Locale52!=='undefined'?Locale52.label({n:name50(r)}):name50(r))||T('İsimsiz cami','Unnamed mosque'));
+ const label=r=>esc(Locale52.label({n:name50(r),d:districts[r[4]][1],id:r[0]}));
  const pos=r=>(r[2]/1e6).toFixed(6)+', '+(r[3]/1e6).toFixed(6);
  const sub=r=>esc(districts[r[4]].slice().reverse().filter(Boolean).join(', '));
  const ext=(url,t)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`;
@@ -503,5 +509,5 @@ async function open(j=null){
   if(!r||r[5]&4||Math.hypot((p.lat-r[2]/1e6)*111200,(p.lng-r[3]/1e6)*84000)>45)return;
   return {area:districts[r[4]],name:name50(r),key:r[0],aliases:r[7]||[]}
  }
- return {decision99,region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
+ return {known102,decision99,region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
 })();

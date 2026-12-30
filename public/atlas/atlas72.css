@@ -503,3 +503,7 @@ body:not(.noCard) .fix76 span{display:none}
 .help101{padding:22px;max-width:430px;line-height:1.5;font-size:15px}
 .help101 h2{font-size:21px;margin:0}
 .help101 button{width:100%;margin-top:8px;min-height:46px}
+
+.trip67 .origin67 .names102{justify-content:center;font-size:13px;padding:6px;min-height:36px;color:var(--nav67);background:transparent}
+.trip67 .origin67 .names102[aria-pressed=true]{color:var(--nav67);background:var(--wash67)}
+.rev-main .facts dd{overflow-wrap:anywhere}

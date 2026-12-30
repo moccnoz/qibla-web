@@ -48,7 +48,7 @@ function revise(p){
 }
 const validUrl=s=>{try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function link(h,t,c=''){return validUrl(h)?`<a href="${esc(validUrl(h))}" class="${c}" target="_blank" rel="noopener noreferrer">${t}</a>`:''}
-function credits(o){return `<figcaption>${o.candidate69?T('Fotoğraf adayı · ','Photo candidate · '):o.facade65?esc(o.title)+" · ":""}${link(o.url,o.provider69||(o.street68?'Panoramax':'Wikimedia Commons'))} · ${esc(o.by)}${o.license?' · '+(o.link?link(o.link,esc(o.license)):esc(o.license)):''}</figcaption>`}
+function credits(o){return `<figcaption>${o.bundled102?T('WebP önizleme','WebP preview')+' · ':''}${o.candidate69?T('Fotoğraf adayı · ','Photo candidate · '):o.facade65?esc(o.title)+" · ":""}${link(o.url,o.provider69||(o.street68?'Panoramax':'Wikimedia Commons'))} · ${esc(o.by)}${o.license?' · '+(o.link?link(o.link,esc(o.license)):esc(o.license)):''}</figcaption>`}
 function shot(o,p){return `<figure>${link(o.url,`<img referrerpolicy="no-referrer" alt="${esc(Locale52.label(p))}" loading="lazy" style="object-position:${Profile69.position(o)}" src="${esc(o.img)}">`)}${credits(o)}</figure>`}
 function imageFor(p){
  return Covers19.markup(p)
@@ -138,9 +138,10 @@ function facts(original){
  const patron=w.patron||t.patron||t.founder;
  const boxHistory=[box?.tr,box?.en].some(v=>v&&(v.started||v.completed||v.opened||v.architect||v.patron));
  const history=boxHistory||year||opening||architect||patron||ke?.patron||ke?.date||extra.book?.year||historical80?.architect||historical80?.completed||info81?.architect||info81?.completed||info81?.started||info81?.opened;
- const notice=history?'':state?.localPending||state?.pending?T('Künye bilgileri aranıyor…','Looking up profile details…'):T('Mevcut kaynaklarda yapım tarihi, mimar veya bani bilgisi bulunamadı.','No date, architect or patron found in the available records.');
+ const notice=history?'':state?.localPending?T('Künye bilgileri aranıyor…','Looking up profile details…'):T('Yapım tarihi, mimar ve bani bilgileri henüz doğrulanmadı.','No date, architect or patron found in the available records.');
  const [city70,district70]=Turkey20.region70(p)?.area||[];
  const rows=[
+ [T('Kayıt adı','Recorded name'),Locale52.name102(p)||T('Ad doğrulanmadı','Name unconfirmed')],
  [T('Diğer ad','Other name'),t['alt_name']||t['official_name']||extra.site?.title||pin?.alias||ke?.name||t['name:en']||w.en],
  [T('Adının kaynağı','Named after'),localized(record?.named)],
  [T('Rehberdeki ad','Directory name'),directory?.name&&directory.name!==p.n&&directory.name!==t.alt_name?directory.name:null],
@@ -160,6 +161,9 @@ function facts(original){
  [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
  supplement(T('Yapı malzemesi','Material'),'material',w.material||t['building:material']||info81?.material),
  [T('Kat sayısı','Floors'),t['building:levels']],
+ [T('Yükseklik','Height'),t.height&&/^[0-9.]+(?: m)?$/.test(t.height)?t.height.replace(/ m$/,'')+' m':null],
+ [T('Diyanet kayıt kodu','Diyanet reference'),t['ref:diyanet']],
+ [T('Yerleşim','Locality'),t['addr:place']],
  [T('Kapasite','Capacity'),t.capacity],
  [T('Korunmuşluk durumu (Wikidata)','Conservation status (Wikidata)'),localized(record?.condition)],
  [T('Miras kaydı','Heritage status'),w.heritage||t.heritage],
@@ -178,9 +182,9 @@ function facts(original){
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited'),designated:T('Özel olarak ayrılmış','Designated')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p),refs=references91(original,record,local,live);
- return `<div class="profile89" role="status">${notice}</div>
+ return `${dataRows(rows)}
+ <div class="profile89" role="status">${notice}</div>
  ${profile100(original,state)}
- ${dataRows(rows)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
  ${refs.html}
  ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
@@ -288,6 +292,8 @@ function refresh101(p){
   const alt=!img.dataset.tried&&Evidence9.alternate75(img.getAttribute('src'));
   if(alt){img.dataset.tried='1';img.src=alt;return}
   node.innerHTML=Selected67.photoSource(p)||'';
+  const entry=Selected67.display(p).find(o=>o.img===img.getAttribute('src'));
+  if(entry)Selected67.failure(p,entry.img);
  }
 }
 function analysisView(p){

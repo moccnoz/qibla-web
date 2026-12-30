@@ -428,7 +428,7 @@ document.addEventListener('click',async e=>{
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
  if(a==='filter97'){
-  if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;
+  if(b==='unnamed')unknown102=!unknown102;else if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;
   showResults();results.querySelector('[data-a="filter97:'+b+'"]')?.focus({preventScroll:true});return
  }
  if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}

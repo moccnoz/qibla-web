@@ -76,15 +76,21 @@ function importGaps18({gaps}){
 function candidates18(){
  return maybe18.length?'<div class="sectiontitle">'+T('Doğrulanmamış adaylar','Unverified candidates')+' · GeoNames · '+maybe18.length+'</div>'+batch6('g',0):''
 }
+let unknown102=false,missing102=0;
 let order97=false,onlySaved97=false,lastQuery97='';
 function results97(ids,q){
- if(lastQuery97!==q){lastQuery97=q;order97=onlySaved97=false}
+ if(lastQuery97!==q){lastQuery97=q;unknown102=order97=onlySaved97=false}
+ missing102=0;
  const here=Location76.get(),seen=new Set(),bins=new Map(),out=[];
  for(const id of ids){
   if(seen.has(id)||onlySaved97&&!saved.includes(id))continue;
   seen.add(id);
   const p=id<0?Turkey20.preview(-1-id):places[id];
   if(!p||p.duplicate20)continue;
+  if(!onlySaved97&&!Locale52.name102(p)&&!q.includes(String(p.id))){
+   missing102++;
+   if(!unknown102)continue
+  }
   // A 0.002 degree latitude bin covers more than 120 m. Widen longitude
   // bins towards the poles. Never merge by similar names alone.
   const x=Math.floor(p.lng*50),y=Math.floor(p.lat*500);
@@ -108,7 +114,8 @@ function results97(ids,q){
 }
 function filters97(){
  const item=(id,active,text)=>'<button data-a="filter97:'+id+'" aria-pressed="'+active+'">'+text+'</button>';
- const content=(Location76.get()?item('distance',order97,T('Yakından uzağa','Nearest first')):'')+
+ const content=(missing102?item('unnamed',unknown102,T('Adı eksik','Missing names')+' · '+missing102):'')+
+  (Location76.get()?item('distance',order97,T('Yakından uzağa','Nearest first')):'')+
   (saved.length?item('saved',onlySaved97,T('Kaydedilenler','Saved')):'');
  return content?'<div class="filters97">'+content+'</div>':''
 }

@@ -52,7 +52,7 @@ def entry(k):
     return packs[int(k[1:])%16].setdefault(k,dict(y=r[2],x=r[3]))
 for k,refs in official['official'].items():
     if k in inventory:entry(k)['refs']=refs
-keys=set('start_date building:start_date construction_date opening_date architect building:architect architect:tr architect:en architectural_style building:style building:material building:levels capacity wheelchair heritage operator patron founder restoration_date renovated addr:street addr:housenumber addr:neighbourhood addr:suburb addr:full'.split())
+keys=set('name name:tr official_name alt_name addr:place addr:city addr:district addr:postcode denomination religion building height ref:diyanet start_date building:start_date construction_date opening_date architect building:architect architect:tr architect:en architectural_style building:style building:material building:levels capacity wheelchair heritage operator patron founder restoration_date renovated addr:street addr:housenumber addr:neighbourhood addr:suburb addr:full'.split())
 stats=collections.Counter()
 dates=set()
 for prefix,t in [('w','way'),('n','node'),('r','relation')]:
@@ -82,6 +82,8 @@ for prefix,t in [('w','way'),('n','node'),('r','relation')]:
             if 'addr:street' not in subset:subset.pop('addr:housenumber',None)
             for key in list(subset):
                 if key in ('start_date','building:start_date','construction_date','opening_date','restoration_date','renovated') and not re.fullmatch(r'[1-9]\d{2,3}(?:-\d\d(?:-\d\d)?)?',subset[key]):del subset[key]
+            if subset.get('building')!='mosque':subset.pop('building',None)
+            if subset.get('height') and not re.fullmatch(r'[1-9]\d{0,2}(?:\.\d+)?(?: m)?',subset['height']):subset.pop('height')
             if not subset:continue
             h=entry(k)
             h['tags']=subset
@@ -92,3 +94,19 @@ print('OSM',stats,dates)
 for i,pack in enumerate(packs):
     save(root/f'local91-{i}.json',{'items':pack,'files':official['files'],'dates':sorted(dates)})
 save(root/'profiles91.json',sites)
+# Put direct OSM names in the compact inventory before constructing its search index.
+# A blank record must not inherit the name of an unrelated neighbouring feature.
+generic=lambda name:name.lower() in ('','mosque','cami','camii','mescit')
+direct={}
+for key,record in inventory.items():
+    if not generic(record[1]):continue
+    tags=packs[int(key[1:])%16].get(key,{}).get('tags',{})
+    for field in ('name:tr','name','official_name'):
+        if not generic(tags.get(field,'')):
+            direct[key]=tags[field]
+            break
+script=root/'turkey20.js'
+line=' const tagged102='+json.dumps(direct,ensure_ascii=False)+';'
+updated,count=re.subn(r'^ const tagged102=.*;$',lambda _:line,script.read_text(),flags=re.M)
+if count!=1:raise ValueError('Missing name index')
+script.write_text(updated)

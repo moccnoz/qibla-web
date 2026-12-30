@@ -39,7 +39,7 @@ const Routes67=(()=>{
    .replace(/\b(camii|camisi|cami|mosque|masjid|mosquee)\b/g,' ').replace(/\s+/g,' ').trim();
 
   const known=n=>n&&!/^(isimsiz|unnamed|unknown|yapi \d+|building \d+|mescit|mescid|prayer room)$/.test(n);
-  const names=p=>[p.n,p.tags?.name,p.tags?.['name:tr']].filter(Boolean).map(key).filter(known);
+  const names=p=>[p.n,p.tags?.name,p.tags?.['name:tr'],typeof Turkey20!=='undefined'&&Turkey20.known102?.(p)].filter(Boolean).map(key).filter(known);
   const left=names(a),right=names(b);
   const inside=(p,poly)=>{
    if(!Array.isArray(poly)||poly.length<4||poly.length>2000)return false;
@@ -76,7 +76,7 @@ const Routes67=(()=>{
   }
   return result
  }
- async function search(start,signal){
+ async function search(start,signal,includeMissing){
   if(!point(start)||Math.abs(start.lat)>85.05)throw Error('bounds');
   const [x,y]=xy5(start.lat,start.lng),isTR=start.lat>=35.6&&start.lat<=42.4&&start.lng>=25.4&&start.lng<=45.1;
   let partial=false,pack;
@@ -115,7 +115,8 @@ const Routes67=(()=>{
     }
    }
    await Promise.all([next(),next(),next()]);signal.throwIfAborted();
-   const rows=rank(start,area6(start,radius).map(r=>r.p).concat(extra),radius);
+   const all=area6(start,radius).map(r=>r.p).concat(extra);
+   const rows=rank(start,includeMissing?all:all.filter(p=>Locale52.name102(p)),radius);
    if(rows.length>=5||radius===25000)return {rows,partial,radius}
   }
  }
@@ -263,7 +264,20 @@ const Routes67=(()=>{
    origin.before(details);details.append(summary,origin,choices)
   }
   const buttons=origin.querySelectorAll('button');
+  let includeMissing=false,lastGPS=false;
+  const toggle=document.createElement('button');
+  toggle.className='names102';
+  toggle.textContent=T('Adı eksik kayıtları da göster','Include places without names');
+  toggle.setAttribute('aria-pressed','false');
+  origin.append(toggle);
+  toggle.onclick=()=>{
+   includeMissing=!includeMissing;
+   toggle.setAttribute('aria-pressed',String(includeMissing));
+   toggle.textContent=includeMissing?T('Yalnızca adı olanlar','Named places only'):T('Adı eksik kayıtları da göster','Include places without names');
+   locate(lastGPS)
+  };
   const locate=async (gps,refresh=false)=>{
+   lastGPS=gps;
    mini?.close();mini=null;ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;
    const current=()=>!signal.aborted&&host.isConnected&&dlg.open;
    dest.hidden=!active;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!gps)));
@@ -274,12 +288,12 @@ const Routes67=(()=>{
     start=gps?(recent||await L.request()):middle;
     if(!current())return;
     if(gps){if(!recent)L.save(start);target(start)}
-    const local=rank(start,area6(start,2000).map(r=>r.p),2000);
+    const local=rank(start,area6(start,2000).map(r=>r.p).filter(p=>includeMissing||Locale52.name102(p)),2000);
     if(local.length){
      choices.innerHTML='<small>'+t('Yakındaki kayıtlar kontrol ediliyor…','Checking nearby places…','Suche in der Nähe…','Recherche à proximité…','正在核对附近地点…','正在核對附近地點…')+'</small>'+
       local.map(({p,m})=>'<div class="pending77"><span>'+esc(nearLabel96(p))+'</span><b>'+range6(m)+'</b></div>').join('')
     }
-    const {rows,partial,radius}=await search(start,signal);
+    const {rows,partial,radius}=await search(start,signal,includeMissing);
     if(!current())return;
     if(find&&rows.length){
      choices.innerHTML='<small>'+rows.length+' '+T('sonuç','results')+' · '+radius/1000+' km · '+T('Kuş uçuşu','Straight line')+(start.accuracy?' · ±'+Math.round(start.accuracy)+' m':'')+(partial?' · '+T('Kısmi veri','Partial data'):'')+'</small>'+

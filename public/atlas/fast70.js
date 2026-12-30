@@ -11,7 +11,7 @@ const Fast70=(()=>{
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  function fetchIndex(file){
-  if(!pending.has(file))pending.set(file,fetch(file+'?v=84',{signal:AbortSignal.timeout(5500)}).then(r=>{
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=102',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
   }).then(data=>{
@@ -106,6 +106,10 @@ const Fast70=(()=>{
   const o=(await fetchIndex('photos101.json'))[key(p)];
   return o&&o.q===record.q&&Live67.permitted(dbKey(p),o,'exterior')&&Evidence9.photo(o.img)?o:null
  }
- return {photo101,local91,national,load,valid,directory81,profile81,credit,cover72,cover73,source72}
+ async function photos102(){
+  const {hashes}=await fetchIndex('facades102.json');
+  return Array.isArray(hashes)?new Set(hashes):null
+ }
+ return {photos102,photo101,local91,national,load,valid,directory81,profile81,credit,cover72,cover73,source72}
 })();
 if(typeof module==='object')module.exports=Fast70;

@@ -72,17 +72,32 @@ const Locale52=(()=>{
   const k=p.type?.[0]+p.id,a=typeof Aliases52==='undefined'?null:Aliases52[k],b=typeof Aliases55==='undefined'?null:Aliases55[k];
   return a&&b?{...b,...a}:a||b||{}
  }
+ // A location descriptor is for presentation only. Never feed it back into matching.
+ const unnamed102=n=>!n||/^(?:(?:isimsiz|unnamed|unknown) (?:cami|mescit|mosque|prayer room)|unbenannte moschee|mosquee sans nom|未命名清真寺|cami[i]?|mescit|mescid|mosque|masjid|prayer room|yapi|building|mosquee|moschee|مسجد|جامع|清真寺)(?:\s*#?\d+)?$/u.test(String(n).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ı','i').replace(/^≈\s*/,'').trim());
+ function name102(p){
+  if(!unnamed102(p.n))return p.n;
+  const tags=p.tags||{},k=p.type?.[0]+p.id;
+  const options=[tags['name:'+current],tags.name,tags.official_name,tags['name:tr'],tags['name:en'],...Object.values(aliases(p))];
+  if(typeof Names50!=='undefined'&&['node','way','relation','eren'].includes(p.type))options.push(Names50.label(k));
+  if(typeof Turkey20!=='undefined'&&(!p.cc||p.cc==='TR')&&p.lat>=35&&p.lat<=43&&p.lng>=25&&p.lng<=45)options.push(Turkey20.known102?.(p));
+  return options.find(x=>typeof x==='string'&&!unnamed102(x))||''
+ }
+ function descriptor102(p){
+  const area=p.tags?.['addr:street']||p.tags?.['addr:neighbourhood']||p.d?.split(',')[0];
+  const kind=/mesci|prayer room/i.test(p.n||'')?t('Mescit','Prayer room'):t('Cami','Mosque');
+  return [area,kind+(p.id?' #'+String(p.id).slice(-5):'')].filter(Boolean).join(' · ')
+ }
  function label(p){
-  const n=p.n||'';
-  if(p.type==='city'||!n)return n;
-  if(/^(?:İsimsiz cami|Unnamed mosque|Unbenannte Moschee|Mosquée sans nom|未命名清真寺)$/i.test(n))return t('İsimsiz cami','Unnamed mosque');
+  if(p.type==='city'||p.city)return p.n||'';
+  const n=name102(p);
+  if(!n)return descriptor102(p);
   const prefix=n.startsWith('≈ ')?'≈ ':'',v=aliases(p);
   const local=typeof Asia53==='undefined'?'':Asia53.labels(p.type?.[0]+p.id,current);
   if(local&&(current!=='en'||!p.tags?.['name:en']))return prefix+local;
   const langs=current==='zh-Hant'?['zh-hk','zh-hant','zh']:current==='zh-Hans'?['zh-cn','zh-hans','zh']:[current];
   for(const lang of langs){
    const s=p.tags?.['name:'+lang]||p.tags?.['name:'+lang.replace('hant','Hant').replace('hans','Hans')]||v[lang];
-   if(typeof s==='string'&&s.trim())return prefix+s
+   if(typeof s==='string'&&!unnamed102(s))return prefix+s
   }
   if(current==='tr')return n;
   const [m,room]=({ko:[' 모스크',' 기도실'],en:[' Mosque',' Prayer Room'],de:[' Moschee',' Gebetsraum'],fr:['Mosquée de ','Salle de prière de '],'zh-Hans':['清真寺','祈祷室'],'zh-Hant':['清真寺','祈禱室']})[current];
@@ -106,6 +121,6 @@ const Locale52=(()=>{
  const intro84={"tr": ["Qible ne işe yarar?", "Qible, bulunduğun yerden Kabe’nin yönünü gösterir. Yakındaki camileri bulabilir, yol tarifi alabilir ve seçtiğin caminin bina yönünü kıbleyle karşılaştırabilirsin.", "Haritada gördüğün sapma, bina ekseni ile kıble arasındaki açıdır. İçerideki saflar farklı bir yöne bakabilir. Fotoğraf varsa halı çizgilerini ve mihrabı ayrıca inceleyebilirsin.", "Qible hakkında", "Hesaplama ve veri kaynakları"], "en": ["What does Qible do?", "Qible shows the direction of the Kaaba from your location. Find nearby mosques, get directions and compare a building’s orientation with the qibla.", "The angle on the map compares the building axis with the qibla. Prayer rows inside can face another way. When photos are available, inspect the carpet lines and mihrab separately.", "About Qible", "Method and data sources"], "de": ["Was bietet Qible?", "Qible zeigt die Richtung zur Kaaba von deinem Standort aus. Finde Moscheen in der Nähe, plane deinen Weg und vergleiche die Gebäudeachse mit der Gebetsrichtung.", "Die Abweichung bezieht sich auf die Gebäudeachse. Die Gebetsreihen können anders ausgerichtet sein. Auf verfügbaren Fotos kannst du Teppichlinien und Gebetsnische prüfen.", "Über Qible", "Berechnung und Quellen"], "fr": ["À quoi sert Qible ?", "Qible indique la direction de la Kaaba depuis votre position. Trouvez une mosquée à proximité, obtenez un itinéraire et comparez son axe à la qibla.", "L’écart affiché concerne l’axe du bâtiment. Les rangées de prière peuvent suivre une autre direction. Les photos disponibles permettent d’examiner le tapis et le mihrab.", "À propos de Qible", "Calcul et sources"], "ko": ["Qible은 어떤 서비스인가요?", "현재 위치에서 카바가 있는 방향을 확인하고 가까운 모스크를 찾아 길 안내를 받을 수 있습니다. 건물 축과 키블라 방향도 비교할 수 있습니다.", "지도에 표시된 각도는 건물 축과 키블라 방향의 차이입니다. 실내 예배 대열의 방향은 다를 수 있습니다. 사진이 있으면 카펫의 선과 미흐라브를 따로 살펴보세요.", "Qible 소개", "계산 방법 및 자료 출처"], "zh-Hans": ["Qible 有什么用途？", "Qible 显示从当前位置前往克尔白的方向。您可以查找附近的清真寺、获取路线，并比较建筑轴线和礼拜朝向。", "地图显示的是建筑轴线与礼拜朝向的夹角。室内礼拜队列的方向可能有所不同。如有照片，可另行查看地毯线条和米哈拉布。", "关于 Qible", "计算方法与数据来源"], "zh-Hant": ["Qible 有甚麼用途？", "Qible 顯示從目前位置望向天房的方向。你可以尋找附近的清真寺、查閱路線，並比較建築軸線與禮拜方向。", "地圖顯示建築軸線與禮拜方向的夾角。室內禮拜隊列的方向可能有所不同。如有相片，可另行查看地毯線條和米哈拉布。", "關於 Qible", "計算方法及資料來源"]};
  const guidePath=()=>({tr:'/rehber/',en:'/en/guide/',de:'/de/guide/',fr:'/fr/guide/',ko:'/ko/guide/','zh-Hans':'/zh-cn/guide/','zh-Hant':'/zh-hk/guide/'})[current];
  function requested(){const l=new URLSearchParams(globalThis.location?.search).get('hl');return langs.includes(l)?l:null}
- return {requested,select,detect,t,menu,label,tag,aliases,guidePath,get intro(){return intro84[current]}, get current(){return current}}
+ return {name102,unnamed102,requested,select,detect,t,menu,label,tag,aliases,guidePath,get intro(){return intro84[current]}, get current(){return current}}
 })();
 if(typeof module==='object')module.exports=Locale52;

@@ -53,14 +53,24 @@ const Selected67=(()=>{
   }
   return {...p,tags,wiki,photos:display(p)}
  }
+ let bundled102;
  function display(p){
+  return candidates102(p).map(o=>{
+   if(!bundled102?.has(o.hash)||!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(o.img))return o;
+   const img='facades102/'+o.hash+'.webp';
+   if(failed(img))return o;
+   crops19[img]=o.meta||crops19[o.img];
+   return {...o,img,bundled102:true}
+  }).filter(o=>state(p)?.auto!==false||!/^https?:/i.test(o.img))
+ }
+ function candidates102(p){
   const s=state(p),local=(p.photos||[]).filter(o=>o.img&&!failed(o.img));
   if(local.some(o=>crops19[o.img]))return local;
   const pin=s?.auto&&!s.r?.mismatch&&Live67.allowed({...p,tags:{...p.tags,...s.r?.tags}})&&Profile69.preview(p);
   if(pin&&!failed(pin.img)){crops19[pin.img]=pin.meta;return [pin]}
   const featured=Local71.preview(p,s);
   if(featured&&!failed(featured.img)){crops19[featured.img]=featured.meta;return [featured]}
-  if(!s?.auto)return local;
+  if(!s)return local;
   const reviewed=Fast70.valid(p,s)?.cover||Fast70.cover72(p,s)||Fast70.cover73(p,s);
   if(reviewed&&!failed(reviewed.img)&&Evidence9.photo(reviewed.img)&&Live67.permitted(dbKey(p),reviewed,'exterior')){
    crops19[reviewed.img]=reviewed.meta;
@@ -71,7 +81,7 @@ const Selected67=(()=>{
    crops19[indexed.img]=indexed.meta;
    return [{...indexed,facade65:true,candidate69:true}]
   }
-  const fallback=(s?.r?.exterior||[]).filter(o=>!failed(o.img)).map(o=>{
+  const fallback=(s.auto&&s.r?.exterior||[]).filter(o=>!failed(o.img)).map(o=>{
    crops19[o.img]=o.meta;return {...o,file:'File:'+o.title,facade65:true}
   });
   if(fallback.length)return [fallback[0]];
@@ -80,6 +90,7 @@ const Selected67=(()=>{
    crops19[photo.img]=photo.meta;
    return [{...photo,file:'File:'+photo.title,facade65:true,candidate69:true}]
   }
+  if(!s.auto)return local;
   const candidate74=Lookup74.preview(p,s);
   if(candidate74&&!failed(candidate74.img)&&!local.length){
    crops19[candidate74.img]=candidate74.meta;return [candidate74]
@@ -127,7 +138,7 @@ const Selected67=(()=>{
    if(s?.auto&&!s.pending&&!s.recovered77&&!s.r?.rate&&!display(p).length&&p.photos?.some(o=>o.img===src)){
     activate(p,true,false,true);if(active)active.recovered77=true
    }
-   cardUI();street(state(p))
+   cardUI();if(state(p))redraw(state(p));street(state(p))
   }
  }
  function merge(p,list){
@@ -206,14 +217,15 @@ const Selected67=(()=>{
   const showHint=h=>{
     if(h&&current(s)&&h!==s.hint){s.hint=h;redraw(s)}
    };
+  const previews=bundled102?Promise.resolve():Fast70.photos102().then(hashes=>{if(hashes)bundled102=hashes});
   const local=Promise.allSettled([
-   Fast70.load(s.p,showHint).then(showHint),
+   Promise.all([Fast70.load(s.p),previews]).then(([h])=>showHint(h)),
    Fast70.local91(s.p).then(h=>{if(h&&current(s)){s.local91=h;redraw(s)}}),
    Fast70.national(s.p).then(async h=>{
     if(!h||!current(s))return;
     s.national=h;redraw(s);
-    if(!s.auto||!national(s))return;
-    const image=await Fast70.photo101(s.p,h);
+    if(!national(s))return;
+    const [image]=await Promise.all([Fast70.photo101(s.p,h),previews]);
     if(image&&current(s)){s.image101=image;redraw(s)}
    })
   ]).then(()=>{if(current(s)){s.localPending=false;redraw(s)}});
