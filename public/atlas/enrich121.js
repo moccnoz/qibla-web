@@ -2,7 +2,7 @@
 const Enrich121=(()=>{
  const pending=new Map();
  const read=path=>{
-  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=122',{signal:AbortSignal.timeout(7500)})
+  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=127',{signal:AbortSignal.timeout(7500)})
    .then(r=>{if(!r.ok)throw Error('unavailable');return r.json()})
    .catch(()=>{pending.delete(path);return null}));
   return pending.get(path)
@@ -43,12 +43,21 @@ const Enrich121=(()=>{
  }
  function contextCard(p,record){
   if(!record)return '';
-  const {a,s,h,g,office,history}=record;
+  const {a,s,h,g,office,history,city123}=record;
   const distance=(name,m)=>((Locale52.label(p)==='≈ '+name)?'':name+' · ')+T('Kayıtlar arası ','Records apart · ')+m+' m';
   const label=T('Yakın yerleşim','Nearby locality');
   const item=(title,value,ref)=>'<div><small>'+title+'</small><strong>'+esc(value)+'</strong><span>'+ref+'</span></div>';
   const directory=id=>link('https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k','erenfazlioglu · '+id+' ↗');
+  const cities={
+   Bursa:['Bursa BŞB','https://acikyesil.bursa.bel.tr/dataset/dini-tesisler','https://acikyesil.bursa.bel.tr/license'],
+   Tuzla:['Tuzla Belediyesi','https://veri.tuzla.bel.tr/dataset/ibadethaneler','https://opendefinition.org/licenses/cc-by/'],
+   Konya:['Konya BŞB','https://acikveri.konya.bel.tr/dataset/camiler','https://creativecommons.org/licenses/by/4.0/']
+  };
+  const source=cities[city123?.[0]];
   return '<section class="local121">'+
+   (source?item(city123[4]?T('Belediye · olası ad','Municipality · possible name'):T('Belediye kaydı','Municipal record'),
+    [city123[1],city123[2],city123[3]+' m'].filter(Boolean).join(' · '),
+    link(source[1],source[0]+' ↗')+' · '+link(source[2],T('Lisans','License'))):'')+
    (history?item(T('Yapı bilgisi','Building details'),T(history[0],history[1]),link(history[3],esc(history[2])+' ↗')):'')+
    (office?item(office[3]?T('Olası ad · doğrulanmadı','Possible name · unconfirmed'):T('İlçe listesinde benzer ad','District directory name match'),
     office[0],(office[3]?T('Yakın yerleşime göre önerildi. ','Based on a nearby locality. '):'')+
