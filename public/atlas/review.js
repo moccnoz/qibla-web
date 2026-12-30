@@ -110,6 +110,20 @@ function profile100(p,s){
   frame+(a?'<small>'+T('Çizgiler fotoğraftaki saf adaylarını gösterir. Gerçek yön için bağımsız kuzey referansı gerekir.','Lines mark possible rows. An independent north reference is needed for a bearing.')+'</small>':'')+
   '<div class="buttons100">'+el(a?'preview67':'lab',a?T('Çizgileri incele','Inspect lines'):labName())+el('tab:0',T('Ayrıntılı analiz','Full analysis'))+'</div></section>'
 }
+// Province directorate facts are linked by exact national OSM ID and Wikidata QID.
+function localFacts103(p,record){
+ const id=p.type+':'+p.id;
+ const feature={
+  'relation:1653339':['Q1381468','adana','231181/sabanci-merkez-cami',T('Ana kubbe çapı','Main dome diameter'),'32 m',T('İç kapasite','Indoor capacity'),(20000).toLocaleString(english?'en':'tr')],
+  'way:26434413':['Q32339','bursa','70236/camiler',T('Plan ölçüleri','Plan dimensions'),'55 × 69 m',T('İç alan','Interior area'),(3165.5).toLocaleString(english?'en':'tr')+' m²'],
+  'way:874965679':['Q127632856','ankara','398368/camiler',T('Minber ustası','Minbar craftsman'),'Mehmet Bin Beyazit',T('Minber tarihi','Minbar date'),'1413'],
+  'way:928922066':['Q127632880','ankara','398368/camiler',T('Banisi (il müdürlüğü)','Patron (provincial source)'),'Ahi Yakup',T('Yapım yılı (il müdürlüğü)','Construction year (provincial source)'),'1392'],
+  'way:155197582':['Q769575','ankara','398368/camiler',T('Duvar malzemesi','Wall material'),T('Tuğla','Brick'),T('Çatı kaplaması','Roof covering'),T('Kiremit','Tile')]
+ }[id];
+ if(!feature||record?.q!==feature[0])return null;
+ const [,province,slug,k,v,k2,v2]=feature;
+ return {rows:[[k,v],[k2,v2]],ref:link('https://'+province+'.ktb.gov.tr/TR-'+slug+'.html',T('İl Kültür ve Turizm Müdürlüğü','Provincial Directorate of Culture and Tourism')+' ↗')}
+}
 function facts(original){
  const p=Selected67.view(original),extra=Local71.extra(original,Selected67.state(original));
  const historical80=Fast70.valid(original,Selected67.state(original))?.profile80;
@@ -128,6 +142,7 @@ function facts(original){
   }
   return [label,null]
  }
+ const provincial=localFacts103(original,record);
  const revisions=[...new Set([historical80?.id,info81?.id].filter(Boolean))];
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
  const state=Selected67.state(original),t=p.tags,w=p.wiki,dates=time7(p);
@@ -160,6 +175,7 @@ function facts(original){
  [T('Tarihçe','History'),extra.site?T('Mihrişah Sultan’ın Taksim Topçu Kışlası’ndaki camisinin bedeliyle Reşitpaşa’da yeniden inşa edildi.','Rebuilt in Reşitpaşa using proceeds from Mihrişah Sultan’s mosque at the Taksim Artillery Barracks.'):''],
  [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
  supplement(T('Yapı malzemesi','Material'),'material',w.material||t['building:material']||info81?.material),
+ ...(provincial?.rows||[]),
  [T('Kat sayısı','Floors'),t['building:levels']],
  [T('Yükseklik','Height'),t.height&&/^[0-9.]+(?: m)?$/.test(t.height)?t.height.replace(/ m$/,'')+' m':null],
  [T('Diyanet kayıt kodu','Diyanet reference'),t['ref:diyanet']],
@@ -186,6 +202,8 @@ function facts(original){
  <div class="profile89" role="status">${notice}</div>
  ${profile100(original,state)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
+ ${provincial?'<div class="refs91">'+provincial.ref+'</div>':''}
+ ${Turkey20.suggestion103(original)?'<div class="refs91">'+link('https://hocaapp.com/acik-veri/',T('Ad önerisi · OSM, Hoca AI · 16.10.2026','Name suggestion · OSM, Hoca AI · 16 Oct 2026')+' ↗')+'</div>':''}
  ${refs.html}
  ${p.photos[0]?shot(p.photos[0],p):p.aux?'':drawing(p)}
  ${Profile69.sources(p,live,refs.showKE)}

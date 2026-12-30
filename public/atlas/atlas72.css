@@ -507,3 +507,63 @@ body:not(.noCard) .fix76 span{display:none}
 .trip67 .origin67 .names102{justify-content:center;font-size:13px;padding:6px;min-height:36px;color:var(--nav67);background:transparent}
 .trip67 .origin67 .names102[aria-pressed=true]{color:var(--nav67);background:var(--wash67)}
 .rev-main .facts dd{overflow-wrap:anywhere}
+
+/* Keep map and destinations simultaneously visible in tablet and split views. */
+@media(min-width:761px){
+ #top .navi button.nearBtn97{display:flex;gap:6px;background:#294cce;color:white;min-height:42px;padding:0 12px}
+ #top .navi button.nearBtn97 span{display:inline}
+ #top .navi button.live52{background:var(--paper);color:var(--ink)}
+}
+@media(min-width:761px) and (max-width:1120px){
+ #top .navi{display:flex;gap:4px}
+ #top .navi button{min-width:42px;min-height:42px}
+ #top .navi button:not(.nearBtn97) span{display:none}
+ #card .location .route67{margin:0;min-height:40px}
+ #card .location .place96{flex-basis:100%}
+ #card .location{gap:7px}
+}
+@media(min-width:720px) and (min-height:540px){
+ #dialog:has(.near97){width:min(980px,95vw);max-width:95vw;max-height:94dvh}
+ .hub33.near97{padding:20px 22px}
+ .near97 .origin67{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .near97 .origin67>div{flex:1}
+ .near97 .origin67 button.names102{width:auto;max-width:36%;min-height:44px}
+ .near97 .choices67:has(.map97){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:16px;--height103:clamp(280px,calc(92dvh - 225px),550px)}
+ .near97 .choices67>small{grid-column:1/-1;text-align:left;margin:4px 0 10px}
+ .near97 .map97{grid-row:2/4;grid-column:1;height:var(--height103)}
+ .near97 .credit97{grid-column:1;grid-row:4;align-self:start}
+ .near97 .list97{grid-column:2;grid-row:2;height:calc(var(--height103) - 96px);border-radius:14px;scroll-padding:4px}
+ .near97 .foot97{grid-column:2;grid-row:3;min-width:0}
+ .near97 .list97 button{min-height:55px}
+ .near97 .map97 button[data-pin97]{width:38px;height:38px}
+}
+@media(max-width:719px){
+ .near97 .choices67:has(.map97){display:flex;flex-direction:column}
+ .near97 .choices67 .map97{height:clamp(114px,28dvh,270px)}
+ .near97 .choices67 .list97{height:clamp(102px,calc(65dvh - 318px),285px)}
+ .near97 .trip67 .origin67 .names102{min-height:38px;padding:5px}
+ .near97 .foot97{padding-bottom:env(safe-area-inset-bottom,0px)}
+ .near97 .list97 button{padding:9px;min-height:48px}
+ #card[data-level97] .dismiss{width:36px;height:36px}
+ #card[data-level97] .cardactions .toggle97{flex-basis:42px}
+}
+@media(max-height:660px) and (max-width:719px){
+ .hub33.near97{padding:9px 12px}
+ .near97 .trip67{margin-top:3px;gap:3px}
+ .near97 .trip67 .origin67 .names102{min-height:32px}
+ .near97 .choices67 .map97{height:22dvh}
+ .near97 .choices67 .list97{height:clamp(96px,calc(71dvh - 292px),170px)}
+ .near97 .foot97 .target96{margin:5px 0 0}
+}
+@media(min-width:761px){
+ #top .navi button.nearBtn97{width:auto;min-width:max-content;flex:none}
+ #top .navi{height:52px}
+}
+@media(min-width:761px) and (max-width:1120px){
+ #top .navi button.live52{width:auto;min-width:44px}
+ #top .navi button.live52 span{display:inline}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #card[data-level97] .openPhoto .streetLabel68{font-size:0;top:auto;bottom:2px;left:2px;padding:1px 4px;max-width:none;border-radius:6px}
+ #card[data-level97] .openPhoto .streetLabel68:after{content:'≈';font-size:14px;line-height:16px}
+}

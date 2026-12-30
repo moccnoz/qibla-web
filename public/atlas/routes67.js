@@ -76,6 +76,27 @@ const Routes67=(()=>{
   }
   return result
  }
+ // Hide an unverified second label next to its named counterpart in named-only
+ // results. Never merge footprints. Both remain available in the complete list.
+ function visible103(all,includeMissing){
+  if(includeMissing)return all;
+  const named=all.filter(p=>available(p)&&Locale52.name102(p));
+  const exact=new Map();
+  for(const p of named){
+   const name=Locale52.name102(p);
+   if(name.startsWith('≈ '))continue;
+   if(!exact.has(name))exact.set(name,[]);
+   exact.get(name).push(p)
+  }
+  return all.filter(p=>{
+   if(!available(p))return true;
+   const name=Locale52.name102(p);
+   if(!name)return false;
+   if(!name.startsWith('≈ '))return true;
+   return !(exact.get(name.slice(2))||[]).some(x=>metric6(x,p).m<=25&&
+    Turkey20.decision99(x,p)!=='different'&&!(p.tags?.wikidata&&x.tags?.wikidata&&p.tags.wikidata!==x.tags.wikidata))
+  })
+ }
  async function search(start,signal,includeMissing){
   if(!point(start)||Math.abs(start.lat)>85.05)throw Error('bounds');
   const [x,y]=xy5(start.lat,start.lng),isTR=start.lat>=35.6&&start.lat<=42.4&&start.lng>=25.4&&start.lng<=45.1;
@@ -116,7 +137,7 @@ const Routes67=(()=>{
    }
    await Promise.all([next(),next(),next()]);signal.throwIfAborted();
    const all=area6(start,radius).map(r=>r.p).concat(extra);
-   const rows=rank(start,includeMissing?all:all.filter(p=>Locale52.name102(p)),radius);
+   const rows=rank(start,visible103(all,includeMissing),radius);
    if(rows.length>=5||radius===25000)return {rows,partial,radius}
   }
  }
@@ -267,13 +288,13 @@ const Routes67=(()=>{
   let includeMissing=false,lastGPS=false;
   const toggle=document.createElement('button');
   toggle.className='names102';
-  toggle.textContent=T('Adı eksik kayıtları da göster','Include places without names');
+  toggle.textContent=T('Tüm kayıtları göster','Include all places');
   toggle.setAttribute('aria-pressed','false');
   origin.append(toggle);
   toggle.onclick=()=>{
    includeMissing=!includeMissing;
    toggle.setAttribute('aria-pressed',String(includeMissing));
-   toggle.textContent=includeMissing?T('Yalnızca adı olanlar','Named places only'):T('Adı eksik kayıtları da göster','Include places without names');
+   toggle.textContent=includeMissing?T('Yalnızca adı olanlar','Named places only'):T('Tüm kayıtları göster','Include all places');
    locate(lastGPS)
   };
   const locate=async (gps,refresh=false)=>{
@@ -288,7 +309,7 @@ const Routes67=(()=>{
     start=gps?(recent||await L.request()):middle;
     if(!current())return;
     if(gps){if(!recent)L.save(start);target(start)}
-    const local=rank(start,area6(start,2000).map(r=>r.p).filter(p=>includeMissing||Locale52.name102(p)),2000);
+    const local=rank(start,visible103(area6(start,2000).map(r=>r.p),includeMissing),2000);
     if(local.length){
      choices.innerHTML='<small>'+t('Yakındaki kayıtlar kontrol ediliyor…','Checking nearby places…','Suche in der Nähe…','Recherche à proximité…','正在核对附近地点…','正在核對附近地點…')+'</small>'+
       local.map(({p,m})=>'<div class="pending77"><span>'+esc(nearLabel96(p))+'</span><b>'+range6(m)+'</b></div>').join('')

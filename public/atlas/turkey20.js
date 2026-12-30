@@ -14,6 +14,12 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
  const cell=(x,y)=>x*10000+y;
  // OSM names matched by object ID and coordinates when building the inventory.
  const tagged102={"w380034658": "Önder Merkez Camii", "w601490839": "Yolçatı Köyü Cami", "w1252219340": "Yeşiltepe Köyü Cami", "w1258514580": "Tavak Köü Cami", "w600763924": "Mustafa Emine Durna Cami", "w960057635": "Bakacak Köyü Cami", "w506395383": "Ahmediye Cami", "w461296115": "İpekyolu Hatuniye Camii", "w1592186111": "Doğtaş Camii", "w1564754180": "Molla Gürani Cami"};
+ // Unique nearby OSM snapshot candidates only. Do not use as verified identity.
+ const hints103={w496659626:'Kaleyolu Mahallesi Camii',e2795429:'Asri Mezarlık Cami',e974969:'Asfalt Cami ve Kuran Kursu'};
+ const suggestion103=p=>{
+  const r=rows[number(p)];
+  return r&&id(p)===r[0]&&!name50(r)&&Math.hypot(p.lat-r[2]/1e6,(p.lng-r[3]/1e6)*.78)*111200<10?hints103[r[0]]:''
+ };
  const name50=r=>r[1]&&!Locale52.unnamed102(r[1])?r[1]:tagged102[r[0]]||(typeof Names50!=='undefined'&&Names50.label(r[0]))||'';
  function known102(p){
   const r=rows[number(p)];
@@ -91,7 +97,7 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
   const ix=Speed28.index();
   for(let j=0;j<list.length;j++){
    const r=list[j];
-   const s=tokens[j]=Places18.fold(r[7]?.length?[name50(r),...r[7]].join(' '):name50(r))+' '+names[r[4]]+' '+Places18.fold(typeof Local71==='undefined'?'':Local71.alias(r[0]));
+   const s=tokens[j]=Places18.fold(r[7]?.length?[name50(r),...r[7]].join(' '):name50(r))+' '+names[r[4]]+' '+Places18.fold(hints103[r[0]]||'')+' '+Places18.fold(typeof Local71==='undefined'?'':Local71.alias(r[0]));
    ix.add(s,j);
    if(j%850===849)await tick()
   }
@@ -509,5 +515,5 @@ async function open(j=null){
   if(!r||r[5]&4||Math.hypot((p.lat-r[2]/1e6)*111200,(p.lng-r[3]/1e6)*84000)>45)return;
   return {area:districts[r[4]],name:name50(r),key:r[0],aliases:r[7]||[]}
  }
- return {known102,decision99,region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
+ return {suggestion103,known102,decision99,region70,has37:id=>full29||!!loader29?.has(id),region29,stage29,failed:()=>failed29,pending:()=>indexing28,start,install,measured,bind,number,search,near,visible,frame,preview,attach,pick,open,badge,provenance,room}
 })();

@@ -80,7 +80,10 @@ const Locale52=(()=>{
   const options=[tags['name:'+current],tags.name,tags.official_name,tags['name:tr'],tags['name:en'],...Object.values(aliases(p))];
   if(typeof Names50!=='undefined'&&['node','way','relation','eren'].includes(p.type))options.push(Names50.label(k));
   if(typeof Turkey20!=='undefined'&&(!p.cc||p.cc==='TR')&&p.lat>=35&&p.lat<=43&&p.lng>=25&&p.lng<=45)options.push(Turkey20.known102?.(p));
-  return options.find(x=>typeof x==='string'&&!unnamed102(x))||''
+  const resolved=options.find(x=>typeof x==='string'&&!unnamed102(x));
+  if(resolved)return resolved;
+  const hint=typeof Turkey20!=='undefined'&&p.type&&p.cc==='TR'&&Turkey20.suggestion103?.(p);
+  return hint?'≈ '+hint:''
  }
  function descriptor102(p){
   const area=p.tags?.['addr:street']||p.tags?.['addr:neighbourhood']||p.d?.split(',')[0];
