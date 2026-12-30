@@ -150,6 +150,12 @@ function paint(){
   focusEl.style.transform=`translate(${a}px,${b}px)`;
   const stamp=[selected,Footprint66.context(p)?.path,archiveFor(p).length,p.axis,p.unknown,p.aux,p.q,p.delta,tol,r,beam,layers.ray,Locale52.current,dark,W,H].join('_');
   if(stamp!==focusEl.dataset.stamp||focusEl.path66!==p.outline){focusEl.path66=p.outline;focusEl.dataset.stamp=stamp;focusEl.innerHTML=heading(p,r,beam,qx,qy)}
+  // The card repeats the bearing. Suppress the floating label at map edges.
+  const tag=focusEl.querySelector('.beamtag');
+  if(tag){
+   const x=a+qx*beam,y=b+qy*beam;
+   tag.style.visibility=x<78||x>W-78||y<24||y>H-24?'hidden':''
+  }
  }
  $('[data-a=plus]').disabled=manualZoom>=9;$('[data-a=minus]').disabled=manualZoom<=.00055;
  if(measure){
@@ -240,6 +246,7 @@ function cardUI(){
  document.body.classList.toggle('noCard',!cardOpen);card.hidden=!cardOpen;
  Selected67.activate(cardOpen?selectedPlace():null);
  if(!cardOpen)return;
+ Geometry131.selectedCard(selectedPlace());
  card.classList.toggle('unknown5',!!selectedPlace().unknown);if(selectedPlace().unknown){card.innerHTML=profile5(selectedPlace());Covers19.update();return}
  const p=selectedPlace(),ok=valid(p),s=saved.includes(selected);
  const save=cls=>ib('save','bookmark',s?T('Kaydı kaldır','Remove from saved'):T('Kaydet','Save'),cls+(s?' saved':''),21,s);
@@ -251,7 +258,7 @@ function cardUI(){
  <div class="metric"><div class="statname">${ic('compass',19)}${qLabel()}</div><strong>${format(p.q)}</strong></div>
  <div class="metric"><div class="statname">${ic('building',19)}${p.liveLabel?T('Son eksen','Combined axis'):bLabel()}</div><strong>${format(p.axis)}<span class="opposite22"> ↔ ${format(Optics.wrap(p.axis+180))}</span></strong></div>
  <div class="metric"><div class="statname">${ic('angle',19)}${T('Bina ekseni farkı','Building offset')}</div><div class="tags"><span class="inside ${ok?'':'out'}">${ok?ic('ok',14):''}${ok?inTol():outTol()}</span><strong class="delta ${ok?'':'out'}">${format(p.delta)}</strong></div></div></div>
- <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${T('Bina farkı','Building gap')} ${format(p.delta)}</strong></div>`}${summaryLine(p)}${typeof Trust33==='undefined'?'':Trust33.badge(p)}${small()?'':actions}</div>${small()?actions:''}`;
+ <div class="mobile smallstats"><span>${qLabel()} <b>${format(p.q)}</b></span><strong class="${ok?'':'out'}">${T('Bina farkı','Building gap')} ${format(p.delta)}</strong></div>`}${p.source131?'<div class="source131">'+link('https://www.openstreetmap.org/way/'+p.source131,'© OpenStreetMap ↗')+' · '+T('Bina izinden hesaplandı. Saf yönü ölçülmedi.','Based on footprint. Prayer rows not measured.')+'</div>':''}${summaryLine(p)}${typeof Trust33==='undefined'?'':Trust33.badge(p)}${small()?'':actions}</div>${small()?actions:''}`;
  sheet97(p);Covers19.update();
 }
 let flyFrame=0;
@@ -353,7 +360,7 @@ window.addEventListener('blur',cancelTap78);
 map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-Math.min(110,Math.max(-110,e.deltaY))*.0024),e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)},{passive:false});
 map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)};
 const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),UX120.address(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+'</small></span>','searchrow')};
+const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),UX120.address(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+Interest131.mark(p)+'</small></span>','searchrow')};
 let cursor=-1,hits=[];
 function fit98(){
  if(results.hidden)return;
@@ -370,7 +377,7 @@ function showResults(){
  $('#area6').hidden=true;box.hidden=true;menu='';cursor=-1;let q=norm($('#query').value.trim());
  stop5();if(q){if(!Turkey20.failed())Turkey20.start();results.hidden=false;results.innerHTML=local5(q);results.scrollTop=0;return}
  if(typeof Atlas45!=='undefined')Atlas45.clear();
- hits=places.slice(0,7).map((_,i)=>i);
+ hits=places.slice(0,7).map((_,i)=>i).sort((a,b)=>Interest131.score(places[b].type[0]+places[b].id)-Interest131.score(places[a].type[0]+places[a].id));
  results.hidden=false;results.innerHTML='<div class="sectiontitle">'+(q?(hits.length+' '+T('sonuç','results')):T('İstanbul · Öne çıkan camiler','Istanbul · Featured mosques'))+'</div>'+hits.slice(0,q?hits.length:7).map(entry).join('')+(!hits.length?'<p class="muted" style="padding:8px">'+T('İstanbul pilotundaki 504 kayıtta eşleşme bulunamadı.','No matches in this 504-record Istanbul pilot.')+'</p>':'');
 }
 function searchKeys(e){
@@ -435,7 +442,7 @@ document.addEventListener('click',async e=>{
   if(b==='unnamed')unknown102=!unknown102;else if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;
   showResults();results.querySelector('[data-a="filter97:'+b+'"]')?.focus({preventScroll:true});return
  }
- if(a==='pick'){metric80('mosque_select');if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
+ if(a==='pick'){Interest131.select(+b,!!btn.closest('#results')&&!!$('#query').value.trim());metric80('mosque_select');if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
  if(a==='feature'&&b==='compass')metric80('live_compass_open');
  if(a==='tab'&&b==='1')metric80('mosque_profile_open');
  if(a==='start68')metric80('row_analysis_request');

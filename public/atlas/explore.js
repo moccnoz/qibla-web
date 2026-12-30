@@ -228,6 +228,7 @@ function local5(q){
  remote5=normalize6(q).length>=2?match6(q):[];
  const mosques=match6(q,false);const ids=Turkey20.search(q,mosques.map(p=>idx5.get(dbKey(p))));
  const landmark=Search130.rank(q,ids);
+ Interest131.sort(ids,q,landmark);
  const region=!pair&&normalize6(q).length>=2&&Search130.regions(q,remote5);
  if(region&&!landmark&&remote5[0].level130===1){
   const district=remote5[0],local=[],rest=[];

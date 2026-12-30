@@ -28,9 +28,150 @@ function shape5(poly,q){
  const k=100/Math.max(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y));
  return {axis,poly,outline:'M'+pts.map(([u,v])=>((u-x)*k).toFixed(2)+','+((y-v)*k).toFixed(2)).join(' ')+'Z'}
 }
+// Aggregate Wikimedia referrals + a bounded, in-memory count of explicit choices.
+// Never store query strings, device IDs or coordinates.
+const Interest131=(()=>{
+ const session=new Map(),key=p=>p?.type?.[0]+String(p?.id);
+ let counts={},period='';
+ const place=i=>i<0?Turkey20.preview(-1-i):places[i];
+ function choose(k,search){
+  if(!/^[nwrgek]\d+$/.test(k))return;
+  const row=session.get(k)||{count:0,last:0};
+  if(Date.now()-row.last<15000)return;
+  session.set(k,{...row,count:Math.min(4,row.count+(search?2:1)),last:Date.now()});
+  if(session.size>100)session.delete(session.keys().next().value)
+ }
+ // Only count a settled name if it identifies one known result unambiguously.
+ let settled;
+ document.addEventListener('input',e=>{
+  if(e.target.id!=='query')return;
+  clearTimeout(settled);
+  settled=setTimeout(()=>{
+   if(results.hidden||near6||Turkey20.pending()||!hits.length||hits.length>250||results.querySelector('.searchrow')?.dataset.a?.startsWith('remote:'))return;
+   const clean=s=>normalize6(s).replace(/ (camii|cami|mosque)$/,'').replaceAll(' ','');
+   const q=clean($('#query').value);
+   if(q.length<5)return;
+   const exact=hits.map(place).filter(p=>p&&clean(p.n)===q);
+   if(exact.length!==1)return;
+   const k=key(exact[0]),row=session.get(k)||{count:0,last:0};
+   if(!row.searched&&session.size<100)session.set(k,{...row,searched:true})
+  },1100)
+ });
+ function score(k){
+  const [ref,links]=counts[k]||[0,0];
+  return Math.log1p(ref)+.6*Math.log1p(links)+.7*(session.get(k)?.count||0)+(session.get(k)?.searched ? .35 : 0)
+ }
+ function sort(ids,q,landmark){
+  if(ids.length<2||ids.length>2000)return;
+  const terms=normalize6(q).split(' ').filter(t=>t.length>=2&&!Places18.words.test(t));
+  if(!terms.length)return;
+  const weight=new Map();
+  for(const i of ids){
+   const p=place(i),k=key(p);
+   if(!p)continue;
+   const name=normalize6(p.n+' '+(p.tags?.['name:en']||'')).replaceAll(' ','');
+   // A street, district or city match alone does not imply interest in this mosque.
+   if(terms.every(t=>name.includes(t))){
+    const prefix=name.startsWith(terms.join(''));
+    const s=score(k);
+    if(s||prefix)weight.set(i,s+(prefix?6:0))
+   }
+  }
+  if(!weight.size||![...weight.keys()].some(i=>score(key(place(i)))>0))return;
+  const first=landmark&&!score(key(place(ids[0])))?ids[0]:null;
+  const value=i=>i===first?100:weight.get(i)||0;
+  ids.sort((a,b)=>value(b)-value(a))
+ }
+ function mark(p){
+  const pair=counts[key(p)];
+  if(!pair||pair[0]+pair[1]<500)return '';
+  const label=T('Popüler · Wiki','Popular · Wiki');
+  return ' <em class="popular131" title="'+esc('Wikimedia · '+period+' · '+pair[0]+' '+T('arama yönlendirmesi','search referrals')+' · '+pair[1]+' '+T('bağlantı tıklaması','link clicks'))+'">'+label+'</em>'
+ }
+ fetch('interest131.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+  if(!data?.counts)return;
+  counts=data.counts;period=data.period;
+  if(typeof results!=='undefined'&&!results.hidden&&$('#query').value&&!near6&&!querying5&&cursor<0&&!results.scrollTop)showResults()
+ }).catch(()=>{});
+ return {sort,mark,score,choose,select:(i,search)=>choose(key(place(i)),search)}
+})();
+
+// Upgrade the existing atlas entry in place by index. A location without a
+// verified polygon never receives a made-up bearing or a zero-degree offset.
+const Geometry131=(()=>{
+ let data,loading,retryAt=0;
+ const waiting=new Set(),attempted=new WeakSet(),busy=new WeakSet();
+ const key=p=>p.type[0]+p.id;
+ function usable(p,poly){
+  if(!Array.isArray(poly)||poly.length<4||poly.length>256||poly.some(v=>!Array.isArray(v)||v.length!==2||!coord5(...v)))return false;
+  const [[y,x]]=poly;
+  if(y!==poly.at(-1)[0]||x!==poly.at(-1)[1])return false;
+  let inside=false;
+  for(let i=1;i<poly.length;i++){
+   const [a,b]=poly[i-1],[c,d]=poly[i];
+   if((a>p.lat)!==(c>p.lat)&&p.lng<(d-b)*(p.lat-a)/(c-a)+b)inside=!inside
+  }
+  return inside
+ }
+ function apply(p){
+  const entry=data?.[key(p)];
+  if(entry&&usable(p,entry[1])){
+   p.poly=entry[1];p.source131=entry[0]
+  }
+ }
+ function update(p){
+  const i=idx5.get(dbKey(p));
+  if(i==null||places[i]!==p||!p.unknown)return;
+  const copy={...p};apply(copy);
+  if(copy.poly){add5(copy);queuePaint(true)}
+  if(selected===i&&cardOpen){cardUI();queuePaint()}
+ }
+ function attach(p){
+  if(p.cc!=='LY'||!['way','node','relation'].includes(p.type)||p.poly?.length)return;
+  if(data){apply(p);return}
+  if(Date.now()<retryAt)return;
+  waiting.add(dbKey(p));
+  if(loading)return;
+  loading=fetch('libya131.json',{cache:'no-cache',signal:AbortSignal.timeout(16000)})
+   .then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(doc=>{if(!doc.items)throw Error();data=doc.items})
+   .catch(()=>{retryAt=Date.now()+30000})
+   .finally(()=>{
+    loading=null;
+    const keys=[...waiting];waiting.clear();
+    for(const id of keys){const p=places[idx5.get(id)];if(p)update(p)}
+   })
+ }
+ let clock;
+ function selectedCard(p){
+  clearTimeout(clock);
+  if(!p?.unknown||p.city||p.cc==='TR'||p.cc==='LY'||p.type!=='way'||attempted.has(p)||!Places18.kind(p.tags))return;
+  clock=setTimeout(async()=>{
+   if(selectedPlace()!==p||!cardOpen||!p.unknown)return;
+   attempted.add(p);busy.add(p);cardUI();
+   try{
+    const [o]=await osm5('way('+p.id+');',AbortSignal.timeout(14000));
+    if(!o||dbKey(o)!==dbKey(p)||!Places18.kind(o.tags)||!['mosque','yes','religious','place_of_worship'].includes(o.tags?.building))return;
+    const {poly}=parse5(o);
+    if(usable(p,poly)&&p.unknown&&places[idx5.get(dbKey(p))]===p)add5({...p,poly,source131:o.id})
+   }catch{}finally{
+    busy.delete(p);
+    if(dbKey(selectedPlace())===dbKey(p)&&cardOpen){cardUI();queuePaint()}
+   }
+  },850)
+ }
+ function note(p){
+  if(p.city||!p.unknown||!['node','way','relation'].includes(p.type))return '';
+  const pending=busy.has(p)||p.cc==='LY'&&loading;
+  return '<div class="geometry131" role="status">'+(pending?T('Bina izi kontrol ediliyor…','Checking building footprint…'):T('Bina farkı hesaplanamadı. Uygun bina izi yok.','Building offset unavailable. No suitable footprint.'))+'</div>'
+ }
+ return {attach,selectedCard,note}
+})();
+
 function add5(o){
  if(!coord5(o.lat,o.lng)||!['city','point','way','relation','node','konya','eren','geonames'].includes(o.type)||!Number.isSafeInteger(o.id))return -1;
  if(typeof Names50!=='undefined')o=Names50.apply({...o});
+ Geometry131.attach(o);
  const old=idx5.get(dbKey(o));
  if(o.flags45!=null&&o.tags?.name)o={...o,n:o.tags.name};
  if(old!=null&&(!o.poly||!places[old].unknown)){
@@ -40,6 +181,7 @@ function add5(o){
   return old
  }
  const [x,y]=xy5(o.lat,o.lng),p={n:o.n||T('İsimsiz cami','Unnamed mosque'),type:o.type,id:o.id,tags:o.tags||{},lat:o.lat,lng:o.lng,d:o.d||'',cc:o.cc||'',foreign:true,featured:true,x,y,axis:null,outline:'',poly:null};
+ if(o.source131)p.source131=o.source131;
  if(o.flags45!=null){p.flags45=o.flags45;p.date18=o.date18;p.atlasCity=o.d}
  calc(p);
  const shape=shape5(o.poly,p.q);
@@ -199,7 +341,7 @@ function profile5(p){
  const geo=p.type==='point'&&p.id>=7000000000000000;
  const source=geo?'<div class="note9">'+link('https://www.geonames.org/'+(p.id-7000000000000000),'GeoNames ↗')+' · '+T('Doğrulanmamış konum','Unverified location')+'</div>':Places18.kind(p.tags)?'<div class="note9">'+link('https://www.openstreetmap.org/'+p.type+'/'+p.id,'OpenStreetMap ↗')+' · '+T('Yön bilinmiyor','Bearing unknown')+(p.flags45&2?T(' · Yakın yerleşim, GeoNames',' · Nearby locality, GeoNames'):'')+(p.flags45&4?T(' · Tahmini ülke',' · Approximate country'):'')+(p.tags.access==='private'?T(' · Özel erişim',' · Private access'):'')+'</div>':'';
  const retry=!p.city&&p.unknown&&['way','relation'].includes(p.type)&&(Places18.kind(p.tags)||Places18.named(p.n));
- return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${typeof Names50==='undefined'?'':Names50.badge(p)}${(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>${typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
+ return `<div class="panel geo5">${Live67.eligible(p)&&Selected67.display(p).length?'<button class="cover pending67" data-a="detail" aria-label="'+T('Detaylı analiz','Analysis')+'">'+imageFor(p)+Profile69.credit(Selected67.display(p)[0])+'</button>':Selected67.photoSource(p)}<div class="row cardtitle"><div><h1>${Live67.eligible(p)?el('detail',esc(Locale52.label(p)),'name101'):esc(p.type==='city'?name6(p):Locale52.label(p))}</h1><div class="location">${ic('location',15)}${esc(loc5(p)||coords(p))}</div></div>${ib('closecard','x',T('Kapat','Close'),'icon',18)}</div>${typeof Names50==='undefined'?'':Names50.badge(p)}${(Live67.eligible(p)||Enrich121.context(p)||Enrich121.candidate(p))?'<div class="pair67">'+el('tab:1',ic('building',16)+Selected67.profileLabel(),'secondary')+(Routes67.available(p)?Routes67.routeButton():'')+(Live67.allowed(p)?Process68.trigger(true):'')+'</div>':''}${Footprint66.note(p)||Turkey20.badge(p)||source}${typeof Review46==='undefined'?'':Review46.badge(p)}${typeof Malls30!=='undefined'?Malls30.context(p):''}${Geometry131.note(p)}<div class="geoNumbers"><span>${qLabel()}<b>${format(p.q)}</b></span><span>${T('Kabe’ye','To Kaaba')}<b>${p.km.toLocaleString(english?'en':'tr')} km</b></span></div>${typeof Trust33==='undefined'?'':Trust33.badge(p)}<div class="flex cardactions"><button data-a="${retry?'world:shape':'world:list'}" id="near5" class="primary">${ic('search',16)}${retry?T('Yapı izini getir','Find footprint'):T('Yakındaki camiler','Nearby mosques')}</button>${ib('save','bookmark',T('Kaydet','Save'),'secondary'+(saved.includes(selected)?' saved':''),19,saved.includes(selected))}${ib('share','share',T('Paylaş','Share'),'secondary',19)}</div></div>`
 }
 document.addEventListener('click',e=>{
  const [a,id]=e.target.closest('[data-a]')?.dataset.a.split(':')||[];

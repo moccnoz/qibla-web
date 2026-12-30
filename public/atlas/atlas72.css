@@ -591,7 +591,7 @@ body:not(.noCard) .fix76 span{display:none}
  .near97 .trip67 .origin67 .names102{white-space:normal;line-height:1.2}
 }
 @media(max-width:760px) and (orientation:portrait){
- #card[data-level97="1"] .smallstats>strong,#legend:has([data-a="tol"]){display:none!important}
+ #legend:has([data-a="tol"]){display:none!important}
  #card[data-level97="1"] .smallstats span{font-size:13px}
  #card[data-level97] .grip97{touch-action:none}
 }
@@ -753,3 +753,34 @@ dialog.edit120{width:min(94vw,496px);padding:0;overscroll-behavior:contain;max-h
  .ui88 .entry129 button{font-size:13px;padding:6px}
  .ui88 .global129 .toggle88+.toggle88 button{font-size:12px}
 }
+
+/* V131 · Keep both bearings readable on the collapsed phone card. */
+#results .popular131{display:inline-block;vertical-align:middle;margin-inline-start:6px;padding:2px 6px;border-radius:6px;font:600 11px/1.35 system-ui;color:var(--nav67);background:var(--light)}
+.geometry131,.source131{font-size:13px;line-height:1.45;color:var(--soft);margin-block:8px}
+.geometry131{padding:9px 12px;border-radius:12px;background:var(--light);color:var(--ink)}
+#card .source131 a{color:inherit;text-decoration:underline}
+@media(max-width:760px) and (orientation:portrait){
+ #card[data-level97]:not([data-level97="2"]) .source131{display:none}
+ #card[data-level97="1"] .smallstats{flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-variant-numeric:tabular-nums}
+ #card[data-level97="1"] .smallstats strong{display:inline-block;font-size:13px}
+ #card.unknown5 .geoNumbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #card.unknown5 .cardactions button{min-height:44px;height:auto;white-space:normal}
+ #card.unknown5 .geo5 h1{white-space:normal;overflow-wrap:anywhere}
+}
+@media(min-width:761px) and (max-width:1366px) and (pointer:coarse){
+ #results .searchrow{min-height:60px;padding-block:10px}
+ #results .filters97 button,#results .more6,#card .cardactions button{min-height:46px}
+ #card .source131{font-size:14px}
+ #card .metric strong{font-variant-numeric:tabular-nums}
+}
+@media(min-width:761px) and (max-width:1366px){
+ #retry5{bottom:88px;right:90px;min-height:44px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #card.unknown5 .geo5:has(.geometry131){display:flex;flex-direction:column;gap:6px}
+ #card.unknown5 .geo5:has(.geometry131) .note9{order:3;font-size:12px;margin:0;padding:6px}
+ #card.unknown5 .geometry131{margin:0;padding:6px 9px;font-size:12px}
+ #card.unknown5 .geo5:has(.geometry131) .geoNumbers{margin:0;padding:6px 0}
+ #card.unknown5 .geo5:has(.geometry131) .pair67{margin-block:2px}
+}
+#card.unknown5 .geo5{animation:none}

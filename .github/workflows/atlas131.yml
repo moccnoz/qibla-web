@@ -1,0 +1,49 @@
+name: Refresh mosque footprints and public interest
+on:
+  schedule:
+    - cron: '23 3 * * 2'
+    - cron: '47 4 12 * *'
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Data to refresh
+        type: choice
+        options: [libya, interest]
+        default: libya
+permissions:
+  contents: read
+concurrency: qible-atlas-refresh
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build verified Libya footprint pack
+        if: github.event.schedule == '23 3 * * 2' || inputs.dataset == 'libya'
+        run: |
+          python -m pip install --only-binary=:all: osmium==4.4.0 shapely==2.2.0
+          curl --retry 3 --max-time 480 -fsSL https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf -o "$RUNNER_TEMP/libya.osm.pbf"
+          python tools/libya131.py "$RUNNER_TEMP/libya.osm.pbf"
+      - name: Aggregate previous calendar month
+        if: github.event.schedule == '47 4 12 * *' || inputs.dataset == 'interest'
+        run: |
+          period=$(date -u -d 'last month' +%Y-%m)
+          for lang in tr ar en; do
+            curl --retry 3 --max-time 480 -fsSL "https://dumps.wikimedia.org/other/clickstream/$period/clickstream-${lang}wiki-$period.tsv.gz" -o "$RUNNER_TEMP/$lang.gz"
+          done
+          python tools/interest131.py "$period" "$RUNNER_TEMP"
+      - name: Publish only changed data
+        run: |
+          git add public/atlas/libya131.json public/atlas/interest131.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh Qible atlas data'
+          git push origin HEAD:main

@@ -143,7 +143,7 @@ const Atlas45=(()=>{
     found.push({r,score})
    }
   }
-  return found.sort((a,b)=>b.score-a.score)
+  return found.sort((a,b)=>b.score-a.score||Interest131.score(b.r[0])-Interest131.score(a.r[0]))
  }
  let current,timer,serial=0;
  function render(c){
@@ -194,7 +194,7 @@ const Atlas45=(()=>{
    const row=cell.records.find(([o])=>dbKey(o)===Globe45.key(r[0]));
    if(!row)throw Error('not found');
    const ix=Geo30.add45(row);if(ix<0)throw Error('invalid');
-   if(orbitUI.active)orbitUI.flip(false);moveTo(ix)
+   Interest131.choose(r[0],true);if(orbitUI.active)orbitUI.flip(false);moveTo(ix)
   }catch{if(c===current&&!results.hidden)toast(T('Konum yüklenemedi, tekrar deneyin.','Could not load place. Please retry.'))}
  }
  return {prime,view,load,predict,search,open,clear,match,narrower,pending:()=>!!small||!!loading||pending.size>0,retry:()=>{clear();nextTry=0;showResults()}}
