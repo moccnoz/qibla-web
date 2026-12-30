@@ -76,6 +76,10 @@ const Selected67=(()=>{
    crops19[reviewed.img]=reviewed.meta;
    return [{...reviewed,file:'File:'+reviewed.title,facade65:true,candidate69:true}]
   }
+  const town=s.town125;
+  if(town&&!s.r?.mismatch&&!failed(town.img)&&!['private','no'].includes(s.r?.tags?.access)){
+   crops19[town.img]=town.meta;return [town]
+  }
   const indexed=s.image101;
   if(indexed&&national(s)?.q===indexed.q&&!failed(indexed.img)){
    crops19[indexed.img]=indexed.meta;
@@ -222,6 +226,7 @@ const Selected67=(()=>{
    };
   const previews=bundled102?Promise.resolve():Fast70.photos102().then(hashes=>{if(hashes)bundled102=hashes});
   const local=Promise.allSettled([
+   Enrich121.town125(s.p).then(o=>{if(o&&current(s)){s.town125=o;redraw(s)}}),
    Promise.all([Fast70.load(s.p),previews]).then(([h])=>showHint(h)),
    Fast70.local91(s.p).then(h=>{if(h&&current(s)){s.local91=h;redraw(s)}}),
    Fast70.national(s.p).then(async h=>{

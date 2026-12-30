@@ -77,5 +77,11 @@ const Enrich121=(()=>{
    }
   })
  }
- return {start,matches,candidate,context,profile,interior,hydrate}
+ async function town125(p){
+  if(p.city||p.lat<35||p.lat>43||p.lng<25||p.lng>45||['private','no'].includes(p.tags?.access))return;
+  const o=(await read('town125'))?.[key(p)];
+  if(!o||!near(p,[o.y,o.x])||!/^[a-f0-9]{40}$/.test(o.hash)||!Live67.permitted(dbKey(p),o,'exterior'))return;
+  return {...o,img:'facades102/'+o.hash+'.webp',bundled102:true,candidate69:true}
+ }
+ return {town125,start,matches,candidate,context,profile,interior,hydrate}
 })();
