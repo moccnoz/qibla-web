@@ -639,3 +639,16 @@ html:not([lang=tr]) #card.indoor121 .openPhoto:after{content:'In'}
  #dialog.review:has(.profileGrid121 #outside101 figure){margin:auto;inset:0}
  #dialog.review .rev-head nav:has(>button:nth-child(2):last-child){max-width:420px}
 }
+
+/* Source links in the mosque profile */
+.local121{grid-template-columns:minmax(0,1fr)}
+.local121>div{min-width:0;align-content:start}
+.local121 span a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;line-height:1.4;vertical-align:middle}
+.local121 span a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(min-width:740px){
+ .local121{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+}
+@media(max-width:420px){
+ .local121>div{padding:12px;gap:3px}
+ .local121 span a:only-child{display:flex;width:fit-content}
+}

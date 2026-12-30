@@ -5,7 +5,7 @@ const items=Object.assign({},...Array.from({length:32},(_,i)=>require(A+'profile
 const inside=require(A+'interior121.json'),credits=require(A+'facades102/credits.json').images;
 for(const [k,r] of Object.entries(items)){
  assert.deepEqual(inventory[keys.get(k)].slice(2,4),r.slice(0,2));assert(!(inventory[keys.get(k)][5]&4));
- if(r[2].g)assert(r[2].g[2]<=400&&!labels[k][0]);
+ if(r[2].g)assert(r[2].g[2]<=400&&(!labels[k][0]||r[2].office?.[3]===1));
  if(r[2].s)assert(r[2].s[3]<=25)
 }
 for(const [k,r] of Object.entries(inside)){
@@ -61,7 +61,7 @@ for(const [k,r] of Object.entries(inside)){
   }
   return {missing,names,context}
  });
- console.log(result);assert.equal(result.names,197);assert.equal(result.context,10102);
+ console.log(result);assert.equal(result.names,217);assert.equal(result.context,10082);
  assert.deepEqual(errors,[])
  }finally{await b.close()}
  }

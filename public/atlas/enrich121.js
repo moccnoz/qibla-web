@@ -2,7 +2,7 @@
 const Enrich121=(()=>{
  const pending=new Map();
  const read=path=>{
-  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=121',{signal:AbortSignal.timeout(7500)})
+  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=122',{signal:AbortSignal.timeout(7500)})
    .then(r=>{if(!r.ok)throw Error('unavailable');return r.json()})
    .catch(()=>{pending.delete(path);return null}));
   return pending.get(path)
@@ -43,12 +43,16 @@ const Enrich121=(()=>{
  }
  function contextCard(p,record){
   if(!record)return '';
-  const {a,s,h,g}=record;
+  const {a,s,h,g,office,history}=record;
   const distance=(name,m)=>((Locale52.label(p)==='≈ '+name)?'':name+' · ')+T('Kayıtlar arası ','Records apart · ')+m+' m';
   const label=T('Yakın yerleşim','Nearby locality');
   const item=(title,value,ref)=>'<div><small>'+title+'</small><strong>'+esc(value)+'</strong><span>'+ref+'</span></div>';
   const directory=id=>link('https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k','erenfazlioglu · '+id+' ↗');
   return '<section class="local121">'+
+   (history?item(T('Yapı bilgisi','Building details'),T(history[0],history[1]),link(history[3],esc(history[2])+' ↗')):'')+
+   (office?item(office[3]?T('Olası ad · doğrulanmadı','Possible name · unconfirmed'):T('İlçe listesinde benzer ad','District directory name match'),
+    office[0],(office[3]?T('Yakın yerleşime göre önerildi. ','Based on a nearby locality. '):'')+
+    link(office[1],esc(office[2])+T(' Müftülüğü ↗',' district religious office ↗'))):'')+
    (s?item(T('Belediye kaydı · aday','Municipal match · candidate'),distance(s[0],s[3]),link('https://veri.sakarya.bel.tr/dataset/86','Sakarya BŞB · '+s[2]+' ↗')+' · '+link('https://veri.sakarya.bel.tr/license',T('Lisans','License'))):'')+
    (h?item(T('Ad önerisi','Suggested name'),distance(h[0],h[2]),directory(h[1])):'')+
    (a?item(T('Dizin adresi','Directory address'),a[0],directory(a[1])):'')+

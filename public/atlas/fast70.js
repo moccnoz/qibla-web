@@ -11,7 +11,7 @@ const Fast70=(()=>{
   if(Math.hypot((p.lat-h.y/1e6)*111200,(p.lng-h.x/1e6)*84000)<=45)return h
  }
  function fetchIndex(file){
-  if(!pending.has(file))pending.set(file,fetch(file+'?v=121',{signal:AbortSignal.timeout(5500)}).then(r=>{
+  if(!pending.has(file))pending.set(file,fetch(file+'?v=122',{signal:AbortSignal.timeout(5500)}).then(r=>{
    if(!r.ok)throw Error('unavailable');
    return r.json()
   }).then(data=>{
