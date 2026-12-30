@@ -97,3 +97,9 @@ ul { color: var(--muted); padding-left: 18px; }
   background: rgba(255,255,255,.03);
 }
 footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+main a{color:#a9d8ff}
+.hero .cta{background:#164db5;white-space:normal;max-width:100%;line-height:1.4}
+.city120 strong{font-size:40px;color:var(--accent-2)!important}
+.hero [data-answer120]{padding:12px;border:1px solid #c5d3ea;border-radius:12px;background:white;color:#163980;min-height:44px;cursor:pointer}
+.city-links a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:390px){h1{font-size:26px}.hero{padding:15px}.hero .cta{padding:10px 14px}}

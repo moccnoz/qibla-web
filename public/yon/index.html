@@ -1,0 +1,17 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pusulasız kıble · Qible</title><meta name="referrer" content="origin">
+<link rel="stylesheet" href="/atlas/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css">
+<script defer src="/atlas/vendor/leaflet/leaflet.js"></script><script defer src="math.js"></script><script defer src="guide.js"></script></head>
+<body><main><header><a href="/tr/" id="back">← Qible</a><small id="offline"></small></header>
+<h1>Pusulasız kıble</h1>
+<div class="columns"><section>
+<div class="row"><button id="gps" class="blue"></button><button id="select"></button></div>
+<div id="fields"><div class="row"><label><span id="il"></span><select id="city"></select></label><label><span id="ilce"></span><select id="town"></select></label></div>
+<details><summary id="coords"></summary><form><div class="row"><input id="lat" inputmode="decimal" required><input id="lng" inputmode="decimal" required></div><button id="apply"></button></form></details></div>
+<p id="status" role="status"></p>
+<article><div id="dial" aria-hidden="true"><span>↑</span></div><div><small id="place"></small><strong id="value"></strong><small id="north"></small></div></article>
+<div id="modes" class="row"><button id="look"></button><button id="wall"></button><button id="sun"></button></div>
+<p id="hint"></p><div id="answer" aria-live="polite"></div>
+<div class="row"><button id="save"></button><button id="restore" hidden></button><button id="clear" hidden></button></div>
+</section><section><div id="map"></div><div class="row" hidden id="actions"><button id="base"></button><button id="mark"></button></div>
+<button id="sat" hidden aria-pressed="false"></button><p id="credit"></p><p><a id="atlas"></a> · <a href="/tr/veri-kaynaklari/">© OSM · GeoNames</a> · <a id="source" href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA</a></p></section></div></main></body></html>

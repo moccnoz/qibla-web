@@ -140,7 +140,7 @@ function local5(q){
  const extra45=typeof Atlas45==='undefined'?'':Atlas45.search(q,!(extra53||c||overview||m||extra30||other||status));
  const filters=filters97();
  if(onlySaved97)return filters+(m||'<p class="muted">'+T('Kayıtlı eşleşme yok','No saved matches')+'</p>');
- return filters+(extra53+(first?c+overview+m:overview+m+c)+extra50+extra45+extra30+other+status||`<div class="sectiontitle">${T('Kayıtlı sonuç yok','No local results')}</div>`)+el('world:lookup',ic('world',18)+T('Dünya genelinde ara','Search worldwide')+' ↗','wide5')
+ return filters+(extra53+(first?c+overview+m:overview+m+c)+extra50+extra45+extra30+other+status||`<div class="sectiontitle">${T('Eşleşme yok. İlçe veya kısa cami adıyla dene.','No match. Try a district or shorter name.')}</div>`)+el('world:lookup',ic('world',18)+T('Dünya genelinde ara','Search worldwide')+' ↗','wide5')
 }
 function batch6(kind,start){
  const list=kind==='m'?hits:kind==='c'?remote5:kind==='g'?maybe18:current6;

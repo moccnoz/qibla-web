@@ -107,6 +107,8 @@ function profile100(p,s){
   '<p>'+((s?.computing||s?.pending)?T('İç mekân fotoğrafları inceleniyor…','Checking interior photos…'):T('Saf analizi için iç mekân fotoğrafı ekleyebilirsiniz.','Add an interior photo to analyze rows.'))+'</p>';
  return '<section class="profile100"><h3>'+T('Kıble ve saf yönü','Qibla and prayer rows')+'</h3><div class="readings100">'+
   cell(T('Kıble','Qibla'),Number.isFinite(p.q)?format(p.q):'—')+cell(T('Bina farkı','Building offset'),offset)+cell(T('İbadet yönü','Prayer bearing'),bearing)+'</div>'+
+  '<p class="note120">'+T('Bina farkı dış hatlardan tahmin edilir. Saf yönü ayrı ölçülür.','The footprint gives a building estimate. Prayer rows are measured separately.')+
+  (Number.isFinite(e.axis)&&Number.isFinite(e.width)&&Number.isFinite(p.q)?' '+T('Saf ile kıble arasındaki fark','Row to Qibla offset')+' ≈ '+format(Math.abs(Optics.ax(e.axis-p.q)))+' ±'+format(e.width):'')+'</p>'+
   frame+(a?'<small>'+T('Çizgiler fotoğraftaki saf adaylarını gösterir. Gerçek yön için bağımsız kuzey referansı gerekir.','Lines mark possible rows. An independent north reference is needed for a bearing.')+'</small>':'')+
   '<div class="buttons100">'+el(a?'preview67':'lab',a?T('Çizgileri incele','Inspect lines'):labName())+el('tab:0',T('Ayrıntılı analiz','Full analysis'))+'</div></section>'
 }
@@ -198,7 +200,8 @@ function facts(original){
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited'),designated:T('Özel olarak ayrılmış','Designated')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p),refs=references91(original,record,local,live);
- return `${dataRows(rows)}
+ return `${UX120.facility(original)}${dataRows(rows)}
+ ${el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')}
  <div class="profile89" role="status">${notice}</div>
  ${profile100(original,state)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}

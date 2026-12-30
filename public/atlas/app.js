@@ -202,6 +202,8 @@ function sheet97(p){
  if(sheetPlace97!==p){sheetPlace97=p;level97=1}
  const actions=card.querySelector('.cardactions'),loc=card.querySelector('.location');
  if(!actions||!loc)return;
+ const distance=Location76.get();
+ if(distance&&p){const node=loc.querySelector('.place96');if(node)node.append(' · '+range6(metric6(distance,p).m))}
 
  const extra=document.createElement('div');extra.className='extra97';
  for(const b of [...actions.querySelectorAll('.secondary')]){
@@ -351,7 +353,7 @@ window.addEventListener('blur',cancelTap78);
 map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-Math.min(110,Math.max(-110,e.deltaY))*.0024),e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)},{passive:false});
 map.ondblclick=e=>{if(!e.target.closest('button'))zoomBy(1.35,e.clientX-map.getBoundingClientRect().left,e.clientY-map.getBoundingClientRect().top)};
 const norm=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+'</small></span>','searchrow')};
+const entry=i=>{let p=i<0?Turkey20.preview(-1-i):places[i];const fix=Location76.get();return el('pick:'+i,'<i>'+ic('mosque',21)+'</i><span>'+esc(Locale52.label(p))+'<small>'+esc([loc5(p),UX120.address(p),fix?range6(metric6(fix,p).m):''].filter(Boolean).join(' · '))+'</small></span>','searchrow')};
 let cursor=-1,hits=[];
 function fit98(){
  if(results.hidden)return;
@@ -381,7 +383,7 @@ function showMenu(id){
  const last=menu;hideMenus();if(id===last)return;menu=id;
  box.className='surface '+({tol:'tol',lang:'langpick'}[id]||'');box.hidden=false;
  const sub=t=>'<div class="row"><h3>'+t+'</h3>'+ib('hide','x',T('Kapat','Close'),'icon',18)+'</div>';
- if(id==='layers')box.innerHTML=sub(T('Harita katmanları','Map layers'))+[['pins',T('Camiler','Mosques')],['auto28',T('Yaklaşık bölgeyi OSM ile sorgula','Query OSM for approximate area')],['all',T('Arşiv kayıtları','Archive records')],['ray',T('Kıble çizgisi','Qibla line')],['labels',T('Yer adları','Place names')],['ferry',T('Deniz ulaşım hatları','Ferry routes')],['mono',T('Siyah beyaz','Monochrome')]].map(([k,t])=>`<button class="choice" data-a="layer:${k}" aria-pressed="${layers[k]}">${t}<em></em></button>`).join('')+el('about',ic('help',18)+T('Harita hakkında','About this map'),'choice');
+ if(id==='layers')box.innerHTML=sub(T('Harita katmanları','Map layers'))+el('tol',ic('sliders',17)+T('Tolerans','Tolerance')+' ±'+tol+'°','choice')+[['pins',T('Camiler','Mosques')],['auto28',T('Yaklaşık bölgeyi OSM ile sorgula','Query OSM for approximate area')],['all',T('Arşiv kayıtları','Archive records')],['ray',T('Kıble çizgisi','Qibla line')],['labels',T('Yer adları','Place names')],['ferry',T('Deniz ulaşım hatları','Ferry routes')],['mono',T('Siyah beyaz','Monochrome')]].map(([k,t])=>`<button class="choice" data-a="layer:${k}" aria-pressed="${layers[k]}">${t}<em></em></button>`).join('')+el('about',ic('help',18)+T('Harita hakkında','About this map'),'choice');
  if(id==='lang')box.innerHTML=Locale52.menu();
  if(id==='tol'){
  box.innerHTML=sub(T('Sapma toleransı','Angle tolerance'))+`<div class="row" style="margin-top:12px"><span class="muted">${T('Eşik','Threshold')}</span><strong id="tv">±${tol}°</strong></div><input type="range" min="1" max="45" value="${tol}" aria-label="${T('Tolerans','Tolerance')}"><div class="split muted"><span>1°</span><span>45°</span></div><div class="muted" id="tolinfo"></div>`;
@@ -417,7 +419,7 @@ document.addEventListener('pointerdown',e=>{
 // Only predefined event names and modes. Never send map hashes, IDs, coordinates or searches.
 function metric80(event,fields={}){
  if(!['qible.app','www.qible.app'].includes(location.hostname)||typeof window.gtag!=='function')return;
- try{window.gtag('event',event,{...fields,page_location:location.origin+location.pathname})}catch{}
+ try{window.gtag('event',event,{...fields,release_version:'120',page_location:location.origin+location.pathname})}catch{}
 }
 document.addEventListener('click',async e=>{
  const referral=e.target.closest('a[data-editorial79]');
@@ -427,11 +429,12 @@ document.addEventListener('click',async e=>{
  if(e.target===dlg){dlg.close();return}
  const btn=e.target.closest('button[data-a]');if(!btn)return;
  const [a,b]=btn.dataset.a.split(':');
+ if(a==='correct120')return UX120.contribute(selectedPlace());
  if(a==='filter97'){
   if(b==='unnamed')unknown102=!unknown102;else if(b==='distance')order97=!order97;else onlySaved97=!onlySaved97;
   showResults();results.querySelector('[data-a="filter97:'+b+'"]')?.focus({preventScroll:true});return
  }
- if(a==='pick'){if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
+ if(a==='pick'){metric80('mosque_select');if(orbitUI.active)orbitUI.flip(false);moveTo(+b)}
  if(a==='feature'&&b==='compass')metric80('live_compass_open');
  if(a==='tab'&&b==='1')metric80('mosque_profile_open');
  if(a==='start68')metric80('row_analysis_request');

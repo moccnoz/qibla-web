@@ -168,6 +168,15 @@ const types={w:'way',n:'node',r:'relation',k:'konya',e:'eren',g:'geonames'};
    if(!terms.every(t=>s.includes(t)))continue;
    (s.startsWith(q)?top:found).push(bound.get(j)??-1-j)
   }
+  if(typeof UX120!=='undefined'){
+   const extra=UX120.streetMatches(terms,(id,y,x,address)=>{
+    const j=lookup.get(id),r=rows[j];
+    if(!r||used.has(j)||want&&!(r[5]&8)||Math.hypot((r[2]/1e6-y)*111200,(r[3]/1e6-x)*84000)>45)return;
+    const line=words[j]+' '+address;
+    if(terms.every(t=>line.includes(t)))return bound.get(j)??-1-j
+   });
+   return [...new Set([...top,...base,...found,...extra])]
+  }
   return [...top,...base,...found]
  }
  async function attach(i){

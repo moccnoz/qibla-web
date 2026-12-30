@@ -2,6 +2,7 @@
 (()=>{
  if(!['qible.app','www.qible.app'].includes(location.hostname))return;
  const property='G-RNZ2NQY555';
+ try{if(navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||localStorage.getItem('qible-measure120')!=='yes')return}catch{return}
  if(typeof window.gtag!=='function'){
   const script=document.createElement('script');
   script.src='https://www.googletagmanager.com/gtag/js?id='+property;script.async=true;

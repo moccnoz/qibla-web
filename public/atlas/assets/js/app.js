@@ -245,17 +245,9 @@ let activeSearchController = null;
 let lastMapMoveTrackAt = 0;
 
 function gaTrack(eventName, params = {}) {
-  try {
-    if (typeof gtag !== 'function' || !eventName) return;
-    const clean = {};
-    Object.entries(params || {}).forEach(([k, v]) => {
-      if (v == null) return;
-      if (typeof v === 'number' && Number.isFinite(v)) clean[k] = v;
-      else if (typeof v === 'boolean') clean[k] = v ? 1 : 0;
-      else clean[k] = String(v).slice(0, 120);
-    });
-    gtag('event', eventName, clean);
-  } catch {}
+  const clean = {page_location:location.origin+location.pathname,release_version:'120'};
+  for(const k of ['granted','error_code','is_mosque_query'])if(typeof params[k]==='boolean'||Number.isFinite(params[k]))clean[k]=Number(params[k]);
+  if(typeof gtag==='function')gtag('event',eventName,clean);
 }
 
 function trackEditorialOutboundClicks() {

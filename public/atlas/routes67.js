@@ -77,9 +77,9 @@ const Routes67=(()=>{
   return result
  }
  // Hide an unverified second label next to its named counterpart in named-only
- // results. Never merge footprints. Both remain available in the complete list.
+ // results and when showing unnamed sites. This filter does not merge records.
  function visible103(all,includeMissing){
-  if(includeMissing)return all;
+
   const named=all.filter(p=>available(p)&&Locale52.name102(p));
   const exact=new Map();
   for(const p of named){
@@ -91,13 +91,13 @@ const Routes67=(()=>{
   return all.filter(p=>{
    if(!available(p))return true;
    const name=Locale52.name102(p);
-   if(!name)return false;
+   if(!name)return includeMissing;
    if(!name.startsWith('≈ '))return true;
    return !(exact.get(name.slice(2))||[]).some(x=>metric6(x,p).m<=25&&
     Turkey20.decision99(x,p)!=='different'&&!(p.tags?.wikidata&&x.tags?.wikidata&&p.tags.wikidata!==x.tags.wikidata))
   })
  }
- async function search(start,signal,includeMissing){
+ async function search(start,signal,includeMissing,filter){
   if(!point(start)||Math.abs(start.lat)>85.05)throw Error('bounds');
   const [x,y]=xy5(start.lat,start.lng),isTR=start.lat>=35.6&&start.lat<=42.4&&start.lng>=25.4&&start.lng<=45.1;
   let partial=false,pack;
@@ -137,8 +137,9 @@ const Routes67=(()=>{
    }
    await Promise.all([next(),next(),next()]);signal.throwIfAborted();
    const all=area6(start,radius).map(r=>r.p).concat(extra);
-   const rows=rank(start,visible103(all,includeMissing),radius);
-   if(rows.length>=5||radius===25000)return {rows,partial,radius}
+   const eligible=visible103(all,includeMissing);
+   const rows=rank(start,filter?eligible.filter(p=>p&&UX120.matches(p,filter)):eligible,radius);
+   if(rows.length>=5||radius===25000)return {rows,partial,radius,missing:new Set(all.filter(p=>available(p)&&(!filter||UX120.matches(p,filter))&&!Locale52.name102(p)&&metric6(start,p).m<=radius).map(p=>p.type+p.id)).size}
   }
  }
  const routeButton=()=>el('route67',ic('route67',18)+'<span>'+title()+'</span>','route67',title());
@@ -285,12 +286,13 @@ const Routes67=(()=>{
    origin.before(details);details.append(summary,origin,choices)
   }
   const buttons=origin.querySelectorAll('button');
-  let includeMissing=false,lastGPS=false;
+  let includeMissing=false,lastGPS=false,filter="";
   const toggle=document.createElement('button');
   toggle.className='names102';
   toggle.textContent=T('Tüm kayıtları göster','Include all places');
   toggle.setAttribute('aria-pressed','false');
   origin.append(toggle);
+  if(find)UX120.filters(origin,value=>{filter=value;locate(lastGPS)});
   toggle.onclick=()=>{
    includeMissing=!includeMissing;
    toggle.setAttribute('aria-pressed',String(includeMissing));
@@ -309,15 +311,21 @@ const Routes67=(()=>{
     start=gps?(recent||await L.request()):middle;
     if(!current())return;
     if(gps){if(!recent)L.save(start);target(start)}
-    const local=rank(start,visible103(area6(start,2000).map(r=>r.p),includeMissing),2000);
+    const local=filter?[]:rank(start,visible103(area6(start,2000).map(r=>r.p),includeMissing),2000);
     if(local.length){
      choices.innerHTML='<small>'+t('Yakındaki kayıtlar kontrol ediliyor…','Checking nearby places…','Suche in der Nähe…','Recherche à proximité…','正在核对附近地点…','正在核對附近地點…')+'</small>'+
       local.map(({p,m})=>'<div class="pending77"><span>'+esc(nearLabel96(p))+'</span><b>'+range6(m)+'</b></div>').join('')
     }
-    const {rows,partial,radius}=await search(start,signal,includeMissing);
+    if(filter&&await UX120.load(filter)===false)throw Error('catalog');
+    const {rows,partial,radius,missing}=await search(start,signal,includeMissing,filter);
+    if(!current())return;
+    toggle.hidden=!includeMissing&&!missing;
+    if(!includeMissing)toggle.textContent=missing?T('İsimsizleri göster','Show unnamed')+' ('+missing+')':T('Tüm kayıtlar','All records');
+    if(find)metric80('nearby_results',{result:rows.length?'found':'empty',filter:filter||'none'});
+    if(filter&&!rows.length){choices.textContent=T('25 km içinde bu özellik için kayıt bulunamadı. Bilgiler eksik olabilir.','No documented match within 25 km. Data may be incomplete.');return}
     if(!current())return;
     if(find&&rows.length){
-     choices.innerHTML='<small>'+rows.length+' '+T('sonuç','results')+' · '+radius/1000+' km · '+T('Kuş uçuşu','Straight line')+(start.accuracy?' · ±'+Math.round(start.accuracy)+' m':'')+(partial?' · '+T('Kısmi veri','Partial data'):'')+'</small>'+
+     choices.innerHTML='<small>'+rows.length+' '+T('sonuç','results')+(filter?' · '+T('Kayıtlı bilgi','Recorded only'):'')+' · '+radius/1000+' km · '+T('Kuş uçuşu','Straight line')+(start.accuracy?' · ±'+Math.round(start.accuracy)+' m':'')+(partial?' · '+T('Kısmi veri','Partial data'):'')+'</small>'+
       '<div class="map97" role="group" aria-label="'+nearest()+'"></div><div class="credit97">OpenFreeMap · OpenMapTiles · © OpenStreetMap</div>'+
       '<div class="list97" role="group" aria-label="'+nearest()+'">'+rows.map(({p,m},j)=>'<button data-stop="'+j+'"><i>'+(j+1)+'</i><span>'+esc(nearLabel96(p))+'</span><b>'+range6(m)+'</b></button>').join('')+'</div>'+
       '<div class="foot97"><div class="target96"></div><div class="go97"><button class="show77">'+ic('map',16)+L.show()+'</button><button class="travel97">'+ic('route67',16)+title()+'</button></div></div>';
@@ -330,7 +338,15 @@ const Routes67=(()=>{
        const b=list.children[j];
        list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-b.offsetHeight)/2
       }
-      foot.querySelector('.target96').textContent=(j+1)+' · '+nearLabel96(rows[j].p);
+      const currentPlace=rows[j].p;
+      foot.querySelector('.target96').textContent=(j+1)+' · '+nearLabel96(currentPlace);
+      const info=foot.querySelector('.target96');
+      if(innerWidth>=720){
+       const detail=document.createElement('details'),title=document.createElement('summary');
+       title.textContent=info.textContent;detail.append(title);
+       const more=document.createElement('div');more.textContent=[loc5(currentPlace),UX120.address(currentPlace),T('Kıble','Qibla')+' '+format(Number.isFinite(currentPlace.q)?currentPlace.q:(()=>{const copy={...currentPlace};calc(copy);return copy.q})())].filter(Boolean).join(' · ');
+       detail.append(more);info.replaceChildren(detail)
+      }
       go.setAttribute('aria-expanded','false');
       foot.querySelector('.travelOptions97')?.remove()
      }
