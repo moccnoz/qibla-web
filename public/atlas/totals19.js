@@ -364,11 +364,27 @@ const Malls30=(()=>{
     const distance=mode==='near'?' · '+(meters<1000?Math.round(meters)+' m':(meters/1000).toLocaleString(english?'en':'tr',{maximumFractionDigits:1})+' km'):'';
     const ref=o.building?.[0];
     const refs=[ref&&link('https://www.openstreetmap.org/'+({w:'way',r:'relation',n:'node'})[ref[0]]+'/'+ref.slice(1),'OSM ↗'),o.url&&link(o.url,T('İşletme ↗','Operator ↗')),o.row&&link(registry30,'CSV #'+o.row),o.way&&link('https://www.openstreetmap.org/way/'+o.way.slice(1),'OSM ↗')].filter(Boolean);
-    return `<article><div><b dir="auto">${esc(o.name)}</b><small>${esc([o.district,o.city,region(o.cc)].filter(Boolean).join(' · '))}${distance}</small></div>
-    <span>${levels.length?T('Kat ','Level ')+esc(levels.join(' / ')):T('Kat bilgisi yok','Floor unknown')}</span><small>${refs.join(' · ')}</small>
-    ${o.points?`<div class="pins30">${o.points.map(([node],j)=>`<button data-a="malls30:pin:${data.indexOf(o)}:${j}">${ic('map',15)} ${o.points.length===1?T('Mescit konumu','Room pin'):['n10577761214','n14159365575'].includes(node)?T('Kadın','Women'):T('Erkek','Men')}</button>`).join('')}</div>`:o.building?`<button class="building31" data-a="malls30:building:${data.indexOf(o)}">${ic('building',15)} ${T('AVM binası','Mall building')}</button>`:`<small>${T('Konum bekliyor','Location pending')}</small>`}</article>`
+    const id=data.indexOf(o),place=[o.district,o.city,region(o.cc)].filter(Boolean).join(' · ');
+    const floor=levels.length?T('Kat ','Level ')+levels.join(' / '):T('Kat bilgisi yok','Floor unknown');
+    const pin=(label,action,icon)=>`<button data-a="malls30:${action}" title="${esc(label)}" aria-label="${esc(o.name+' · '+label)}">${ic(icon,16)}<span>${esc(label)}</span></button>`;
+    const actions=o.points?o.points.map(([node],j)=>pin(o.points.length===1?T('Mescit konumu','Room pin'):['n10577761214','n14159365575'].includes(node)?T('Kadın','Women'):T('Erkek','Men'),'pin:'+id+':'+j,'map')).join(''):
+     o.building?pin(T('AVM binası','Mall building'),'building:'+id,'building'):'';
+    const pending=T('Konum bekliyor','Location pending');
+    return `<article>
+     <button type="button" class="toggle138" aria-expanded="false" aria-controls="mall138-${id}" title="${esc([o.name,place,floor].join(' · '))}">
+      ${ic('down',14)}<b dir="auto">${esc(o.name)}</b><span class="place138${distance?' distance138':''}" >${esc(distance?distance.slice(3):[o.district,o.city].filter(Boolean).join(' · ')||region(o.cc))}</span>
+      <span class="floor138">${levels.length?esc(floor):'—'}</span>
+     </button>
+     <div class="action138 ${o.points?'pins30':o.building?'building31':'pending138'}">${actions||`<small title="${pending}">${pending}</small>`}</div>
+     <div class="detail138" id="mall138-${id}" hidden><b dir="auto">${esc(o.name)}</b> · ${esc(place)}${distance}<br>${esc(floor)} · ${o.units+T(' nokta',' sites')}${!actions?' · '+pending:''}<div>${refs.join(' · ')}</div></div>
+    </article>`
    }).join('')||`<p>${T('Bu aramayla eşleşen kayıt yok.','No matching records.')}</p>`
   }
+  list.onclick=e=>{
+   const b=e.target.closest('.toggle138');if(!b)return;
+   const panel=document.getElementById(b.getAttribute('aria-controls'));
+   panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden))
+  };
   input.oninput=select.onchange=draw;draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
  }
  document.addEventListener('click',e=>{
