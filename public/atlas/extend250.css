@@ -46,3 +46,18 @@ dialog.viewer250[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto a
 @media(min-width:360px){.dash250 .filters250{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .draft250{display:flex;gap:4px;flex-wrap:wrap}.draft250 button{font-size:13px;min-height:40px;padding:5px 9px}.draft250 button:disabled{opacity:.55}
 #card .name101{white-space:normal;line-height:1.16;min-width:0;width:100%;overflow-wrap:anywhere}
+
+.jump257{display:none}
+.profileGrid121 .facts>div{padding-block:8px;line-height:1.35}
+.profileGrid121 .factsBody121{scroll-margin-block-start:8px}
+.profileGrid121 .factsBody121:focus-visible{outline:2px solid var(--nav67);outline-offset:2px}
+@media(max-width:759px){
+ .profileGrid121:has(#outside101 figure) .jump257{display:block;width:100%;min-height:44px;background:none;font-size:14px;color:var(--nav67);text-align:start}
+ .profileGrid121 #outside101:not(.pair121) .exterior101 [aria-expanded=false] img{max-height:32dvh;object-fit:contain}
+ .profileGrid121 .profileActions128{margin-bottom:8px;gap:6px}
+ .profileGrid121 .facts>div{padding-block:7px}
+}
+@media(min-width:760px) and (max-width:1180px){
+ .profileGrid121:has(#outside101 figure){gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+ .profileGrid121 .profileActions128 button{min-height:48px}
+}

@@ -1,5 +1,5 @@
 const {chromium,webkit}=require('playwright'),{setup,inspect}=require('./mobile96.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
-const samples=Object.fromEntries('GB DE FR CA NL AU EG SA AE'.split(' ').map(cc=>[cc,Object.keys(JSON.parse(fs.readFileSync('public/atlas/axes132-'+cc+'.json')).items)[0]]));
+const samples=Object.fromEntries('GB DE FR CA NL AU EG SA AE BG MK UZ KZ OM KW'.split(' ').map(cc=>[cc,Object.keys(JSON.parse(fs.readFileSync('public/atlas/axes132-'+cc+'.json')).items)[0]]));
 const rows=[],cells={};
 for(const name of fs.readdirSync('public/atlas/regions45').filter(n=>/^g\d+-/.test(n))){
  for(const r of JSON.parse(fs.readFileSync('public/atlas/regions45/'+name)).records){

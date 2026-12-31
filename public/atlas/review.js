@@ -147,6 +147,12 @@ function facts(original){
   }
   return [label,null]
  }
+ const roofLabel=value=>new Map([
+  ['hipped',T('Kırma çatı','Hipped')],['gabled',T('Beşik çatı','Gabled')],['dome',T('Kubbe','Dome')],
+  ['cone',T('Konik','Conical')],['flat',T('Düz','Flat')],['round',T('Yuvarlak','Round')],
+  ['mansard',T('Mansart','Mansard')],['pitched',T('Eğimli','Pitched')],
+  ['roof_tiles',T('Kiremit','Tiles')],['metal',T('Metal','Metal')],['copper',T('Bakır','Copper')]
+ ]).get(value);
  const provincial=localFacts103(original,record);
  const revisions=[...new Set([historical80?.id,info81?.id].filter(Boolean))];
  const live=Selected67.state(original)?.r,ke=live?.ke69,pin=live?.mismatch?null:Profile69.known(p);
@@ -181,6 +187,8 @@ function facts(original){
  [T('Yapım tarihi kaydı','Recorded construction date'),!year&&ke?.date||''],
  supplement(T('Yapı malzemesi','Material'),'material',w.material||t['building:material']||info81?.material),
  ...(provincial?.rows||[]),
+ [T('Çatı biçimi · OSM','Roof shape · OSM'),roofLabel(t['roof:shape'])],
+ [T('Çatı malzemesi · OSM','Roof material · OSM'),roofLabel(t['roof:material'])],
  [T('Kat sayısı','Floors'),t['building:levels']],
  [T('Yükseklik','Height'),t.height&&/^[0-9.]+(?: m)?$/.test(t.height)?t.height.replace(/ m$/,'')+' m':null],
  [T('Diyanet kayıt kodu','Diyanet reference'),t['ref:diyanet']],
@@ -408,8 +416,12 @@ function showDetail(n=0){
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
  dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
- <div class="rev-main">${n===0?'<div id="outside101"></div>'+Plus200.detail(p):n===1?'<div class="profileGrid121"><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
+ <div class="rev-main">${n===0?'<div id="outside101"></div>'+Plus200.detail(p):n===1?'<div class="profileGrid121"><button type="button" class="jump257">'+T('Künye bilgilerine geç ↓','Skip to profile ↓')+'</button><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121" tabindex="-1">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ if(n===1)dlg.querySelector('.jump257').onclick=()=>{
+  const target=dlg.querySelector('.factsBody121');
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'})
+ };
  if(n===0||n===1)refresh101(p);
  if(n===1){
   Enrich121.hydrate(p);

@@ -31,6 +31,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.62.1
           npx playwright install --with-deps chromium webkit
+          node tests/detail258.cjs
           node tests/dates253.cjs
           node tests/names251.cjs
           node tests/release250.cjs
@@ -49,8 +50,8 @@ jobs:
           python tools/buildings201.py turkey.pbf report/estimated.json
           python tools/commons145.py raw.jsonl commons 240
           node tools/pick145.cjs commons report/photos.json
-          python tools/world208.py global-cache GB DE FR CA NL AU EG SA AE
-          cp public/atlas/axes132-{GB,DE,FR,CA,NL,AU,EG,SA,AE}.json report/
+          python tools/world208.py global-cache GB DE FR CA NL AU EG SA AE BG MK UZ KZ OM KW
+          cp public/atlas/axes132-{GB,DE,FR,CA,NL,AU,EG,SA,AE,BG,MK,UZ,KZ,OM,KW}.json report/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

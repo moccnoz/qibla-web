@@ -24,7 +24,7 @@ const {chromium,webkit}=require('playwright'),{setup,inspect}=require('./mobile9
   return blob.text()
  });
  assert.equal((html.match(/<tr>/g)||[]).length,82);assert(!html.includes('<script'));
- await p.locator('.dash250 select').selectOption('country');assert.equal(await p.locator('.dash250 details').count(),16);
+ await p.locator('.dash250 select').selectOption('country');assert.equal(await p.locator('.dash250 details').count(),Object.keys(require('../public/atlas/report230.json').country).length);
  await ev(()=>Extend250.discovery());await p.waitForSelector('.place250');await check('guide');
  await p.locator('.dash250 select').first().selectOption('sinan');await click('.place250 button:last-child');await p.locator('.dash250 select').first().selectOption('saved');assert.equal(await p.locator('.place250').count(),1);
  await ev(()=>Plus200.home());await click('[data-plus=route]');

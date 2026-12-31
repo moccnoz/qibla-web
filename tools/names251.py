@@ -4,6 +4,7 @@ from pathlib import Path
 from shapely import Point, Polygon, STRtree
 A=Path('public/atlas')
 def read(n):return json.loads((A/(n+'.json')).read_bytes())
+regional='--regional' in sys.argv[5:]
 t=read('tr20/index');old=read('updates142');labels=read('profiles121/labels')
 names=json.loads(Path(sys.argv[3]).read_bytes())
 assert len(names)==len(t['r'])
@@ -14,10 +15,11 @@ used={v.get('peer') for v in old.values()}
 best={}
 for j,r in enumerate(t['r']):
  k,_,y,x,d,f=r[:6]
+ if regional and t['d'][d][0] not in ('Samsun','Antalya','Ordu'):continue
  if k not in raw or k in old or names[j] or labels.get(k,[''])[0] or f&4:continue
  poly=Polygon(raw[k])
  if not poly.is_valid:continue
- hits=[h for h in tree.query(poly.buffer(130),predicate='contains') if h!=j]
+ hits=[h for h in tree.query(poly.buffer(180 if regional else 130),predicate='contains') if h!=j]
  if len(hits)!=1:continue
  h=hits[0];peer,n,a,b,d2,f2=t['r'][h][:6]
  if peer not in cam or peer in used or d!=d2 or f2&4 or n!=cam[peer]['name']:continue
@@ -27,9 +29,13 @@ for j,r in enumerate(t['r']):
  pos=meters(a,b);dist=math.hypot(*pos)
  if dist>18:continue
  gap=Polygon([meters(*q) for q in raw[k]]).distance(Point(*pos))
- if gap>10:continue
- if any(i not in (j,h) for pt in (pts[j],pts[h]) for i in tree.query(pt,predicate='dwithin',distance=710)):continue
- best[k]=dict(peer=peer,hint=n,d=round(dist,1),gap=round(gap,1),near251=True)
+ if regional:
+  address=cam[peer]['formatted_address'].lower().replace('i̇','i')
+  token=n.split()[0].lower().replace('i̇','i')
+  if gap>12 or (gap>10 and (len(token)<5 or token not in address)):continue
+ elif gap>10:continue
+ if any(i not in (j,h) for pt in (pts[j],pts[h]) for i in tree.query(pt,predicate='dwithin',distance=440 if regional else 710)):continue
+ best[k]=dict(peer=peer,hint=n,d=round(dist,1),gap=round(gap,1),**({'near254':True} if regional else {'near251':True}))
  used.add(peer)
 print(len(best))
 Path(sys.argv[4]).write_text(json.dumps(best,ensure_ascii=False))
