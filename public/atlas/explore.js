@@ -101,7 +101,8 @@ function results97(ids,q){
   }
   const row={id,p,m:here&&order97?metric6(here,p).m:0};
   if(match){
-   if(match.id<0&&id>=0)Object.assign(match,row);
+   const proposed=p=>Locale52.name102(p)?.startsWith('≈ ');
+   if((match.id<0&&id>=0&&!proposed(p))||(proposed(match.p)&&!proposed(p)))Object.assign(match,row);
    continue
   }
   const cell=x+':'+y;
@@ -223,6 +224,10 @@ const Search130=(()=>{
  return {regions,rank}
 })();
 function local5(q){
+ // Small explicit aliases only. Do not override exact locality matches.
+ const alias={'آيا صوفيا':'ayasofya','ايا صوفيا':'ayasofya','مسجد السلطان أحمد':'sultanahmet','المسجد الأزرق':'sultanahmet','собор святой софии':'ayasofya','голубая мечеть':'sultanahmet','ayasofia':'ayasofya','sultanahmed camii':'sultanahmet','suleymaniye mosque':'suleymaniye'};
+ const plain=q.replace(/[\u064b-\u065f\u0640]/g,'').trim();
+ if(Object.hasOwn(alias,plain))q=alias[plain];
  q=q.replace(/['’](?:yi|yu|i|u|de|da|te|ta|ye|ya|e|a|den|dan|nin|nun|in|un)$/,'').replace(/\b(?:sultan ahme[td]|sultanahmed|blue mosque)\b/g,'sultanahmet').replace(/\b(?:aya sofya|hagia sophia)\b/g,'ayasofya');
  const pair=q.match(/^(-?\d+\.?\d*)\s*[,; ]\s*(-?\d+\.?\d*)$/);
  remote5=normalize6(q).length>=2?match6(q):[];

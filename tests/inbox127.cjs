@@ -7,3 +7,5 @@ assert.throws(()=>review({...a,source:'javascript:alert(1)'}));
 assert.throws(()=>review({...a,text:' '}));
 assert.throws(()=>review({...a,record:'way:0'}));
 assert.equal(review({...a,record:'way:999999999999'}).status,'Kimliği araştır');
+const {annotate}=require('../tools/review127.cjs');
+assert.deepEqual(annotate([review(a),review({...a,text:'Başka'}),review({...a,category:'Fotoğraf'})]).map(r=>[r.variants,r.licenseReview]),[[2,false],[2,false],[1,true]]);

@@ -333,100 +333,420 @@
  <url><loc>https://qible.app/en/mosques-near-me/</loc></url>
  <url><loc>https://qible.app/tr/camilerin-kiblesi-dogru-mu/</loc></url>
  <url><loc>https://qible.app/tr/camiler/</loc></url>
+ <url><loc>https://qible.app/en/mosques/</loc></url>
+ <url><loc>https://qible.app/en/mosques/adana-cukurova-ramazanoglu-camii-r4726750/</loc></url>
+ <url><loc>https://qible.app/en/mosques/adana-seyhan-sabanci-merkez-camii-r1653339/</loc></url>
+ <url><loc>https://qible.app/en/mosques/adana-seyhan-ulu-camii-w989830261/</loc></url>
+ <url><loc>https://qible.app/en/mosques/adana-seyhan-yag-camii-w691641715/</loc></url>
+ <url><loc>https://qible.app/en/mosques/adana-seyhan-yeni-cami-w461632719/</loc></url>
+ <url><loc>https://qible.app/en/mosques/afyonkarahisar-afyonkarahisar-merkez-ilce-imaret-cami-w228391162/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-amasya-cilehane-camii-w358161946/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-bayezidpasa-camii-w975556500/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-gokmedrese-camii-w499102168/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-hatuniye-camii-w1306325097/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-mehmet-pasa-cami-w382673290/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-amasya-merkez-sultan-ii-bayezid-camii-w301465779/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-merzifon-abide-hatun-camii-w742822933/</loc></url>
+ <url><loc>https://qible.app/en/mosques/amasya-merzifon-kara-mustafa-pasa-camii-w188280147/</loc></url>
+ <url><loc>https://qible.app/en/mosques/ankara-altindag-haci-bayram-veli-camii-w155197582/</loc></url>
+ <url><loc>https://qible.app/en/mosques/ankara-altindag-melike-hatun-camii-w501323477/</loc></url>
+ <url><loc>https://qible.app/en/mosques/ankara-cankaya-gazze-cami-w422817496/</loc></url>
+ <url><loc>https://qible.app/en/mosques/ankara-cankaya-maltepe-camii-w405159101/</loc></url>
+ <url><loc>https://qible.app/en/mosques/ankara-yenimahalle-bestepe-millet-camii-w418535732/</loc></url>
+ <url><loc>https://qible.app/en/mosques/antalya-alanya-suleymaniye-camii-w74130604/</loc></url>
+ <url><loc>https://qible.app/en/mosques/antalya-muratpasa-muratpasa-camii-w91735627/</loc></url>
+ <url><loc>https://qible.app/en/mosques/aydin-didim-ilyas-bey-camii-w740168963/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-bandirma-haydar-cavus-camii-w447596325/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-karesi-hamidiye-camii-w1159576609/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-karesi-umurbey-cami-w235282335/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-karesi-yesilli-cami-w235281745/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-karesi-yildirim-cami-w235282880/</loc></url>
+ <url><loc>https://qible.app/en/mosques/balikesir-karesi-zagnos-pasa-camii-w211424804/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bilecik-bilecik-merkez-orhangazi-cami-w398373802/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bitlis-bitlis-merkez-bitlis-serefiye-camii-w300619545/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-iznik-yesil-cami-w310108583/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-alaadin-bey-camii-w332004111/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-ali-pasa-cami-w343400198/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-bedrettin-cami-w407483582/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-gazi-orhan-camii-w255187109/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-kanberler-cami-w343624984/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-muradiye-camii-w397551853/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-osmangazi-ulu-cami-w26434413/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-yildirim-emir-sultan-camii-w254312132/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-yildirim-yesil-camii-w337880066/</loc></url>
+ <url><loc>https://qible.app/en/mosques/bursa-yildirim-yildirim-beyazit-camii-w247424180/</loc></url>
+ <url><loc>https://qible.app/en/mosques/canakkale-ayvacik-behramkale-koyu-murat-hudavendigar-cami-w500512876/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-behrampasa-camii-w302866287/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-kursunlu-camii-w243415621/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-melek-ahmed-pasa-camii-w243381109/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-nasuh-pasa-cami-w302866279/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-parli-safa-camii-w243381108/</loc></url>
+ <url><loc>https://qible.app/en/mosques/diyarbakir-sur-seyh-mutahhar-camii-w302866276/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-ali-atik-pasa-cami-w302997388/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-arifaga-cami-w302997395/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-beylerbeyi-cami-w260689371/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-cakir-aga-camii-w302997396/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-eski-cami-w211425197/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-evliya-kasimpasa-camii-w609001824/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-gazi-hoca-camii-w609557697/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-gazi-mihalbey-camii-w260856944/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-hasan-sezai-camii-w918703774/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-ismail-aga-camii-w250924573/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-medrese-ali-bey-camii-w918703772/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-muradiye-cami-w281702066/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-selimiye-camii-r3376582/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-seyh-celebi-camii-w918703771/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-sitti-sah-sultan-camii-w302997386/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-suleymaniye-camii-w302997380/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-uc-serefeli-cami-w211425199/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-yahya-bey-cami-w302997391/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-edirne-merkez-yildirim-beyazit-cami-w260856942/</loc></url>
+ <url><loc>https://qible.app/en/mosques/edirne-havsa-sokullu-mehmet-pasa-camii-w920641161/</loc></url>
+ <url><loc>https://qible.app/en/mosques/elazig-elazig-merkez-alacali-camii-w1372897075/</loc></url>
+ <url><loc>https://qible.app/en/mosques/elazig-elazig-merkez-izzet-pasa-camii-w231900704/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-palandoken-abdurrahman-gazi-cami-w392549937/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-ayazpasa-camii-w1206119066/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-bakirci-camii-w344433098/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-boyahane-camii-w1042989951/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-caferiye-cami-w230100909/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-dervis-aga-camii-w304646926/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-gurcukapi-camii-w307837936/</loc></url>
+ <url><loc>https://qible.app/en/mosques/erzurum-yakutiye-vani-efendi-camii-w392445374/</loc></url>
+ <url><loc>https://qible.app/en/mosques/eskisehir-odunpazari-resadiye-cami-w308893738/</loc></url>
+ <url><loc>https://qible.app/en/mosques/eskisehir-sivrihisar-sivrihisar-ulu-camii-w633321040/</loc></url>
+ <url><loc>https://qible.app/en/mosques/gaziantep-sahinbey-alauddevle-cami-w237058974/</loc></url>
+ <url><loc>https://qible.app/en/mosques/gaziantep-sahinbey-boyaci-camii-w1144221520/</loc></url>
+ <url><loc>https://qible.app/en/mosques/gaziantep-sahinbey-kurtulus-camii-w300646387/</loc></url>
+ <url><loc>https://qible.app/en/mosques/giresun-giresun-district-seyh-keramettin-camii-w297689061/</loc></url>
+ <url><loc>https://qible.app/en/mosques/isparta-isparta-merkez-kutlubey-ulu-cami-w302368579/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-bakirkoy-mecidiye-camii-w301906863/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-bebek-cami-w1322131348/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-buyuk-mecidiye-camii-w498861735/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-defterdar-ibrahim-pasa-cami-w463029418/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-ertugrul-tekke-camii-w1037217033/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-kucuk-mecidiye-camii-w498861770/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-levent-cami-w376849515/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-sinan-pasa-camisi-r7317847/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-besiktas-yildiz-hamidiye-camii-w437709811/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beykoz-kanlica-camii-w894905719/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-azapkapi-sokullu-mehmet-pasa-cami-w498861887/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-firuzaga-camisi-w246685201/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-guzelce-kasimpasa-cami-w106620854/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-kemankes-karamustafa-pasa-camii-w165484023/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-piyale-pasa-camii-w498861900/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-beyoglu-yeralti-camii-w225989341/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-eyupsultan-defterdar-camii-w533352553/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-eyupsultan-fethi-celebi-camii-w547315062/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-eyupsultan-ya-vedud-camii-w334028584/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-ahmediye-cami-w523879940/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-akbiyik-cami-w112174316/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-aksaray-valide-sultan-camii-w316903985/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-asik-pasa-cami-w309042968/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-bala-suleyman-aga-cami-w314703032/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-bali-pasa-camii-w309052097/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-bodrum-camii-w198768798/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-corlulu-ali-pasa-camii-w333122079/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-damat-ibrahim-pasa-camii-r7656705/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-ese-kapi-camii-w1382271689/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-eski-imaret-camii-w525963959/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-ferruh-kethuda-cami-w498785039/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-fethiye-camii-w136456159/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-fevziye-kucuk-efendi-cami-w330775250/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-gazi-atik-ali-pasa-camii-w111002508/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-gul-cami-w330645373/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hace-i-rakim-musta-efendi-camii-w309052087/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-haci-besir-aga-camii-w264995270/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-haci-evhaddin-camii-w330774062/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hadim-ibrahim-pasa-camii-w308038550/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hidayet-camii-w330902933/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hirami-ahmet-pasa-cami-w329234516/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hobyar-camii-w333114634/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-hz-cabir-cami-w329233909/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-ishak-pasa-cami-w112174257/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-iskender-pasa-camii-w312748721/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-kalenderhane-camii-w110314231/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-kaliceci-hasanaga-cami-w522063062/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-karaki-huseyin-celebi-camii-w530509386/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-kececizade-fuat-pasa-cami-w330502465/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-kefeli-camii-w1323107762/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-koprulu-mehmet-pasa-cami-w331670096/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-mahmut-pasa-camii-w175517661/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-mesnevihane-cami-w330791173/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-mihrimah-sultan-camii-r7318379/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-molla-fenari-isa-camii-w329095050/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-muratpasa-camii-w316903986/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-nuruosmaniye-camisi-r18161438/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-ramazan-efendi-camii-w330900993/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-sancaktar-hayrettin-cami-w329350072/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-seb-sefa-hatun-camii-w314676669/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-seyh-ebul-vefa-cami-w499944896/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-sokullu-sehit-mehmed-pasa-camii-r4567928/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-sultan-ahmet-camii-r18055570/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-sultan-selim-camii-w329094956/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-sumbul-efendi-camii-w329087345/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-vefa-kilise-camii-w111002436/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-vezir-camii-w330901209/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-vilayet-camii-w330902180/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-zeynep-sultan-camii-w104061375/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-fatih-zeyrek-molla-camii-w137519649/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-kadikoy-galip-pasa-cami-w235398424/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-kadikoy-haydarpasa-protokol-camii-w200222089/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-kadikoy-zihnipasa-camii-w252180113/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-kadikoy-zuhtupasa-camii-w235463557/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-kagithane-sadabad-camii-w551917593/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-pendik-sabiha-gokcen-havalimani-camii-w1108957123/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-prince-islands-hamidiye-camii-w132654661/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-sariyer-emirgan-hamid-i-evvel-camii-w815893478/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-sariyer-isman-reis-camii-w1282378824/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-silivri-piri-mehmet-pasa-camisi-w257761041/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-sisli-sisli-merkez-camii-w265741308/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-sisli-zincirlikuyu-cami-w1122696045/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-ahmediye-camii-w334023718/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-ahmet-celebi-camii-w733808427/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-altunizade-camii-w183279512/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-arakiyeci-haci-caferaga-camii-w709929379/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-ascibasi-camii-w936646276/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-atik-valide-camii-r15977901/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-ayazma-cami-w333931795/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-aziz-mahmut-hudayi-camii-w733808431/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-beylerbeyi-camii-w499172507/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-bulgurlu-bayrampasa-camii-w725800965/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-buyuk-camlica-camii-r7534888/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-buyuk-selimiye-camii-w237684224/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-cakirci-hasan-pasa-camii-w733808416/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-cicekci-camii-w709908140/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-defterdar-tahir-efendi-camii-w709908145/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-fatma-hatun-camii-w1317516484/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-fenai-ali-efendi-camii-w741851828/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-fevziyehatun-camii-w733853905/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-geredeli-celebi-camii-w733809339/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-gulfem-hatun-camii-w1317516483/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-haci-hesna-hatun-camii-w734552094/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-haci-omer-efendi-camii-w1318110249/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-halep-mollasi-ve-muderris-abdulbaki-efendi-camii-w1364794831/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-hamdullah-pasa-camii-w1321443242/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-ihsaniye-camii-w709908151/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-imrahor-camii-w319030569/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kandilli-camii-w1128464951/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kaptanpasa-camii-w733809340/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-karacaahmet-fehti-ahmet-pasa-camii-w237883706/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-karadavud-pasa-camii-w1179660573/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-karakadi-alaattin-camii-w733841841/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kaymak-mustafa-pasa-camii-w1364871647/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kerime-hatun-camii-w1321443564/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kisikli-abdullahaga-camii-w1157285007/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kucuk-ihsaniye-camii-w237868341/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kurban-nasuh-baba-camii-w334023059/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-kuzguncuk-camii-w305511249/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-mihrimah-sultan-camii-w333931123/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-mustafa-kavsar-baba-camii-w1159577145/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-nalcaci-halil-camii-w733806141/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-namazgah-camii-w1364947196/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-nasuhi-mehmet-efendi-camii-w1318084945/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-rum-mehmet-pasa-camii-w333931792/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-sakirin-cami-w499172486/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-salacak-fatih-camii-w237833975/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-sehitlik-camii-w936361269/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-selami-ali-efendi-tekkesi-camii-w1318085331/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-selmanaga-camii-w928019621/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-seyh-nevruz-camii-w1365048185/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-tabaklar-camii-w1111166502/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-toygar-hamza-celebi-camii-w733841842/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-uryanizade-camii-w438900398/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-vanikoy-camii-w539314469/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-uskudar-yeni-valide-camii-r7321116/</loc></url>
+ <url><loc>https://qible.app/en/mosques/istanbul-zeytinburnu-merkezefendi-camii-w1320333141/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-bergama-kursunlu-cami-w378440573/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-cesme-alacati-pazaryeri-camii-w1227968409/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-guzelbahce-atiye-ali-cicek-cami-w1112688448/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-karsiyaka-m-kemalpasa-camii-w405754278/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-alsancak-hocazade-cami-w865968491/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-basdurak-camii-w304963683/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-fatih-camii-w858945704/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-hamidiye-camii-w687062030/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-hisar-camii-w49422242/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-kadifekale-hava-sehitleri-camii-w378308935/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-kemeralti-camii-w402923404/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-kestanepazari-camii-w304963685/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-konak-camii-w401967283/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-konak-sadirvanalti-camii-w304963686/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-narlidere-sehitlik-cami-w304963697/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-odemis-aydinoglu-mehmet-bey-camii-w137628858/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-selcuk-isa-bey-camii-w186411899/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-tire-molla-celebi-camii-w474037452/</loc></url>
+ <url><loc>https://qible.app/en/mosques/izmir-tire-yeni-cami-w1238817202/</loc></url>
+ <url><loc>https://qible.app/en/mosques/karabuk-safranbolu-kazdaglioglu-camii-w372729064/</loc></url>
+ <url><loc>https://qible.app/en/mosques/karaman-karaman-merkez-aktekke-camii-w311388803/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kars-kars-merkez-oniki-havari-cami-w547018564/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kastamonu-kastamonu-merkez-nasrullah-camii-w179538825/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kayseri-kocasinan-kursunlu-cami-w253029266/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kayseri-melikgazi-burunguz-cami-w127098858/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kirklareli-babaeski-cedid-ali-pasa-camii-w280691731/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kirklareli-kirklareli-merkez-hizir-bey-camii-w566659858/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kirklareli-kirklareli-merkez-sultan-beyazit-pasa-camii-w584248874/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kirklareli-luleburgaz-sokollu-mehmet-pasa-camii-w1029103213/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kirklareli-vize-gazi-suleyman-pasa-camii-w1193161561/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kocaeli-gebze-coban-mustafa-pasa-camii-w499545499/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kocaeli-izmit-yeni-cuma-camii-w144047018/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-doganhisar-doganhisar-ulu-camii-w314689271/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-karatay-aziziye-camii-w264414101/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-meram-hoca-ahmet-fakih-camii-w288292160/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-meram-iplikci-cami-w265382874/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-selcuklu-alaeddin-keykubad-camii-w128082061/</loc></url>
+ <url><loc>https://qible.app/en/mosques/konya-selcuklu-ferhuniye-hacikaymak-camii-w1444839269/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kutahya-kutahya-merkez-ali-pasa-camii-w374252590/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kutahya-kutahya-merkez-donenler-camii-w374250683/</loc></url>
+ <url><loc>https://qible.app/en/mosques/kutahya-kutahya-merkez-karagoz-ahmet-pasa-camii-w302732649/</loc></url>
+ <url><loc>https://qible.app/en/mosques/manisa-akhisar-kantarcizade-camii-w1410147015/</loc></url>
+ <url><loc>https://qible.app/en/mosques/manisa-sehzadeler-cesnigir-cami-w327480363/</loc></url>
+ <url><loc>https://qible.app/en/mosques/manisa-sehzadeler-hatuniye-cami-w300235498/</loc></url>
+ <url><loc>https://qible.app/en/mosques/manisa-sehzadeler-sultan-camii-r5910974/</loc></url>
+ <url><loc>https://qible.app/en/mosques/manisa-yunusemre-ivaz-pasa-camii-w303599507/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mardin-midyat-cevat-pasa-camii-w299030464/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mersin-akdeniz-eski-camii-w396129316/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mersin-mut-laal-pasa-camii-w252886871/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mersin-tarsus-eski-camii-w1192920825/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mugla-bodrum-adliye-camii-w260904192/</loc></url>
+ <url><loc>https://qible.app/en/mosques/mugla-mentese-kursunlu-camii-w696499764/</loc></url>
+ <url><loc>https://qible.app/en/mosques/nigde-nigde-merkez-sungurbey-camii-w235332098/</loc></url>
+ <url><loc>https://qible.app/en/mosques/samsun-carsamba-gogceli-camii-w280420044/</loc></url>
+ <url><loc>https://qible.app/en/mosques/sivas-divrigi-divrigi-ulu-camii-w104787977/</loc></url>
+ <url><loc>https://qible.app/en/mosques/sivas-sarkisla-sarkisla-ulu-cami-w249667617/</loc></url>
+ <url><loc>https://qible.app/en/mosques/tekirdag-saray-ayaspasa-camii-w317622078/</loc></url>
+ <url><loc>https://qible.app/en/mosques/tekirdag-suleymanpasa-rustem-pasa-camii-w499981073/</loc></url>
+ <url><loc>https://qible.app/en/mosques/tokat-zile-boyaci-hasan-aga-camii-w753248589/</loc></url>
+ <url><loc>https://qible.app/en/mosques/trabzon-ortahisar-ayasofya-camii-ve-muzesi-w220046416/</loc></url>
+ <url><loc>https://qible.app/en/mosques/trabzon-ortahisar-gulbahar-hatun-cami-w376957664/</loc></url>
+ <url><loc>https://qible.app/en/mosques/trabzon-ortahisar-ortahisar-fatih-buyuk-camii-w132930872/</loc></url>
+ <url><loc>https://qible.app/en/mosques/usak-usak-merkez-burma-camii-w492793630/</loc></url>
+ <url><loc>https://qible.app/en/mosques/usak-usak-merkez-ulu-camii-w116016802/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/adana-cukurova-ramazanoglu-camii-r4726750/</loc></url>
  <url><loc>https://qible.app/tr/camiler/adana-seyhan-sabanci-merkez-camii-r1653339/</loc></url>
  <url><loc>https://qible.app/tr/camiler/adana-seyhan-ulu-camii-w989830261/</loc></url>
  <url><loc>https://qible.app/tr/camiler/adana-seyhan-yag-camii-w691641715/</loc></url>
  <url><loc>https://qible.app/tr/camiler/adana-seyhan-yeni-cami-w461632719/</loc></url>
- <url><loc>https://qible.app/tr/camiler/adana-cukurova-ramazanoglu-camii-r4726750/</loc></url>
  <url><loc>https://qible.app/tr/camiler/afyonkarahisar-afyonkarahisar-merkez-ilce-imaret-cami-w228391162/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-amasya-cilehane-camii-w358161946/</loc></url>
  <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-bayezidpasa-camii-w975556500/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-gokmedrese-camii-w499102168/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-hatuniye-camii-w1306325097/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-mehmet-pasa-cami-w382673290/</loc></url>
  <url><loc>https://qible.app/tr/camiler/amasya-amasya-merkez-sultan-ii-bayezid-camii-w301465779/</loc></url>
  <url><loc>https://qible.app/tr/camiler/amasya-merzifon-abide-hatun-camii-w742822933/</loc></url>
  <url><loc>https://qible.app/tr/camiler/amasya-merzifon-kara-mustafa-pasa-camii-w188280147/</loc></url>
  <url><loc>https://qible.app/tr/camiler/ankara-altindag-haci-bayram-veli-camii-w155197582/</loc></url>
  <url><loc>https://qible.app/tr/camiler/ankara-altindag-melike-hatun-camii-w501323477/</loc></url>
- <url><loc>https://qible.app/tr/camiler/ankara-yenimahalle-bestepe-millet-camii-w418535732/</loc></url>
  <url><loc>https://qible.app/tr/camiler/ankara-cankaya-gazze-cami-w422817496/</loc></url>
  <url><loc>https://qible.app/tr/camiler/ankara-cankaya-maltepe-camii-w405159101/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/ankara-yenimahalle-bestepe-millet-camii-w418535732/</loc></url>
  <url><loc>https://qible.app/tr/camiler/antalya-alanya-suleymaniye-camii-w74130604/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/antalya-muratpasa-muratpasa-camii-w91735627/</loc></url>
  <url><loc>https://qible.app/tr/camiler/aydin-didim-ilyas-bey-camii-w740168963/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/balikesir-bandirma-haydar-cavus-camii-w447596325/</loc></url>
  <url><loc>https://qible.app/tr/camiler/balikesir-karesi-hamidiye-camii-w1159576609/</loc></url>
  <url><loc>https://qible.app/tr/camiler/balikesir-karesi-umurbey-cami-w235282335/</loc></url>
  <url><loc>https://qible.app/tr/camiler/balikesir-karesi-yesilli-cami-w235281745/</loc></url>
  <url><loc>https://qible.app/tr/camiler/balikesir-karesi-yildirim-cami-w235282880/</loc></url>
  <url><loc>https://qible.app/tr/camiler/balikesir-karesi-zagnos-pasa-camii-w211424804/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bilecik-bilecik-merkez-orhangazi-cami-w398373802/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bitlis-bitlis-merkez-bitlis-serefiye-camii-w300619545/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bursa-iznik-yesil-cami-w310108583/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-alaadin-bey-camii-w332004111/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-ali-pasa-cami-w343400198/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-bedrettin-cami-w407483582/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-gazi-orhan-camii-w255187109/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-kanberler-cami-w343624984/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-muradiye-camii-w397551853/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-osmangazi-ulu-cami-w26434413/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-yildirim-emir-sultan-camii-w254312132/</loc></url>
  <url><loc>https://qible.app/tr/camiler/bursa-yildirim-yesil-camii-w337880066/</loc></url>
- <url><loc>https://qible.app/tr/camiler/bursa-iznik-yesil-cami-w310108583/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/bursa-yildirim-yildirim-beyazit-camii-w247424180/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/canakkale-ayvacik-behramkale-koyu-murat-hudavendigar-cami-w500512876/</loc></url>
  <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-behrampasa-camii-w302866287/</loc></url>
  <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-kursunlu-camii-w243415621/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-melek-ahmed-pasa-camii-w243381109/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-nasuh-pasa-cami-w302866279/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-parli-safa-camii-w243381108/</loc></url>
  <url><loc>https://qible.app/tr/camiler/diyarbakir-sur-seyh-mutahhar-camii-w302866276/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-ali-atik-pasa-cami-w302997388/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-arifaga-cami-w302997395/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-beylerbeyi-cami-w260689371/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-cakir-aga-camii-w302997396/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-eski-cami-w211425197/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-evliya-kasimpasa-camii-w609001824/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-gazi-hoca-camii-w609557697/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-gazi-mihalbey-camii-w260856944/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-hasan-sezai-camii-w918703774/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-ismail-aga-camii-w250924573/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-medrese-ali-bey-camii-w918703772/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-muradiye-cami-w281702066/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-selimiye-camii-r3376582/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-seyh-celebi-camii-w918703771/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-sitti-sah-sultan-camii-w302997386/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-suleymaniye-camii-w302997380/</loc></url>
- <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-yahya-bey-cami-w302997391/</loc></url>
- <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-cakir-aga-camii-w302997396/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-uc-serefeli-cami-w211425199/</loc></url>
- <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-seyh-celebi-camii-w918703771/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-yahya-bey-cami-w302997391/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/edirne-edirne-merkez-yildirim-beyazit-cami-w260856942/</loc></url>
  <url><loc>https://qible.app/tr/camiler/edirne-havsa-sokullu-mehmet-pasa-camii-w920641161/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/elazig-elazig-merkez-alacali-camii-w1372897075/</loc></url>
  <url><loc>https://qible.app/tr/camiler/elazig-elazig-merkez-izzet-pasa-camii-w231900704/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/erzurum-palandoken-abdurrahman-gazi-cami-w392549937/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-ayazpasa-camii-w1206119066/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-bakirci-camii-w344433098/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-boyahane-camii-w1042989951/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-caferiye-cami-w230100909/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-dervis-aga-camii-w304646926/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-gurcukapi-camii-w307837936/</loc></url>
  <url><loc>https://qible.app/tr/camiler/erzurum-yakutiye-vani-efendi-camii-w392445374/</loc></url>
  <url><loc>https://qible.app/tr/camiler/eskisehir-odunpazari-resadiye-cami-w308893738/</loc></url>
  <url><loc>https://qible.app/tr/camiler/eskisehir-sivrihisar-sivrihisar-ulu-camii-w633321040/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/gaziantep-sahinbey-alauddevle-cami-w237058974/</loc></url>
  <url><loc>https://qible.app/tr/camiler/gaziantep-sahinbey-boyaci-camii-w1144221520/</loc></url>
  <url><loc>https://qible.app/tr/camiler/gaziantep-sahinbey-kurtulus-camii-w300646387/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/giresun-giresun-district-seyh-keramettin-camii-w297689061/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-adana/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-afyonkarahisar/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-amasya/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-ankara/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-antalya/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-aydin/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-balikesir/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-bilecik/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-bitlis/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-bursa/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-canakkale/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-diyarbakir/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-edirne/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-elazig/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-erzurum/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-eskisehir/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-gaziantep/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-giresun/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-isparta/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-istanbul/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-izmir/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-karabuk/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-karaman/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kars/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kastamonu/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kayseri/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kirklareli/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kocaeli/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-konya/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-kutahya/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-manisa/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-mardin/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-mersin/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-mugla/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-nigde/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-samsun/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-sivas/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-tekirdag/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-tokat/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-trabzon/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/il-usak/</loc></url>
  <url><loc>https://qible.app/tr/camiler/isparta-isparta-merkez-kutlubey-ulu-cami-w302368579/</loc></url>
- <url><loc>https://qible.app/tr/camiler/karabuk-safranbolu-kazdaglioglu-camii-w372729064/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kastamonu-kastamonu-merkez-nasrullah-camii-w179538825/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kayseri-kocasinan-kursunlu-cami-w253029266/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kayseri-melikgazi-burunguz-cami-w127098858/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kocaeli-izmit-yeni-cuma-camii-w144047018/</loc></url>
- <url><loc>https://qible.app/tr/camiler/konya-doganhisar-doganhisar-ulu-camii-w314689271/</loc></url>
- <url><loc>https://qible.app/tr/camiler/konya-karatay-aziziye-camii-w264414101/</loc></url>
- <url><loc>https://qible.app/tr/camiler/konya-meram-iplikci-cami-w265382874/</loc></url>
- <url><loc>https://qible.app/tr/camiler/konya-selcuklu-alaeddin-keykubad-camii-w128082061/</loc></url>
- <url><loc>https://qible.app/tr/camiler/konya-selcuklu-ferhuniye-hacikaymak-camii-w1444839269/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kirklareli-babaeski-cedid-ali-pasa-camii-w280691731/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kirklareli-kirklareli-merkez-hizir-bey-camii-w566659858/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kirklareli-kirklareli-merkez-sultan-beyazit-pasa-camii-w584248874/</loc></url>
- <url><loc>https://qible.app/tr/camiler/kirklareli-luleburgaz-sokollu-mehmet-pasa-camii-w1029103213/</loc></url>
- <url><loc>https://qible.app/tr/camiler/manisa-akhisar-kantarcizade-camii-w1410147015/</loc></url>
- <url><loc>https://qible.app/tr/camiler/manisa-yunusemre-ivaz-pasa-camii-w303599507/</loc></url>
- <url><loc>https://qible.app/tr/camiler/manisa-sehzadeler-sultan-camii-r5910974/</loc></url>
- <url><loc>https://qible.app/tr/camiler/manisa-sehzadeler-cesnigir-cami-w327480363/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mardin-midyat-cevat-pasa-camii-w299030464/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mersin-akdeniz-eski-camii-w396129316/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mersin-mut-laal-pasa-camii-w252886871/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mersin-tarsus-eski-camii-w1192920825/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mugla-bodrum-adliye-camii-w260904192/</loc></url>
- <url><loc>https://qible.app/tr/camiler/mugla-mentese-kursunlu-camii-w696499764/</loc></url>
- <url><loc>https://qible.app/tr/camiler/sivas-divrigi-divrigi-ulu-camii-w104787977/</loc></url>
- <url><loc>https://qible.app/tr/camiler/sivas-sarkisla-sarkisla-ulu-cami-w249667617/</loc></url>
- <url><loc>https://qible.app/tr/camiler/tekirdag-suleymanpasa-rustem-pasa-camii-w499981073/</loc></url>
- <url><loc>https://qible.app/tr/camiler/tokat-zile-boyaci-hasan-aga-camii-w753248589/</loc></url>
- <url><loc>https://qible.app/tr/camiler/trabzon-ortahisar-ayasofya-camii-ve-muzesi-w220046416/</loc></url>
- <url><loc>https://qible.app/tr/camiler/trabzon-ortahisar-gulbahar-hatun-cami-w376957664/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-bakirkoy-mecidiye-camii-w301906863/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-beykoz-kanlica-camii-w894905719/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-azapkapi-sokullu-mehmet-pasa-cami-w498861887/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-firuzaga-camisi-w246685201/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-kemankes-karamustafa-pasa-camii-w165484023/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-piyale-pasa-camii-w498861900/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-bebek-cami-w1322131348/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-buyuk-mecidiye-camii-w498861735/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-defterdar-ibrahim-pasa-cami-w463029418/</loc></url>
@@ -435,50 +755,136 @@
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-levent-cami-w376849515/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-sinan-pasa-camisi-r7317847/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-besiktas-yildiz-hamidiye-camii-w437709811/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beykoz-kanlica-camii-w894905719/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-azapkapi-sokullu-mehmet-pasa-cami-w498861887/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-firuzaga-camisi-w246685201/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-guzelce-kasimpasa-cami-w106620854/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-kemankes-karamustafa-pasa-camii-w165484023/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-piyale-pasa-camii-w498861900/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-beyoglu-yeralti-camii-w225989341/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-eyupsultan-defterdar-camii-w533352553/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-eyupsultan-fethi-celebi-camii-w547315062/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-eyupsultan-ya-vedud-camii-w334028584/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-ahmediye-cami-w523879940/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-akbiyik-cami-w112174316/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-aksaray-valide-sultan-camii-w316903985/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-asik-pasa-cami-w309042968/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-bala-suleyman-aga-cami-w314703032/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-bali-pasa-camii-w309052097/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-bodrum-camii-w198768798/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-corlulu-ali-pasa-camii-w333122079/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-damat-ibrahim-pasa-camii-r7656705/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-ese-kapi-camii-w1382271689/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-eski-imaret-camii-w525963959/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-ferruh-kethuda-cami-w498785039/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-fethiye-camii-w136456159/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-fevziye-kucuk-efendi-cami-w330775250/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-gazi-atik-ali-pasa-camii-w111002508/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-gul-cami-w330645373/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hace-i-rakim-musta-efendi-camii-w309052087/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-haci-besir-aga-camii-w264995270/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-haci-evhaddin-camii-w330774062/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hadim-ibrahim-pasa-camii-w308038550/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hidayet-camii-w330902933/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hirami-ahmet-pasa-cami-w329234516/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hobyar-camii-w333114634/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-hz-cabir-cami-w329233909/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-ishak-pasa-cami-w112174257/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-iskender-pasa-camii-w312748721/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-kalenderhane-camii-w110314231/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-kaliceci-hasanaga-cami-w522063062/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-karaki-huseyin-celebi-camii-w530509386/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-kececizade-fuat-pasa-cami-w330502465/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-kefeli-camii-w1323107762/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-koprulu-mehmet-pasa-cami-w331670096/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-mahmut-pasa-camii-w175517661/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-mesnevihane-cami-w330791173/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-mihrimah-sultan-camii-r7318379/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-molla-fenari-isa-camii-w329095050/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-muratpasa-camii-w316903986/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-nuruosmaniye-camisi-r18161438/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-ramazan-efendi-camii-w330900993/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-sancaktar-hayrettin-cami-w329350072/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-seb-sefa-hatun-camii-w314676669/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-seyh-ebul-vefa-cami-w499944896/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-sokullu-sehit-mehmed-pasa-camii-r4567928/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-sultan-ahmet-camii-r18055570/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-sultan-selim-camii-w329094956/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-sumbul-efendi-camii-w329087345/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-vefa-kilise-camii-w111002436/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-vezir-camii-w330901209/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-fatih-vilayet-camii-w330902180/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-zeynep-sultan-camii-w104061375/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-fatih-zeyrek-molla-camii-w137519649/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-fatih-corlulu-ali-pasa-camii-w333122079/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-fatih-iskender-pasa-camii-w312748721/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-kadikoy-galip-pasa-cami-w235398424/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-kadikoy-haydarpasa-protokol-camii-w200222089/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-kadikoy-zihnipasa-camii-w252180113/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-kadikoy-zuhtupasa-camii-w235463557/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-kagithane-sadabad-camii-w551917593/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-pendik-sabiha-gokcen-havalimani-camii-w1108957123/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-prince-islands-hamidiye-camii-w132654661/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-sariyer-emirgan-hamid-i-evvel-camii-w815893478/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-sariyer-isman-reis-camii-w1282378824/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-silivri-piri-mehmet-pasa-camisi-w257761041/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-sisli-sisli-merkez-camii-w265741308/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-sisli-zincirlikuyu-cami-w1122696045/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-ahmediye-camii-w334023718/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-ahmet-celebi-camii-w733808427/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-altunizade-camii-w183279512/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-arakiyeci-haci-caferaga-camii-w709929379/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-ascibasi-camii-w936646276/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-atik-valide-camii-r15977901/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-ayazma-cami-w333931795/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-aziz-mahmut-hudayi-camii-w733808431/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-beylerbeyi-camii-w499172507/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-buyuk-selimiye-camii-w237684224/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-bulgurlu-bayrampasa-camii-w725800965/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-buyuk-camlica-camii-r7534888/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-buyuk-selimiye-camii-w237684224/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-cakirci-hasan-pasa-camii-w733808416/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-cicekci-camii-w709908140/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-defterdar-tahir-efendi-camii-w709908145/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-fatma-hatun-camii-w1317516484/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-fenai-ali-efendi-camii-w741851828/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-fevziyehatun-camii-w733853905/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-geredeli-celebi-camii-w733809339/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-gulfem-hatun-camii-w1317516483/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-haci-hesna-hatun-camii-w734552094/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-haci-omer-efendi-camii-w1318110249/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-halep-mollasi-ve-muderris-abdulbaki-efendi-camii-w1364794831/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-hamdullah-pasa-camii-w1321443242/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-ihsaniye-camii-w709908151/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-imrahor-camii-w319030569/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kandilli-camii-w1128464951/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kaptanpasa-camii-w733809340/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-karacaahmet-fehti-ahmet-pasa-camii-w237883706/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-karadavud-pasa-camii-w1179660573/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-karakadi-alaattin-camii-w733841841/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kaymak-mustafa-pasa-camii-w1364871647/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kerime-hatun-camii-w1321443564/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kisikli-abdullahaga-camii-w1157285007/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kucuk-ihsaniye-camii-w237868341/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kurban-nasuh-baba-camii-w334023059/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-kuzguncuk-camii-w305511249/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-mihrimah-sultan-camii-w333931123/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-mustafa-kavsar-baba-camii-w1159577145/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-nalcaci-halil-camii-w733806141/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-namazgah-camii-w1364947196/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-nasuhi-mehmet-efendi-camii-w1318084945/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-rum-mehmet-pasa-camii-w333931792/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-sakirin-cami-w499172486/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-salacak-fatih-camii-w237833975/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-sehitlik-camii-w936361269/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-selami-ali-efendi-tekkesi-camii-w1318085331/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-selmanaga-camii-w928019621/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-seyh-nevruz-camii-w1365048185/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-tabaklar-camii-w1111166502/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-toygar-hamza-celebi-camii-w733841842/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-uryanizade-camii-w438900398/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-vanikoy-camii-w539314469/</loc></url>
  <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-yeni-valide-camii-r7321116/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-uskudar-sakirin-cami-w499172486/</loc></url>
- <url><loc>https://qible.app/tr/camiler/istanbul-sisli-sisli-merkez-camii-w265741308/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/istanbul-zeytinburnu-merkezefendi-camii-w1320333141/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-bergama-kursunlu-cami-w378440573/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/izmir-cesme-alacati-pazaryeri-camii-w1227968409/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-guzelbahce-atiye-ali-cicek-cami-w1112688448/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-karsiyaka-m-kemalpasa-camii-w405754278/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-konak-alsancak-hocazade-cami-w865968491/</loc></url>
@@ -492,9 +898,53 @@
  <url><loc>https://qible.app/tr/camiler/izmir-konak-konak-camii-w401967283/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-konak-sadirvanalti-camii-w304963686/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-narlidere-sehitlik-cami-w304963697/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/izmir-odemis-aydinoglu-mehmet-bey-camii-w137628858/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-selcuk-isa-bey-camii-w186411899/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-tire-molla-celebi-camii-w474037452/</loc></url>
  <url><loc>https://qible.app/tr/camiler/izmir-tire-yeni-cami-w1238817202/</loc></url>
- <url><loc>https://qible.app/tr/camiler/izmir-cesme-alacati-pazaryeri-camii-w1227968409/</loc></url>
- <url><loc>https://qible.app/tr/camiler/izmir-odemis-aydinoglu-mehmet-bey-camii-w137628858/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/karabuk-safranbolu-kazdaglioglu-camii-w372729064/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/karaman-karaman-merkez-aktekke-camii-w311388803/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kars-kars-merkez-oniki-havari-cami-w547018564/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kastamonu-kastamonu-merkez-nasrullah-camii-w179538825/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kayseri-kocasinan-kursunlu-cami-w253029266/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kayseri-melikgazi-burunguz-cami-w127098858/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kirklareli-babaeski-cedid-ali-pasa-camii-w280691731/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kirklareli-kirklareli-merkez-hizir-bey-camii-w566659858/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kirklareli-kirklareli-merkez-sultan-beyazit-pasa-camii-w584248874/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kirklareli-luleburgaz-sokollu-mehmet-pasa-camii-w1029103213/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kirklareli-vize-gazi-suleyman-pasa-camii-w1193161561/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kocaeli-gebze-coban-mustafa-pasa-camii-w499545499/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kocaeli-izmit-yeni-cuma-camii-w144047018/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-doganhisar-doganhisar-ulu-camii-w314689271/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-karatay-aziziye-camii-w264414101/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-meram-hoca-ahmet-fakih-camii-w288292160/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-meram-iplikci-cami-w265382874/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-selcuklu-alaeddin-keykubad-camii-w128082061/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/konya-selcuklu-ferhuniye-hacikaymak-camii-w1444839269/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kutahya-kutahya-merkez-ali-pasa-camii-w374252590/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kutahya-kutahya-merkez-donenler-camii-w374250683/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/kutahya-kutahya-merkez-karagoz-ahmet-pasa-camii-w302732649/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/manisa-akhisar-kantarcizade-camii-w1410147015/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/manisa-sehzadeler-cesnigir-cami-w327480363/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/manisa-sehzadeler-hatuniye-cami-w300235498/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/manisa-sehzadeler-sultan-camii-r5910974/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/manisa-yunusemre-ivaz-pasa-camii-w303599507/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mardin-midyat-cevat-pasa-camii-w299030464/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mersin-akdeniz-eski-camii-w396129316/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mersin-mut-laal-pasa-camii-w252886871/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mersin-tarsus-eski-camii-w1192920825/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mugla-bodrum-adliye-camii-w260904192/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/mugla-mentese-kursunlu-camii-w696499764/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/nigde-nigde-merkez-sungurbey-camii-w235332098/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/samsun-carsamba-gogceli-camii-w280420044/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/sivas-divrigi-divrigi-ulu-camii-w104787977/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/sivas-sarkisla-sarkisla-ulu-cami-w249667617/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/tekirdag-saray-ayaspasa-camii-w317622078/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/tekirdag-suleymanpasa-rustem-pasa-camii-w499981073/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/tokat-zile-boyaci-hasan-aga-camii-w753248589/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/trabzon-ortahisar-ayasofya-camii-ve-muzesi-w220046416/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/trabzon-ortahisar-gulbahar-hatun-cami-w376957664/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/trabzon-ortahisar-ortahisar-fatih-buyuk-camii-w132930872/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/usak-usak-merkez-burma-camii-w492793630/</loc></url>
+ <url><loc>https://qible.app/tr/camiler/usak-usak-merkez-ulu-camii-w116016802/</loc></url>
 </urlset>

@@ -316,7 +316,7 @@ function refresh101(p){
  const html=ext+(both?'<figure class="exterior101 inside121"><button data-a="zoom101" aria-expanded="false" aria-label="'+T('İç mekânı büyüt','Enlarge interior')+'"><img loading="lazy" src="'+esc(inside.img)+'" alt="'+T('İç mekân','Interior')+'"><span>'+T('İç mekân adayı','Possible interior')+' · ⤢</span></button>'+credit121(inside)+'</figure>':'');
  node.classList.toggle('pair121',!!both);
  if(node.dataset.last===html)return;
- node.dataset.last=html;node.innerHTML=html;
+ node.dataset.last=html;node.innerHTML=html;Extend250.gallery(node,p);
  const second=node.querySelector('.inside121 img');if(second)second.onerror=()=>{second.closest('figure').remove();node.classList.remove('pair121')};
  const img=node.querySelector('img');
  if(!img)return;

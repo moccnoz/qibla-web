@@ -1,0 +1,34 @@
+"""Offline checks of published profiles, samples and attribution."""
+import json,re,xml.etree.ElementTree as ET
+from pathlib import Path
+root=Path('public')
+def read(key):
+ return json.loads((root/'atlas'/(key+'.json')).read_bytes())
+data=read('report230')
+for group in ('country','province','century','period','architect'):
+ for key,(n,mean,median,*bins) in data[group].items():
+  assert n>0 and sum(bins)==n and 0<=mean<=45 and 0<=median<=45,(group,key)
+assert sum(v[0] for v in data['province'].values())==data['country']['TR'][0]
+assert set(data['province'])==set(read('provinces87')['outline'])
+credits=read('facades102/credits')['images']
+for name in ('gallery250','interior121'):
+ for k,item in read(name).items():
+  h=item['hash']
+  assert (root/'atlas/facades102'/(h+'.webp')).is_file(),k
+  assert all(item.get(a) and item[a]==credits[h][a] for a in ('by','url','license','link')),k
+urls=[n.text for n in ET.parse(root/'sitemap.xml').iterfind('.//{*}loc')]
+assert len(set(urls))==len(urls)
+for url in urls:
+ rel=url.removeprefix('https://qible.app/')
+ assert (root/rel/('index.html' if url.endswith('/') else '')).is_file(),url
+profiles=list((root/'en/mosques').glob('*/index.html'))
+assert len(profiles)>=286
+for f in profiles:
+ for page in (f,root/'tr/camiler'/f.parent.name/'index.html'):
+  html=page.read_text()
+  url='https://qible.app/'+str(page.parent.relative_to(root))+'/'
+  assert url in urls and f'rel="canonical" href="{url}"' in html,url
+  for lang in ('en','tr'):assert f'hreflang="{lang}"' in html,url
+  ld=re.findall('<script type="application/ld\\+json">(.*?)</script>',html,re.S)
+  assert ld and all(json.loads(x) for x in ld),url
+print(len(urls),'URLs',len(profiles),'profile pairs',len(credits),'credits')

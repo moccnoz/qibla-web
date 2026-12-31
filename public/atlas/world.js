@@ -147,7 +147,7 @@ const Directory133=(()=>{
 
 const Geometry131=(()=>{
  // Keep independent queues. A late response must only upgrade its own records.
- const packs=new Map(['LY','CN','HK','JP','KR','KP','US'].map(cc=>[cc,{
+ const packs=new Map(['LY','CN','HK','JP','KR','KP','US','GB','DE','FR','CA','NL','AU','EG','SA','AE'].map(cc=>[cc,{
   file:cc==='LY'?'libya131.json':'axes132-'+cc+'.json',waiting:new Set(),retryAt:0
  }]));
  const attempted=new WeakSet(),busy=new WeakSet();

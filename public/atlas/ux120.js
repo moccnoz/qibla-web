@@ -57,16 +57,19 @@ const UX120=(()=>{
   if(e.target.id!=='opt120')return;
   try{localStorage.setItem('qible-measure120',e.target.checked?'yes':'no');location.reload()}catch{e.target.checked=false}
  });
- let timer,pending=false;
+ let timer,pending=false,attempts=0;
  function outcome(){
   if(!pending)return;
-  pending=false;clearTimeout(timer);
+  clearTimeout(timer);
   const list=results.querySelectorAll('.searchrow');
-  metric80('search_submit',{result_group:list.length?'matches':results.querySelector('[role=status]')?'loading':'empty'})
+  const group=list.length?'matches':results.querySelector('[role=status]')?'loading':'empty';
+  if(group==='loading'&&attempts++<4){timer=setTimeout(outcome,500);return}
+  pending=false;metric80('search_submit',{result_group:group});
+  if(group==='empty')metric80('search_no_results',{length_band:document.querySelector('#query').value.trim().length<5?'short':'long'})
  }
  document.addEventListener('input',e=>{
   if(e.target.id!=='query')return;
-  clearTimeout(timer);pending=!!e.target.value.trim();if(pending)timer=setTimeout(outcome,750)
+  clearTimeout(timer);attempts=0;pending=!!e.target.value.trim();if(pending)timer=setTimeout(outcome,750)
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('#results .searchrow');
@@ -85,6 +88,8 @@ const UX120=(()=>{
    <label>${T('Önerin','Suggestion')}<textarea required maxlength="850" rows="3" placeholder="${T('Ad, yıl veya düzeltme yaz','Enter a name, year or correction')}"></textarea></label>
    <label>${T('Kaynak veya fotoğraf bağlantısı','Source or photo link')}<input name="ref" type="url" maxlength="420" placeholder="https://" pattern="https://.+" dir="ltr"></label>
    <small>${T('Kişisel bilgi ekleme. Yalnızca paylaşma hakkın olan görselleri e-postaya ekle. Önerin incelendikten sonra yayımlanabilir.','Avoid personal data. Attach only images you may share to the email. Suggestions are reviewed before publication.')}</small>
+   <small data-count>0 / 850</small>
+   <div class="draft250"><button type="button">${T('Cihaza kaydet','Save on device')}</button><button type="button">${T('Taslağı aç','Restore draft')}</button><button type="button">${T('Sil','Delete')}</button></div>
    <button class="primary">${T('Öneriyi kontrol et','Review suggestion')}</button>
    <output role="status"></output>
    <section hidden class="review127"><pre></pre><a class="primary">${T('E-posta taslağı oluştur','Draft email')}</a>
@@ -97,7 +102,24 @@ const UX120=(()=>{
   panel.querySelector('[type=button]').onclick=()=>panel.close();
   let url;
   function clear(){if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;status.textContent=''}
-  form.oninput=clear;panel.onclose=()=>{clear();panel.remove()};
+  const key='qible-draft-'+dbKey(p),[save,restore,erase]=form.querySelectorAll('.draft250 button');
+  function update(){clear();form.querySelector('[data-count]').textContent=field.value.length+' / 850'}
+  function draft(fn){try{fn();restore.disabled=erase.disabled=!localStorage.getItem(key)}catch{status.textContent=T('Taslağa erişilemedi.','Draft unavailable.')}}
+  draft(()=>{});
+  save.onclick=()=>draft(()=>{
+   if(!field.reportValidity()||!field.value.trim()||!form.elements.ref.reportValidity())return;
+   const ref=form.elements.ref.value;
+   if(ref){const u=new URL(ref);if(u.username||u.password){status.textContent=T('Bağlantıdan giriş bilgilerini çıkar.','Remove credentials from URL.');return}}
+   localStorage.setItem(key,JSON.stringify([select.value,field.value,ref]));
+   status.textContent=T('Metin ve bağlantı bu cihazda saklandı.','Text and link saved on this device.')
+  });
+  restore.onclick=()=>draft(()=>{
+   const [kind,text,ref]=JSON.parse(localStorage.getItem(key));
+   if(field.value&&field.value!==text&&!confirm(T('Yazdığın metin değiştirilsin mi?','Replace current text?')))return;
+   select.value=kind;field.value=text;form.elements.ref.value=ref;update()
+  });
+  erase.onclick=()=>draft(()=>{localStorage.removeItem(key);status.textContent=T('Kayıtlı taslak silindi.','Saved draft deleted.')});
+  form.oninput=update;panel.onclose=()=>{clear();panel.remove()};
   Scan126.bind(panel);
   form.onsubmit=e=>{
    e.preventDefault();clear();

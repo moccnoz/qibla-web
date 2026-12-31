@@ -256,7 +256,7 @@ const Tools87=(()=>{
    task('rank','world',rankName(),T('Ülkeler, şehir merkezleri ve iller','Countries, city centers and provinces'))+
    task('world:old','world',globalName129(),T('En eski ve en büyük camiler','Oldest and largest mosques'))+
    task('vs','compare',tr('vs'),T('Sayı ve nüfusa oran','Counts and population ratios'))+
-   task('layers','layers',tr('layers'),T('Uydu, sapma ve AVM mescitleri','Satellite, deviations, mall prayer rooms'))+
+   Extend250.controls()+task('layers','layers',tr('layers'),T('Uydu, sapma ve AVM mescitleri','Satellite, deviations, mall prayer rooms'))+
    '</div>'+UX120.measure()+'<div class="shortcuts97">'+
     el('bookmarks',ic('bookmark',17)+T('Kaydedilenler','Saved'))+
     el('theme',ic(dark?'sun':'moon',17)+T('Tema','Theme'))+

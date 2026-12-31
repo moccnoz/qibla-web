@@ -57,7 +57,11 @@ const server=http.createServer((req,res)=>{
  assert.equal(await p.locator('#opt120').isChecked(),false);
  await p.evaluate('dlg.close()');
  await p.locator('#card [data-a="tab:1"]:visible').last().click();await p.locator('[data-a=correct120]').click();
- await p.locator('.edit120 textarea').fill('Örnek');await p.locator('.edit120 [type=button]').click();
+ await p.locator('.edit120 textarea').fill('Örnek');const draft=p.locator('.draft250 button');
+ await draft.first().click();await p.locator('.edit120 textarea').fill('');await draft.nth(1).click();
+ assert.equal(await p.locator('.edit120 textarea').inputValue(),'Örnek');
+ await draft.last().click();assert(await draft.nth(1).isDisabled());
+ await p.locator('.edit120 header [type=button]').click();
  await p.evaluate('dlg.close()');await p.waitForTimeout(300);
  await p.evaluate('compass7(false)');assert(await p.locator('.compass7 .manual120').isVisible());await p.evaluate('dlg.close()');
  await p.evaluate('Routes67.open(true)');await p.locator('.origin67 .secondary').click();await p.waitForSelector('.map97');

@@ -34,6 +34,14 @@ const Routes67=(()=>{
   if(qa&&qb)return qa===qb;
   const decision=typeof Turkey20!=='undefined'&&Turkey20.decision99?.(a,b);
   if(decision)return decision==='same';
+  if(meters<=19&&a.cc==='TR'&&b.cc==='TR'&&typeof Turkey20!=='undefined'){
+   const linked=(p,q)=>{const v=Turkey20.update142?.(p.type[0]+p.id);return v?.related207&&v.way===q.type[0]+q.id};
+   if(linked(a,b)||linked(b,a))return true
+  }
+  if(meters<=20&&a.cc==='TR'&&b.cc==='TR'&&typeof Turkey20!=='undefined'){
+   const possible=(p,q)=>{const v=Turkey20.update142?.(p.type[0]+p.id);return v?.peer===q.type[0]+q.id&&Locale52.name102(p)==='≈ '+Locale52.name102(q)};
+   if(possible(a,b)||possible(b,a))return true
+  }
   const key=name=>name.toLocaleLowerCase('tr').replaceAll('ı','i')
    .normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
    .replace(/\b(camii|camisi|cami|mosque|masjid|mosquee)\b/g,' ').replace(/\s+/g,' ').trim();

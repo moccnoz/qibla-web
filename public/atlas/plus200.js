@@ -8,7 +8,7 @@ const Plus200=(()=>{
  const control=()=>'<button class="line87" data-plus="home">'+ic('compass',21)+'<span>'+title()+'<small>'+T('Kamera, rota ve ziyaretler','Camera, route and visits')+'</small></span></button>';
  const center=()=>({lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180});
  const source=()=>Location76.get()||center();
- const sourceName=()=>Location76.get()?.manual?Location76.manualName():Location76.get()?Location76.here():T('Harita merkezi','Map center');
+ const sourceName=()=>{const p=Location76.get();return p?.manual?Location76.manualName():p?Location76.here()+(p.accuracy?' · ±'+Math.round(p.accuracy)+' m':''):T('Harita merkezi','Map center')};
  const back=()=>btn('home','← '+title());
  const identify=p=>p.type+':'+p.id;
  const visits=()=>{try{const v=JSON.parse(localStorage.getItem('visits200'));return Array.isArray(v)?v.filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&typeof p.name==='string'):[]}catch{return []}};
@@ -16,6 +16,7 @@ const Plus200=(()=>{
  function home(){
   Tools87.leave();
   panel(title(),'<p>'+T('Başlangıç','Starting point')+' · '+sourceName()+'</p><div class="tiles200">'+names().map((n,i)=>btn(['camera','route','visits'][i],ic(['compass','route67','bookmark'][i],18)+n)).join('')+'</div>'+
+   '<details><summary>'+T('Başlangıç noktasını nasıl seçerim?','How do I choose the start?')+'</summary><p>'+T('Konumum ile bulunduğun noktayı kullan veya haritadan bir yer seç. Konum yoksa harita merkezi kullanılır. Kamera için yön sensörü gerekir.','Use My location or pick a point. Without a fix the map center is used. Camera mode needs a heading sensor.')+'</p><button data-a="theme">'+T('Temayı değiştir','Switch theme')+'</button></details>'+
    '<a href="/yon/?lang='+(english?'en':'tr')+'">'+T('Evde kıble · Gölge ve çevrimdışı hesap','Home qibla · Shadow and offline calculation')+' ↗</a>'+
    '<a href="/tr/camiler/" lang="tr">Cami rehberi ↗</a>'+btn('pick',T('Haritadan başlangıç seç','Pick a starting point'))+btn('gps',T('Konumumu kullan','Use my location'),'blue200'))
  }
@@ -32,6 +33,7 @@ const Plus200=(()=>{
    const apple=Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0;
    if(!apple&&(!e.absolute||absolute&&e.type!=='deviceorientationabsolute'||!Number.isFinite(e.alpha)))return;
    clearTimeout(timeout);
+   timeout=setTimeout(()=>{arrow.hidden=true;status.textContent=T('Yön verisi kesildi. Telefonu hafifçe hareket ettir.','Heading paused. Move the phone slightly.')},4500);
    if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||(screen.orientation?.angle??window.orientation??0)!==0||Math.abs(e.gamma)>25||e.beta<50||e.beta>125||e.webkitCompassAccuracy<0||e.webkitCompassAccuracy>25){
     arrow.hidden=true;status.textContent=T('Telefonu dik tut ve pusulayı kalibre et.','Hold upright and calibrate your compass.');return
    }
@@ -95,6 +97,30 @@ const Plus200=(()=>{
    const js=document.createElement('script');js.src='/atlas/vendor/leaflet/leaflet.js';js.onload=plot;document.head.append(js)
   }
  }
+ function parseTrack(xml){
+  if(xml.length>4000000||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error();
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const nodes=(d,name)=>Array.from(d.getElementsByTagNameNS('*',name));
+  if(doc.documentElement.localName!=='gpx'||nodes(doc,'parsererror').length)throw Error();
+  const segments=nodes(doc,'trkseg');
+  if(segments.length!==1)throw Error();
+  const path=[];
+  let length=0;
+  for(const n of nodes(segments[0],'trkpt')){
+   if(!n.getAttribute('lat')?.trim()||!n.getAttribute('lon')?.trim())throw Error();
+   const p={lat:Number(n.getAttribute('lat')),lng:Number(n.getAttribute('lon'))};
+   if(!Number.isFinite(p.lat+p.lng)||Math.abs(p.lat)>80||Math.abs(p.lng)>180)throw Error();
+   if(path.length){
+    const d=metric6(path.at(-1),p).m;
+    if(d<5)continue;
+    if(d>5000||Math.abs(path.at(-1).lng-p.lng)>180)throw Error();
+    length+=d
+   }
+   path.push(p);if(path.length>5000||length>2000000)throw Error()
+  }
+  if(path.length<2)throw Error();
+  return path
+ }
  let line=[];
  function route(){
   if(!line.length)line=[{...source(),label:sourceName()}];
@@ -112,16 +138,36 @@ const Plus200=(()=>{
    }
   }
   const run=host.querySelector('[data-plus=run]');
+  const importBox=document.createElement('details');
+  importBox.className='track217';
+  importBox.innerHTML='<summary>'+T('GPX rotası kullan','Use a GPX track')+'</summary><label>'+T('Tek iz bölümü · En fazla 4 MB ve 5.000 nokta. Dosya cihazda kalır.','One track segment · Up to 4 MB and 5,000 points. File stays on device.')+'<input type="file" accept=".gpx,application/gpx+xml"></label><button type="button">'+T('Manuel duraklara dön','Use manual stops')+'</button>';
+  run.before(importBox);
+  let track=null;
+  const input=importBox.querySelector('input');
+  const clearTrack=()=>{track=null;input.value='';report.textContent='';out.replaceChildren();run.disabled=line.length<2};
+  importBox.querySelector('button').onclick=clearTrack;
+  input.onchange=async()=>{
+   const file=input.files[0];if(!file)return;
+   track=null;out.replaceChildren();run.disabled=input.disabled=true;
+   try{
+    if(file.size>4000000)throw Error();
+    const xml=await file.text();if(input.files[0]!==file||!host.isConnected)return;
+    track=parseTrack(xml);report.textContent='GPX · '+track.length+T(' nokta. Manuel duraklar bu aramada kullanılmaz.',' points. Manual stops are ignored for this search.');run.disabled=false
+   }catch{report.textContent=T('GPX okunamadı. Tek parça ve kesintisiz bir iz seç.','Invalid GPX. Select a continuous, single-segment track.')}
+   finally{input.disabled=false}
+  };
   run.disabled=line.length<2;
   run.onclick=async()=>{
-   run.disabled=true;out.replaceChildren();report.textContent=T('Taranıyor…','Scanning…');
+   run.disabled=input.disabled=importBox.querySelector('button').disabled=true;out.replaceChildren();report.textContent=T('Taranıyor…','Scanning…');
    try{
     const radius=+host.querySelector('select').value,all=new Map();
     const tr=await Turkey20.start();if(!host.isConnected)return;
-    const pts=line.slice();let total=0;
+    const pts=track||line.slice();let total=0;
     for(let i=1;i<pts.length;i++){
+     if(i%15===0){await new Promise(resolve=>setTimeout(resolve,0));if(!host.isConnected)return}
      const a=pts[i-1],b=pts[i],len=metric6(a,b).m;
      if(total+len>2000000||Math.abs(a.lng-b.lng)>180||Math.max(Math.abs(a.lat),Math.abs(b.lat))>80)throw Error('range');
+     if(!Number.isFinite(len)||len<1)continue;
      const count=Math.ceil(len/3000),pool=[];
      for(let j=0;j<=count;j++){
       const p={lat:a.lat+(b.lat-a.lat)*j/count,lng:a.lng+(b.lng-a.lng)*j/count};
@@ -136,7 +182,11 @@ const Plus200=(()=>{
       const m=Math.hypot(x-dx*t,y-dy*t),k=identify(p);
       if(m<=radius&&(!all.has(k)||all.get(k).m>m))all.set(k,{p,m,along:total+t*len})
      }
-     pool.forEach(o=>consider(o.p));places.forEach(consider);total+=len
+     pool.forEach(o=>consider(o.p));
+     for(const p of places){
+      if(Math.abs(p.lat-a.lat)*111195<=len+radius&&Math.abs(p.lng-a.lng)*scale<=len+radius)consider(p)
+     }
+     total+=len
     }
     const found=[];
     for(const row of [...all.values()].sort((a,b)=>a.m-b.m)){
@@ -145,12 +195,18 @@ const Plus200=(()=>{
     }
     found.sort((a,b)=>a.along-b.along);
     report.textContent=found.length+T(' sonuç · Hatta en yakın 60 kayıt. Türkiye envanteri ve yüklenmiş dünya kayıtları.',' results · Up to 60 closest. Turkish inventory and loaded world records.')+(tr?'':T(' Türkiye kısmen yüklendi.',' Partial Turkish data.'));
+    if(track){
+     report.textContent='GPX · '+range6(total)+' · '+report.textContent;
+     const time=document.createElement('p'),duration=kmh=>Math.ceil(total*.06/kmh);
+     time.textContent=T('Tüm iz için tahmin · Yaya (4,5 km/sa) ','Whole track estimate · Walk (4.5 km/h) ')+duration(4.5)+T(' dk · Araç (50 km/sa) ',' min · Drive (50 km/h) ')+duration(50)+T(' dk. Trafik ve camiye sapma dahil değil.',' min. Excludes traffic and detours.');
+     out.append(time)
+    }
     for(const {p,m,along} of found){
      const b=document.createElement('button');b.innerHTML='<span>'+esc(Locale52.label(p))+'</span><small>'+range6(along)+' · '+T('hatta ','offset ')+range6(m)+'</small>';
      b.onclick=()=>go({...p,j:Turkey20.number(p)});out.append(b)
     }
    }catch(e){report.textContent=e?.message!=='range'?T('Tarama tamamlanamadı. Yeniden dene.','Scan failed. Please retry.'):T('Daha kısa bir rota seç. En fazla 2.000 km.','Choose a shorter route, up to 2,000 km.')}
-   finally{run.disabled=false}
+   finally{run.disabled=input.disabled=importBox.querySelector('button').disabled=false}
   }
  }
  const plates={"w255550130": {"title": "Yavaşça Şahin Mescidi (93792).jpg", "url": "https://commons.wikimedia.org/wiki/File:Yava%C5%9F%C3%A7a_%C5%9Eahin_Mescidi_(93792).jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Özgür Arda BAYRAM", "hash": "8fe0443067003eb1dcc72be9b8173a10b12664df", "y": 41.015865, "x": 28.967719, "tr": "Fatih Belediyesi levhasına göre Yavaşçı Şahin Mehmet Ali Paşa Camii, II. Mehmed dönemine tarihlenir. Bugünkü yapı 1950’de yeniden inşa edildi.", "en": "The Fatih Municipality sign dates the original mosque to the reign of Mehmed II. It was rebuilt in 1950."}, "w523266742": {"title": "Hoca Üvey complex Text in 2015 9193.jpg", "url": "https://commons.wikimedia.org/wiki/File:Hoca_%C3%9Cvey_complex_Text_in_2015_9193.jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Dosseman", "hash": "d0f51e051472d426be13df831d75c96d91e5a920", "y": 41.020274, "x": 28.944493, "tr": "Fatih Belediyesi levhasına göre Hoca Üveys bin Kayser camiyi 15. yüzyılın sonlarına doğru yaptırdı. Cami ve türbe 1992’de yeniden inşa edildi.", "en": "The Fatih Municipality sign identifies Hoca Üveys bin Kayser as the patron in the late 15th century. The mosque and tomb were rebuilt in 1992."}, "w235332175": {"title": "Niğde Alaadin mosque 1232.jpg", "url": "https://commons.wikimedia.org/wiki/File:Ni%C4%9Fde_Alaadin_mosque_1232.jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Dosseman", "hash": "9d8adabaca50346ef0f69c44cb6905f3c4f9a3a3", "y": 37.966382, "x": 34.678762, "tr": "Niğde Alâeddin Camii levhasında yapım tarihi 1223 (Hicri 620), yaptıran kişi Zeyneddin Beşare olarak belirtiliyor.", "en": "The sign at Niğde Alâeddin Mosque lists 1223 (AH 620) as the construction year and Zeyneddin Beşare as the patron."}};
@@ -186,7 +242,7 @@ const Plus200=(()=>{
   const frames=[],status=document.querySelector('#lab-status');
   if(!status)return;
   let failed=0;
-  for(const o of photos){
+  for(const [index,o] of photos.entries()){
    if(!current()||!status.isConnected)return;
    let worker,timer;
    try{
@@ -202,12 +258,23 @@ const Plus200=(()=>{
      timer=setTimeout(no,10000);worker.onmessage=e=>ok(e.data);worker.onerror=no;
      worker.postMessage({width,height,pixels},[pixels.buffer])
     });
-    frames.push({...Multi77.inspect(pred,w,h,o.f),signature,o})
+    frames.push({index,...Multi77.inspect(pred,w,h,o.f),signature,o})
    }catch{failed++}finally{clearTimeout(timer);worker?.terminate()}
   }
   if(current()&&status.isConnected)status.textContent=frames.length+T(' ayrı kare · Saf çizgisi adayı olan kare ',' distinct views · Views with row cues ')+frames.filter(a=>a.rows.length).length+
    T(' · Mihrap adayı olan kare ',' · Views with niche cues ')+frames.filter(a=>a.x!=null).length+
    (failed?' · '+failed+T(' okunamadı',' failed'):'')+T('. Mutlak yön için kuzey referansını doğrula.','. Verify north before measuring a bearing.')
+  if(current()&&status.isConnected&&frames.length){
+   const box=document.createElement('details'),label=document.createElement('summary');
+   label.textContent=T('Kareleri karşılaştır','Compare views');box.append(label);
+   for(const f of frames){
+    const item=document.createElement('p');
+    item.textContent='#'+(f.index+1)+' · '+f.rows.length+T(' saf çizgisi adayı',' candidate row lines')+
+     (f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+Multi77.describe(f);
+    box.append(item)
+   }
+   status.append(box)
+  }
  }
- return {control,detail,home,batch,inscription}
+ return {control,detail,home,batch,inscription,parseTrack}
 })();

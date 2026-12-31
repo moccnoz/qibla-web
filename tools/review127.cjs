@@ -18,7 +18,16 @@ function inbox(files){
   if(fs.statSync(file).size>16384)throw Error('Dosya çok büyük');
   const row=review(JSON.parse(fs.readFileSync(file,'utf8')));items.set(row.id,row)
  }
- return [...items.values()]
+ return annotate([...items.values()])
 }
-module.exports={review,inbox};
+function annotate(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const k=r.record+'|'+r.category;
+  if(!groups.has(k))groups.set(k,new Set());
+  groups.get(k).add(r.text.trim().normalize())
+ }
+ return rows.map(r=>({...r,variants:groups.get(r.record+'|'+r.category).size,licenseReview:r.category==='Fotoğraf'}))
+}
+module.exports={review,inbox,annotate};
 if(require.main===module)console.log(JSON.stringify(inbox(process.argv.slice(2)),null,2))
