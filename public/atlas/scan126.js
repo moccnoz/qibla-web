@@ -47,13 +47,16 @@ const Scan126=(()=>{
    ctx.drawImage(img,0,0,c.width,c.height);if(local)normalize(c);return c
   }finally{img.close()}
  }
+ function years(text){
+  return [...new Set((text.match(/[0-9]+/g)||[]).filter(x=>x.length===4&&+x>=1000&&+x<=new Date().getFullYear()))].sort()
+ }
  function bind(panel){
   const file=panel.querySelector('[data-file126]'),status=panel.querySelector('[data-scan126]'),field=panel.querySelector('textarea');
   let stopped=false,worker;
   panel.addEventListener('close',()=>{stopped=true;worker?.terminate();worker=null});
   file.onchange=async()=>{
    const src=file.files[0];if(!src||stopped)return;
-   file.disabled=true;panel.querySelector('.raw203')?.remove();
+   file.disabled=true;panel.querySelector('.raw203')?.remove();panel.querySelector('.dates253')?.remove();
    status.textContent=T('Türkçe okuma modeli hazırlanıyor…','Loading Turkish model…');
    try{
     const canvas=await raster(src),t=await engine();if(stopped)return;
@@ -66,7 +69,7 @@ const Scan126=(()=>{
     let alternative;
     let {data}=await worker.recognize(canvas);
     if(stopped)return;
-    if(data.confidence<68||data.text.trim().length<10||data.text.length>field.maxLength){
+    if(years(data.text).length||data.confidence<68||data.text.trim().length<10||data.text.length>field.maxLength){
      const other=await raster(src,false);if(stopped)return;
      await worker.setParameters({tessedit_pageseg_mode:'6'});
      const retry=(await worker.recognize(other)).data;
@@ -87,15 +90,37 @@ const Scan126=(()=>{
      heading.textContent=T('İkinci okuma · Rakamları karşılaştır','Alternate reading · Compare numbers');
      alt.textContent=alternative.text;box.append(heading,alt)
     }
-    const value=[field.value,raw].filter(Boolean).join('\n');
-    field.value=value.slice(0,field.maxLength);field.dispatchEvent(new Event('input',{bubbles:true}));
-    panel.querySelector('select').selectedIndex=2;
-    status.textContent=(data.confidence<65?T('Düşük güven. ','Low confidence. '):'')+(value.length>field.maxLength?T('Öneri alanına yalnızca ilk bölüm sığdı. ','Only part fits in the suggestion. '):'')+T('Adı ve tarihleri fotoğrafla karşılaştır. Görsel eklenmedi.','Check names and dates against the photo. Image not attached.');
-    field.scrollIntoView({block:'nearest'})
+    const insert=text=>{
+     const value=[field.value,text].filter(Boolean).join('\n');
+     field.value=value.slice(0,field.maxLength);field.dispatchEvent(new Event('input',{bubbles:true}));
+     panel.querySelector('select').selectedIndex=2;
+     status.textContent=(data.confidence<65?T('Düşük güven. ','Low confidence. '):'')+(value.length>field.maxLength?T('Öneri alanına yalnızca ilk bölüm sığdı. ','Only part fits in the suggestion. '):'')+T('Adı ve tarihleri fotoğrafla karşılaştır. Görsel eklenmedi.','Check names and dates against the photo. Image not attached.');
+     field.scrollIntoView({block:'nearest'})
+    };
+    const texts=[raw,alternative?.text.trim()||''],dates=texts.map(years);
+    if(dates.every(d=>d.length)&&dates[0].join()!==dates[1].join()){
+     status.textContent=T('Tarihler uyuşmuyor. Fotoğrafla karşılaştırıp bir okuma seç veya elle yaz.','Dates differ. Compare with the photo and choose a reading or type manually.');
+     const choices=document.createElement('div');choices.className='dates253';
+     box.open=true;
+     dates.forEach((d,i)=>{
+      const button=document.createElement('button');button.type='button';
+      button.style.cssText='width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:3px 0';
+      const fits=text=>field.value.length+(field.value?1:0)+text.length<=field.maxLength;
+      const all=fits(texts[i]),part=all?texts[i]:texts[i].split('\n').filter(line=>years(line).length).join('\n');
+      const title=all?(i?T('İkinci metni ekle','Insert alternate'):T('İlk metni ekle','Insert first')):(i+1)+T('. okuma · Tarih satırlarını ekle',' · Insert date lines');
+      button.textContent=title+' · '+d.join(', ');
+      button.onclick=()=>{
+       if(!fits(part)){status.textContent=T('Yeterli alan yok. Notu kısalt veya metinden bir bölüm kopyala.','Not enough space. Shorten the note or copy an excerpt.');return}
+       choices.remove();box.open=false;insert(part)
+      };
+      choices.append(button)
+     });
+     box.before(choices);status.scrollIntoView({block:'nearest'})
+    }else insert(raw)
    }catch(e){
     status.textContent=e.message==='format'?T('En fazla 16 MB JPEG, PNG veya WebP seç.','Choose a JPEG, PNG or WebP up to 16 MB.'):T('Okuma tamamlanamadı. Tekrar dene veya metni elle gir.','Reading failed. Retry or enter the text manually.')
    }finally{worker?.terminate();worker=null;file.value='';file.disabled=false}
   }
  }
- return {bind}
+ return {bind,years}
 })();
