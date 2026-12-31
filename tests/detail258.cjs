@@ -30,8 +30,13 @@ assert(names.length>=3&&covers.length&&roofs.length>=66);
    await pick(i);await p.waitForFunction(hash=>document.querySelector('#outside101 img')?.naturalWidth>0&&document.querySelector('#outside101 img').src.includes(hash),h,{timeout:8000}).catch(e=>{throw Error('Cover '+t.r[i][0]+' '+e.message)})
   }
   const alt=require(A+'gallery250.json').w710990096;
-  await pick(keys.get('w710990096'));await p.locator('.zoom250').click({timeout:8000});
+  await pick(keys.get('w710990096'));
+  await p.waitForFunction(()=>document.querySelectorAll('#outside101 figure').length===2,null,{timeout:12000});
+  const loaded=p.waitForResponse(r=>r.url().includes('/gallery250.json')&&r.ok(),{timeout:15000});
+  await p.locator('.zoom250').click({timeout:8000});
+  const res=await loaded;assert.equal((await res.json()).w710990096.hash,alt.hash);
   await p.waitForFunction(()=>!document.querySelector('.viewer250 button').disabled,null,{timeout:8000});
+  await p.waitForFunction(()=>document.querySelector('.viewer250 [aria-live]')?.textContent.endsWith('/ 3'),null,{timeout:8000});
   await p.keyboard.press('ArrowLeft');
   await p.waitForFunction(hash=>document.querySelector('.viewer250 img')?.src.includes(hash)&&document.querySelector('.viewer250 img').naturalWidth>0,alt.hash,{timeout:8000});
   await p.keyboard.press('Escape');
