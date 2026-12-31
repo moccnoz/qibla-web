@@ -180,14 +180,24 @@ const Plus200=(()=>{
    finally{run.disabled=false}
   }
  }
+ const plates={"w255550130": {"title": "Yavaşça Şahin Mescidi (93792).jpg", "url": "https://commons.wikimedia.org/wiki/File:Yava%C5%9F%C3%A7a_%C5%9Eahin_Mescidi_(93792).jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Özgür Arda BAYRAM", "hash": "8fe0443067003eb1dcc72be9b8173a10b12664df", "y": 41.015865, "x": 28.967719, "tr": "Fatih Belediyesi levhasına göre Yavaşçı Şahin Mehmet Ali Paşa Camii, II. Mehmed dönemine tarihlenir. Bugünkü yapı 1950’de yeniden inşa edildi.", "en": "The Fatih Municipality sign dates the original mosque to the reign of Mehmed II. It was rebuilt in 1950."}, "w523266742": {"title": "Hoca Üvey complex Text in 2015 9193.jpg", "url": "https://commons.wikimedia.org/wiki/File:Hoca_%C3%9Cvey_complex_Text_in_2015_9193.jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Dosseman", "hash": "d0f51e051472d426be13df831d75c96d91e5a920", "y": 41.020274, "x": 28.944493, "tr": "Fatih Belediyesi levhasına göre Hoca Üveys bin Kayser camiyi 15. yüzyılın sonlarına doğru yaptırdı. Cami ve türbe 1992’de yeniden inşa edildi.", "en": "The Fatih Municipality sign identifies Hoca Üveys bin Kayser as the patron in the late 15th century. The mosque and tomb were rebuilt in 1992."}, "w235332175": {"title": "Niğde Alaadin mosque 1232.jpg", "url": "https://commons.wikimedia.org/wiki/File:Ni%C4%9Fde_Alaadin_mosque_1232.jpg", "link": "https://creativecommons.org/licenses/by-sa/4.0", "license": "CC BY-SA 4.0", "by": "Dosseman", "hash": "9d8adabaca50346ef0f69c44cb6905f3c4f9a3a3", "y": 37.966382, "x": 34.678762, "tr": "Niğde Alâeddin Camii levhasında yapım tarihi 1223 (Hicri 620), yaptıran kişi Zeyneddin Beşare olarak belirtiliyor.", "en": "The sign at Niğde Alâeddin Mosque lists 1223 (AH 620) as the construction year and Zeyneddin Beşare as the patron."}};
+ function inscription(p){
+  const plate=plates[p.type[0]+p.id];
+  if(!plate||Math.hypot((p.lat-plate.y)*111200,(p.lng-plate.x)*84000)>35)return '';
+  const title=T('Bilgi levhası','Information board');
+  return '<section class="plus200"><strong>'+title+'</strong><p>'+esc(T(plate.tr,plate.en))+'</p><details><summary>'+T('Levha fotoğrafını göster','Show the information board')+'</summary><figure style="margin:8px 0;min-width:0">'+
+   link(plate.url,'<img loading="lazy" alt="'+title+'" style="display:block;width:100%;height:auto;max-height:none;object-fit:contain" src="/atlas/facades102/'+plate.hash+'.webp">')+
+   '<figcaption>'+link(plate.url,esc(plate.by)+' ↗')+' · '+link(plate.link,esc(plate.license))+' · WebP</figcaption></figure></details></section>'
+ }
  function detail(p){
   const r=resultFor(p),key=p.type[0]+p.id,extra=Turkey20.update142?.(key);
   const a=baseBearing(p),usable=Number.isFinite(r.axis)&&!['unknown','conflict','empty'].includes(r.kind);
   const cell=(name,val)=>'<div>'+name+'<strong>'+val+'</strong></div>';
   return wrap('<div class="angles200">'+cell(qLabel(),format(p.q))+cell(bLabel(),a==null?'—':format(a))+cell(T('Saf yönü','Prayer rows'),usable?format(r.axis):'—')+'</div>'+
     '<small>'+ (usable?T('Saf kanıt puanı','Row evidence score')+' · '+r.score+'/100 · '+T('Kıble farkı','Qibla gap')+' '+format(r.gap):T('Saf yönü için yeterli bağımsız ölçüm yok. Bina farkı tek başına saf yönünü göstermez.','Insufficient independent row readings. A building axis alone does not establish prayer direction.'))+'</small>'+
+    (extra?.estimated201?'<small>'+T('Cami noktası bu binanın içinde. OSM’de bina türü doğrulanmadığı için eksen yaklaşık.','The mosque point is inside this footprint. The building type is unconfirmed, so the axis is approximate.')+'</small>':'')+
     (extra?.way?'<a href="https://www.openstreetmap.org/way/'+extra.way.slice(1)+'" target="_blank" rel="noopener">'+T('Eksen tahmini · OSM bina izi','Axis estimate · OSM footprint')+' ↗</a>':'')+
-    (extra?.peer?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
+    (extra?.peer&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
     '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[2])+'</div>')
  }
  document.addEventListener('click',e=>{
@@ -226,5 +236,5 @@ const Plus200=(()=>{
    T(' · Mihrap adayı olan kare ',' · Views with niche cues ')+frames.filter(a=>a.x!=null).length+
    (failed?' · '+failed+T(' okunamadı',' failed'):'')+T('. Mutlak yön için kuzey referansını doğrula.','. Verify north before measuring a bearing.')
  }
- return {control,detail,home,batch}
+ return {control,detail,home,batch,inscription}
 })();

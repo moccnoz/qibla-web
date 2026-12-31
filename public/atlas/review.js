@@ -203,13 +203,13 @@ function facts(original){
  [T('Erişilebilirlik','Wheelchair access'),({yes:T('Uygun','Yes'),no:T('Uygun değil','No'),limited:T('Sınırlı','Limited'),designated:T('Özel olarak ayrılmış','Designated')})[t.wheelchair]||t.wheelchair],
  [Live67.allowed(p)?'OSM':T('Envanter','Inventory'),dbKey(p)],['Wikidata',t.wikidata]];
  const wurl=wikiLink(p),refs=references91(original,record,local,live);
- return `${UX120.facility(original)}${dataRows(rows)}
+ return `${UX120.facility(original)}${Plus200.inscription(original)}${dataRows(rows)}
 
  <div class="profile89" role="status">${notice}</div>
  ${profile100(original,state)}
  ${rows.some(([,v,ref])=>v&&ref)?'<small class="muted">'+T('Bilgi kutularından derlendi · ','Compiled from infoboxes · ')+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</small>':''}
  ${provincial?'<div class="refs91">'+provincial.ref+'</div>':''}
- ${Turkey20.suggestion103(original)?'<div class="refs91">'+link('https://hocaapp.com/acik-veri/',T('Ad önerisi · OSM, Hoca AI · 16.10.2026','Name suggestion · OSM, Hoca AI · 16 Oct 2026')+' ↗')+'</div>':''}
+ ${Turkey20.suggestion103(original)&&!Turkey20.update142(original.type[0]+original.id)?.peer?'<div class="refs91">'+link('https://hocaapp.com/acik-veri/',T('Ad önerisi · OSM, Hoca AI · 16.10.2026','Name suggestion · OSM, Hoca AI · 16 Oct 2026')+' ↗')+'</div>':''}
  ${refs.html}
  ${p.photos[0]||p.aux?'':drawing(p)}
  ${Profile69.sources(p,live,refs.showKE)}

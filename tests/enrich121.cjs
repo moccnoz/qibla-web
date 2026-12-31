@@ -61,7 +61,7 @@ for(const [k,r] of Object.entries(inside)){
   }
   return {missing,names,context}
  });
- console.log(result);assert.equal(result.names,770);assert.equal(result.context,11881);assert.equal(result.missing,18453);
+ console.log(result);assert.equal(result.names,770);assert.equal(result.context,11814);assert.equal(result.missing,18311);
  assert.deepEqual(errors,[])
  }finally{await b.close()}
  }

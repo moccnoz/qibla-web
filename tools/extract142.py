@@ -3,7 +3,7 @@ import osmium as osm,sys,json,math
 from pathlib import Path
 from shapely import Polygon
 from footprint132 import reject
-fields='name name:tr alt_name old_name start_date architect architect:tr heritage operator wikidata wikimedia_commons image wikipedia building:levels wheelchair female toilets ablution opening_hours addr:street addr:neighbourhood addr:district addr:city denomination building'.split()
+fields='addr:housenumber addr:postcode height building:material construction_date opening_date ref:diyanet capacity addr:place architect:en patron founder builder name name:tr alt_name old_name start_date architect architect:tr heritage operator wikidata wikimedia_commons image wikipedia building:levels wheelchair female toilets ablution opening_hours addr:street addr:neighbourhood addr:district addr:city denomination building'.split()
 def extract(src):
  f=osm.filter.TagFilter(('building','mosque'),('amenity','place_of_worship'),('religion','muslim'))
  for o in osm.FileProcessor(src,osm.osm.NODE|osm.osm.WAY).with_locations('sparse_mem_array').with_filter(f):

@@ -30,6 +30,7 @@ jobs:
           npm install --no-save playwright@1.62.1
           npx playwright install --with-deps chromium webkit
           node tests/plus200.cjs
+          node tests/sources201.cjs
           MOCK_GEO=1 node tests/location139.cjs
           MOCK_GEO=1 node tests/location141.cjs
       - name: Stage new public data for human review
@@ -39,6 +40,7 @@ jobs:
           curl --fail --location --retry 2 https://download.geofabrik.de/europe/turkey-latest.osm.pbf -o turkey.pbf
           python tools/extract142.py turkey.pbf raw.jsonl
           python tools/atlas142.py raw.jsonl report
+          python tools/buildings201.py turkey.pbf report/estimated.json
           python tools/commons145.py raw.jsonl commons 240
           node tools/pick145.cjs commons report/photos.json
       - uses: actions/upload-artifact@v4

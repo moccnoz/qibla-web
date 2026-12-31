@@ -27,7 +27,7 @@ for r,v in zip(t['r'],t['a']):
   m['new']+=v is None
   v=p['axis']*10000
  if p.get('peer'):assert p['peer'] in ids and 0<=p['d']<=18
- m.update(total=1,axis=v is not None,facts=k in facts,profile=k in profiles,pic=pics.get(k,{}).get('hash') in credits,inside=k in interior,source=bool(p.get('name')),hint=bool(p.get('hint')))
+ m.update(estimated201=bool(p.get('estimated201')),near201=bool(p.get('near201')),total=1,axis=v is not None,facts=k in facts,profile=k in profiles,pic=pics.get(k,{}).get('hash') in credits,inside=k in interior,source=bool(p.get('name')),hint=bool(p.get('hint')))
 assert len(rows)==81
 site=Path('public/sitemap.xml').read_text()
 pages=list(Path('public/tr/camiler').rglob('index.html'))
@@ -38,6 +38,6 @@ total=sum(rows.values(),collections.Counter())
 print(len(pages),len(credits),total)
 with open(sys.argv[1],'w',encoding='utf-8-sig',newline='') as out:
  writer=csv.writer(out)
- writer.writerow('İl,Harita kaydı,Eksen mevcut,Yeni eksen,OSM ek bilgisi,Profil kaydı,Lisanslı önizlemeyle eşleşen,İç fotoğraf kaydı,Yeni kaynak adı,Yeni ad önerisi'.split(','))
+ writer.writerow('İl,Harita kaydı,Eksen mevcut,V200 ve V201 ek eksen,OSM ek bilgisi,Profil kaydı,Lisanslı önizlemeyle eşleşen,İç fotoğraf kaydı,V200 kaynak adı,V200 ve V201 ad önerisi,V201 ek eksen,V201 ad önerisi'.split(','))
  for city,m in sorted(rows.items())+[('Türkiye',total)]:
-  writer.writerow([city]+[m[key] for key in 'total axis new facts profile pic inside source hint'.split()])
+  writer.writerow([city]+[m[key] for key in 'total axis new facts profile pic inside source hint estimated201 near201'.split()])
