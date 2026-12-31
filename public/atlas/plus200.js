@@ -3,9 +3,9 @@ const Plus200=(()=>{
  const btn=(id,name,cls='')=>'<button type="button" class="'+cls+'" data-plus="'+id+'">'+name+'</button>';
  const wrap=s=>'<section class="plus200">'+s+'</section>';
  const panel=(name,s)=>Center33.panel(name,wrap(s)).querySelector('.plus200');
- const names=()=>[T('Namaz vakitleri','Prayer times'),T('Kamera ile kıble','Camera qibla'),T('Yol üzerindeki camiler','Mosques along a route'),T('Ziyaret haritam','Visit map')];
+ const names=()=>[T('Kamera ile kıble','Camera qibla'),T('Yol üzerindeki camiler','Mosques along a route'),T('Ziyaret haritam','Visit map')];
  const title=()=>T('Günlük araçlar','Daily tools');
- const control=()=>'<button class="line87" data-plus="home">'+ic('compass',21)+'<span>'+title()+'<small>'+T('Vakitler, kamera, rota ve ziyaretler','Prayer times, camera, route and visits')+'</small></span></button>';
+ const control=()=>'<button class="line87" data-plus="home">'+ic('compass',21)+'<span>'+title()+'<small>'+T('Kamera, rota ve ziyaretler','Camera, route and visits')+'</small></span></button>';
  const center=()=>({lat:Math.atan(Math.sinh(Math.PI*(1-(cy+6138)/8192)))/rad,lng:(cx+9506)*360/16384-180});
  const source=()=>Location76.get()||center();
  const sourceName=()=>Location76.get()?.manual?Location76.manualName():Location76.get()?Location76.here():T('Harita merkezi','Map center');
@@ -15,41 +15,14 @@ const Plus200=(()=>{
  const currentVisit=p=>visits().some(x=>identify(x)===identify(p));
  function home(){
   Tools87.leave();
-  panel(title(),'<p>'+T('Başlangıç','Starting point')+' · '+sourceName()+'</p><div class="tiles200">'+names().map((n,i)=>btn(['times','camera','route','visits'][i],ic(['world','compass','route67','bookmark'][i],18)+n)).join('')+'</div>'+
+  panel(title(),'<p>'+T('Başlangıç','Starting point')+' · '+sourceName()+'</p><div class="tiles200">'+names().map((n,i)=>btn(['camera','route','visits'][i],ic(['compass','route67','bookmark'][i],18)+n)).join('')+'</div>'+
    '<a href="/yon/?lang='+(english?'en':'tr')+'">'+T('Evde kıble · Gölge ve çevrimdışı hesap','Home qibla · Shadow and offline calculation')+' ↗</a>'+
    '<a href="/tr/camiler/" lang="tr">Cami rehberi ↗</a>'+btn('pick',T('Haritadan başlangıç seç','Pick a starting point'))+btn('gps',T('Konumumu kullan','Use my location'),'blue200'))
- }
- let library;
- async function times(){
-  const p=source(),isTR=p.lat>=35.8&&p.lat<=42.2&&p.lng>=25.5&&p.lng<=45;
-  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
-  const host=panel(names()[0],'<p>'+sourceName()+' · '+T('Hesaplanan yaklaşık vakitler','Calculated estimates')+'</p><div class="inputs200"><label>'+T('Gün','Day')+'<input type="date" id="day200"></label><label>'+T('Saat dilimi','Time zone')+'<select id="zone200">'+[...new Set([zone,'Europe/Istanbul','UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])].map(z=>'<option>'+esc(z)+'</option>').join('')+'</select></label><label>'+T('Yöntem','Method')+'<select id="method200"><option value="MuslimWorldLeague">MWL</option><option value="Turkey">'+T('Türkiye · yaklaşık','Turkey · estimate')+'</option><option value="Egyptian">Egyptian</option><option value="NorthAmerica">ISNA</option><option value="Karachi">Karachi</option><option value="UmmAlQura">Umm al-Qura</option></select></label><label>'+T('İkindi','Asr')+'<select id="asr200"><option value="Shafi">'+T('Standart','Standard')+'</option><option value="Hanafi">'+T('Hanefî','Hanafi')+'</option></select></label></div><div role="status" class="times200"></div><small>'+T('Yerel takvimle karşılaştır. Türkiye yöntemi resmî Diyanet takvimi değildir.','Check against your local timetable. The Turkey method approximates the official calendar.')+' · <a href="/yon/adhan-LICENSE.txt">Adhan 4.4.3</a></small>'+back());
-  const [day,tz,method,asr]=host.querySelectorAll('input,select'),output=host.querySelector('.times200');
-  if(isTR){tz.value='Europe/Istanbul';method.value='Turkey'}
-  const dateOf=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz.value,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-  day.value=dateOf(new Date());
-  output.textContent=T('Hesaplanıyor…','Calculating…');
-  try{
-   await (library??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/yon/adhan.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}))
-  }catch{library=null;output.textContent=T('Hesaplama yüklenemedi.','Calculation unavailable.');return}
-  function draw(){
-   if(!day.value){output.textContent=T('Tarih seç.','Select a date.');return}
-   const [y,m,d]=day.value.split('-').map(Number),params=adhan.CalculationMethod[method.value]();
-   params.madhab=adhan.Madhab[asr.value];
-   const values=new adhan.PrayerTimes(new adhan.Coordinates(p.lat,p.lng),new Date(y,m-1,d,12),params);
-   const time=new Intl.DateTimeFormat(english?'en-GB':'tr-TR',{timeZone:tz.value,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-   const labels=english?['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha']:['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'];
-   output.innerHTML=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map((k,i)=>{
-    const v=values[k],valid=Number.isFinite(+v),suffix=valid&&dateOf(v)!==day.value?' ('+dateOf(v)+')':'';
-    return '<div>'+labels[i]+'<strong>'+(valid?time.format(v)+suffix:'—')+'</strong></div>'
-   }).join('')
-  }
-  host.onchange=draw;draw()
  }
  let shutdown=()=>{};
  async function camera(){
   const p={...source()};calc(p);
-  const host=panel(names()[1],'<p>'+sourceName()+' · '+format(p.q)+'</p><div class="lens200"><video playsinline muted autoplay></video><b>↑</b></div><p role="status">'+T('Kamera ve yön sensörü bekleniyor…','Waiting for camera and heading…')+'</p><small>'+T('Telefonu dikey ve dik tut. Manyetik parazit yönü etkileyebilir. Görüntü kaydedilmez.','Hold upright in portrait. Magnetic interference can affect heading. Video is not recorded.')+'</small>'+btn('home',T('Kapat','Close')));
+  const host=panel(names()[0],'<p>'+sourceName()+' · '+format(p.q)+'</p><div class="lens200"><video playsinline muted autoplay></video><b>↑</b></div><p role="status">'+T('Kamera ve yön sensörü bekleniyor…','Waiting for camera and heading…')+'</p><small>'+T('Telefonu dikey ve dik tut. Manyetik parazit yönü etkileyebilir. Görüntü kaydedilmez.','Hold upright in portrait. Magnetic interference can affect heading. Video is not recorded.')+'</small>'+btn('home',T('Kapat','Close')));
   const video=host.querySelector('video'),arrow=host.querySelector('b'),status=host.querySelector('[role=status]');
   let stream,ended=false,timeout,absolute=false;
   arrow.hidden=true;
@@ -105,7 +78,7 @@ const Plus200=(()=>{
  }
  function journal(){
   const list=visits();
-  const host=panel(names()[3],'<p>'+list.length+' · '+T('Liste bu tarayıcıda saklanır. Harita altlığı OpenStreetMap üzerinden yüklenir. Cami detayından ekle veya kaldır.','Visits are stored in this browser. Tiles load from OpenStreetMap. Add or remove in mosque details.')+'</p>'+(list.length?'<div id="journal200"></div>':'')+'<div class="list200">'+list.map((p,i)=>btn('item',esc(p.name)+'<small>'+new Date(p.date).toLocaleDateString()+'</small>')).join('')+'</div>'+back());
+  const host=panel(names()[2],'<p>'+list.length+' · '+T('Liste bu tarayıcıda saklanır. Harita altlığı OpenStreetMap üzerinden yüklenir. Cami detayından ekle veya kaldır.','Visits are stored in this browser. Tiles load from OpenStreetMap. Add or remove in mosque details.')+'</p>'+(list.length?'<div id="journal200"></div>':'')+'<div class="list200">'+list.map((p,i)=>btn('item',esc(p.name)+'<small>'+new Date(p.date).toLocaleDateString()+'</small>')).join('')+'</div>'+back());
   if(!list.length)return;
   host.querySelectorAll('[data-plus=item]').forEach((b,i)=>b.onclick=()=>go(list[i]));
   const box=host.querySelector('#journal200');
@@ -125,7 +98,7 @@ const Plus200=(()=>{
  let line=[];
  function route(){
   if(!line.length)line=[{...source(),label:sourceName()}];
-  const host=panel(names()[2],'<p>'+T('Haritayı bir sonraki durağa kaydırıp ekle. Her iki nokta arasındaki düz hattın çevresi taranır. Yol veya sürüş süresi hesaplanmaz.','Pan to each stop and add it. Searches straight segments, without road or driving-time estimates.')+'</p><div class="list200">'+line.map((o,i)=>btn('remove',esc((i+1)+'. '+o.label)+'<small>'+T('Kaldır','Remove')+'</small>')).join('')+'</div><div class="tiles200">'+btn('pan',T('Haritaya dön','Pan map'))+btn('add',T('Merkezi ekle','Add center'))+(cardOpen?btn('target',T('Seçili camiyi ekle','Add mosque')):'')+btn('reset',T('Sıfırla','Reset'))+'</div><label>'+T('Hatta uzaklık','Distance to line')+'<select><option value="500">500 m</option><option value="1500" selected>1,5 km</option><option value="3000">3 km</option></select></label>'+btn('run',T('Hat boyunca ara','Find along route'),'blue200')+'<div role="status"></div><div class="list200" id="along200"></div>'+back());
+  const host=panel(names()[1],'<p>'+T('Haritayı bir sonraki durağa kaydırıp ekle. Her iki nokta arasındaki düz hattın çevresi taranır. Yol veya sürüş süresi hesaplanmaz.','Pan to each stop and add it. Searches straight segments, without road or driving-time estimates.')+'</p><div class="list200">'+line.map((o,i)=>btn('remove',esc((i+1)+'. '+o.label)+'<small>'+T('Kaldır','Remove')+'</small>')).join('')+'</div><div class="tiles200">'+btn('pan',T('Haritaya dön','Pan map'))+btn('add',T('Merkezi ekle','Add center'))+(cardOpen?btn('target',T('Seçili camiyi ekle','Add mosque')):'')+btn('reset',T('Sıfırla','Reset'))+'</div><label>'+T('Hatta uzaklık','Distance to line')+'<select><option value="500">500 m</option><option value="1500" selected>1,5 km</option><option value="3000">3 km</option></select></label>'+btn('run',T('Hat boyunca ara','Find along route'),'blue200')+'<div role="status"></div><div class="list200" id="along200"></div>'+back());
   const report=host.querySelector('[role=status]'),out=host.querySelector('#along200');
   host.querySelectorAll('[data-plus=remove]').forEach((b,i)=>b.onclick=()=>{line.splice(i,1);line=line.filter((p,j,a)=>!j||metric6(a[j-1],p).m>=20);route()});
   host.querySelector('[data-plus=pan]').onclick=()=>dlg.close();
@@ -198,13 +171,13 @@ const Plus200=(()=>{
     (extra?.estimated201?'<small>'+T('Cami noktası bu binanın içinde. OSM’de bina türü doğrulanmadığı için eksen yaklaşık.','The mosque point is inside this footprint. The building type is unconfirmed, so the axis is approximate.')+'</small>':'')+
     (extra?.way?'<a href="https://www.openstreetmap.org/way/'+extra.way.slice(1)+'" target="_blank" rel="noopener">'+T('Eksen tahmini · OSM bina izi','Axis estimate · OSM footprint')+' ↗</a>':'')+
     (extra?.peer&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
-    '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[2])+'</div>')
+    '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[1])+'</div>')
  }
  document.addEventListener('click',e=>{
   const k=e.target.closest('[data-plus]')?.dataset.plus;
-  const f={home,times,camera,route,visits:journal,visit:()=>visit(selectedPlace()),pick:()=>Location76.pick(),gps:()=>{dlg.close();Location76.mapRequest()}};
+  const f={home,camera,route,visits:journal,visit:()=>visit(selectedPlace()),pick:()=>Location76.pick(),gps:()=>{dlg.close();Location76.mapRequest()}};
   if(Object.hasOwn(f,k)){
-   if(['times','route','visits','camera'].includes(k))metric80('daily_tool_open',{tool:k});
+   if(['route','visits','camera'].includes(k))metric80('daily_tool_open',{tool:k});
    cleanup();f[k]()
   }
  });

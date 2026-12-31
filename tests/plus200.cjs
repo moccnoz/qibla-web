@@ -6,16 +6,15 @@ const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict
  if(process.env.LIVE)await p.route('https://qible.app/**',r=>r.continue());
  await p.goto('https://qible.app/tr/');await p.waitForFunction(()=>globalReady8);
  const ev=f=>p.evaluate(f),click=k=>p.locator('[data-plus='+k+']').first().click();
- await ev(()=>Tools87.open());await click('home');await click('times');
- await p.waitForSelector('.times200 strong');
- assert.equal(await p.locator('.times200 strong').count(),6);
- console.log(driver.name(),await p.locator('.times200 strong').allTextContents());
+ await ev(()=>Tools87.open());await click('home');
+ assert.deepEqual(await p.locator('.plus200 .tiles200 button').evaluateAll(items=>items.map(b=>b.dataset.plus)),['camera','route','visits']);
+ assert.doesNotMatch(await p.locator('.plus200').innerText(),/vakit|prayer times/i);
  for(const w of [320,390,820,1280]){
   await p.setViewportSize({width:w,height:780});await p.waitForTimeout(200);
   const issues=await p.evaluate(inspect);console.log(w,issues.slice(0,4));
   assert(await ev(()=>dlg.scrollWidth<=dlg.clientWidth+2))
  }
- await click('home');await click('camera');await click('home');
+ await click('camera');await click('home');
  await ev(()=>{
   window.stopped200=false;Object.defineProperty(screen,'orientation',{value:{angle:0}});
   Object.defineProperty(window,'DeviceOrientationEvent',{value:class{}});
