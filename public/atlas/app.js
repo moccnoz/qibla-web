@@ -58,13 +58,16 @@ function topUI(){
  if(guide79){guide79.textContent=T('Cami rehberi','Mosque guide');guide79.href=Locale52.guidePath()}
  document.body.classList.toggle('dark',dark);
  $('#top').innerHTML=el('home','<img alt="" src="qible.svg?v=71">Qible','brand')+'<nav class="navi">'+[['feature:compass','compass',T('Canlı kıble','Live Qibla')],['compare','compare',T('Karşılaştır','Compare')],['bookmarks','bookmark',T('Kaydedilenler','Saved')],['tools5','tools',T('Araçlar','Tools')]].map(([a,i,t],n)=>el(a,ic(i,18)+'<span>'+t+'</span>',n?'':'live52',t)).join('')+'</nav><div class="actions">'+ib('theme',dark?'sun':'moon',T('Temayı değiştir','Switch theme'))+ib('v33:guide','help',T('Nasıl kullanılır?','How to use Qible'),'icon guide52')+'<div class="bar"></div>'+el('lang',ic('world',18)+Locale52.tag()+ic('down',15),'lang',T('Dil','Language'))+'</div>';
- $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" enterkeyhint="search" aria-controls="results" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><kbd>/</kbd>`;
+ $('#searchbox').innerHTML=ic('search',21)+`<input autocomplete="off" aria-label="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}" id="query" enterkeyhint="search" aria-controls="results" placeholder="${T('Şehir, cami veya koordinat ara','Search cities, mosques or coordinates')}"><button id="clear280" type="button" aria-label="${T('Aramayı temizle','Clear search')}">${ic('x',18)}</button><kbd>/</kbd>`;
  const nav=$('#top .navi');
  nav.insertAdjacentHTML('afterbegin',el('feature:nearest67',ic('route67',19)+'<span>'+T('Yakınımda','Nearby')+'</span>','nearBtn97',Routes67.nearest()));
  let end=$('#end98');
  if(!end){end=document.createElement('button');end.id='end98';end.onclick=hideMenus;results.after(end)}
  end.textContent=T('Kapat','Close');
  const q=$('#query');q.onfocus=q.oninput=showResults;q.onkeydown=searchKeys;
+ const clear=$('#clear280');
+ clear.onpointerdown=e=>e.preventDefault();
+ clear.onclick=e=>{e.stopPropagation();q.value='';q.focus({preventScroll:true});showResults();results.scrollTop=0};
  $('#tools').innerHTML=el('layers',ic('layers',19)+'<span>'+T('Katmanlar','Layers')+'</span>','floater layer',T('Katmanlar','Layers'))+'<div class="floater zoom">'+ib('plus','plus',T('Yakınlaştır','Zoom in'),'')+'<hr>'+ib('minus','minus',T('Uzaklaştır','Zoom out'),'')+'</div>'+ib('locate87','center',T('Konumumu kullan','My location'),'floater loc locate87',22);
  legendUI()
 }
@@ -391,6 +394,7 @@ function showResults(){
  results.hidden=false;results.innerHTML='<div class="sectiontitle">'+(q?(hits.length+' '+T('sonuç','results')):T('İstanbul · Öne çıkan camiler','Istanbul · Featured mosques'))+'</div>'+hits.slice(0,q?hits.length:7).map(entry).join('')+(!hits.length?'<p class="muted" style="padding:8px">'+T('İstanbul pilotundaki 504 kayıtta eşleşme bulunamadı.','No matches in this 504-record Istanbul pilot.')+'</p>':'');
 }
 function searchKeys(e){
+ if(e.isComposing)return;
  const rows=$$('#results button:not([data-a^="filter97:"])');if(!rows.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cursor=(cursor<0&&e.key==='ArrowUp')?rows.length-1:(cursor+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle('focused',cursor===i));rows[cursor].scrollIntoView({block:'nearest'})}
  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(cursor<0&&rows.length===1&&rows[0].dataset.a==='world:lookup'&&results.querySelector('[role=status]'))return;rows[Math.max(0,cursor)].click()}

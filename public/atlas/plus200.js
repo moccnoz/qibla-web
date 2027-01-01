@@ -228,7 +228,9 @@ const Plus200=(()=>{
     (extra?.way?'<a href="https://www.openstreetmap.org/way/'+extra.way.slice(1)+'" target="_blank" rel="noopener">'+T('Eksen tahmini · OSM bina izi','Axis estimate · OSM footprint')+' ↗</a>':'')+
     (extra?.q259&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.hint)+' · '+(extra.direct259?T('Bina kimliği eşleşti','Building ID match'):T('Bina içinde kayıtlı nokta','Point within footprint'))+' · <a href="https://www.wikidata.org/wiki/'+extra.q259+'" rel="noopener" target="_blank">Wikidata ↗</a></small>':'')+
     (extra?.municipal271&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.municipal271)+' · '+extra.distance271+' m · <a href="https://acikveri.konya.bel.tr/dataset/camiler">Konya BŞB</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/way/'+extra.peer.slice(1)+'">OSM</a></small>':'')+
-    (extra?.peer&&!extra.municipal271&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
+    (extra?.office278&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.hint)+' · '+T('Yerleşim merkezi','Locality center')+' '+extra.d+' m · <a href="'+esc(extra.office278)+'">'+T('İlçe müftülüğü','District mufti office')+'</a> · GeoNames CC BY 4.0</small>':'')+
+    (extra?.reverse278&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://www.openstreetmap.org/way/'+extra.peer.slice(1)+'">OSM</a></small>':'')+
+    (extra?.peer&&!extra.reverse278&&!extra.municipal271&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
     '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[1])+'</div>')
  }
  document.addEventListener('click',e=>{
@@ -288,9 +290,9 @@ const Plus200=(()=>{
     const pixels=ctx.getImageData(0,0,width,height).data,signature=Multi77.signature(pixels,width,height);
     if(signature&&frames.some(a=>a.signature&&Multi77.samePhoto(signature,a.signature)))continue;
     worker=new Worker('/atlas/worker14.js?v=84');
-    const infer=pixels=>new Promise((ok,no)=>{
+    const infer=(pixels,w0=width,h0=height)=>new Promise((ok,no)=>{
      timer=setTimeout(no,10000);worker.onmessage=e=>ok(e.data);worker.onerror=no;
-     worker.postMessage({width,height,pixels},[pixels.buffer])
+     worker.postMessage({width:w0,height:h0,pixels},[pixels.buffer])
     });
     const pred=await infer(pixels);clearTimeout(timer);
     if(!current())return;
@@ -309,6 +311,26 @@ const Plus200=(()=>{
       else{delete analysis.fit;analysis.reason='unstable'}
      }
     }
+    // Rescue only visual row candidates. A resized pass cannot supply a bearing.
+    if(current()&&Math.max(width,height)>256&&matches.filter(Boolean).length<2){
+     const scale=256/Math.max(w,h),sw=Math.round(w*scale),sh=Math.round(h*scale);
+     const reduced=async flip=>{
+      cv.width=sw;cv.height=sh;
+      ctx.setTransform(flip?-1:1,0,0,1,flip?sw:0,0);ctx.drawImage(im,0,0,sw,sh);
+      const pred=await infer(ctx.getImageData(0,0,sw,sh).data,sw,sh);clearTimeout(timer);
+      return Multi77.family(pred.rows,w,h)
+     };
+     try{
+      const small=await reduced(false);
+      if(small.length>=2&&current()){
+       const checks=repeat274(small,await reduced(true));
+       if(checks.filter(Boolean).length>=2){
+        analysis.rows=small;analysis.reason='scale279';analysis.resized=true;
+        delete analysis.fit;matches=checks
+       }
+      }
+     }catch{}
+    }
     frames.push({index,...analysis,matches,signature,o})
    }catch{failed++}finally{clearTimeout(timer);worker?.terminate()}
   }
@@ -326,7 +348,7 @@ const Plus200=(()=>{
    for(const f of frames){
     const item=document.createElement('p');
     item.textContent='#'+(f.index+1)+' · '+f.rows.length+T(' saf çizgisi adayı',' candidate row lines')+
-     (f.rows.length?' · '+f.matches.filter(Boolean).length+T(' tekrarlı',' repeated'):'')+(f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+Multi77.describe(f);
+     (f.rows.length?' · '+f.matches.filter(Boolean).length+T(' tekrarlı',' repeated'):'')+(f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+(f.resized?T('İkinci boyutta eşleşti. Yön hesaplanmadı.','Matched at a second size. No bearing calculated.'):Multi77.describe(f));
     box.append(item);
     if(f.rows.length)box.append(overlay268(f))
    }
