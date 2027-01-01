@@ -31,6 +31,9 @@ jobs:
         run: |
           npm install --no-save playwright@1.62.1
           npx playwright install --with-deps chromium webkit
+          node tests/asia261.cjs
+          node tests/photos260.cjs
+          node tests/release264.cjs
           node tests/detail258.cjs
           node tests/dates253.cjs
           node tests/names251.cjs

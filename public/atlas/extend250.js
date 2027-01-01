@@ -5,7 +5,7 @@ const Extend250=(()=>{
  function button(text,run){const e=el('button',text);e.type='button';e.onclick=run;return e}
  const memo=new Map();
  function load(name){
-  if(!memo.has(name))memo.set(name,fetch(A+name+'.json?v=258').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{memo.delete(name);throw e}));
+  if(!memo.has(name))memo.set(name,fetch(A+name+'.json?v=264').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{memo.delete(name);throw e}));
   return memo.get(name)
  }
  function gallery(node,p){

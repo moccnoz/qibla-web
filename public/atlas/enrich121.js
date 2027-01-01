@@ -2,7 +2,7 @@
 const Enrich121=(()=>{
  const pending=new Map();
  const read=path=>{
-  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=258',{signal:AbortSignal.timeout(7500)})
+  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=264',{signal:AbortSignal.timeout(7500)})
    .then(r=>{if(!r.ok)throw Error('unavailable');return r.json()})
    .catch(()=>{pending.delete(path);return null}));
   return pending.get(path)

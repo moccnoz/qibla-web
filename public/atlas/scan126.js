@@ -48,7 +48,16 @@ const Scan126=(()=>{
   }finally{img.close()}
  }
  function years(text){
-  return [...new Set((text.match(/[0-9]+/g)||[]).filter(x=>x.length===4&&+x>=1000&&+x<=new Date().getFullYear()))].sort()
+  const plain=text.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+  const result=new Set();
+  for(const m of plain.matchAll(/[0-9]+/g)){
+   const n=m[0],before=plain.slice(Math.max(0,m.index-20),m.index),after=plain.slice(m.index+n.length);
+   if(n.length!==4||+n<1000||+n>new Date().getFullYear())continue;
+   if(/^(?:\s*(?:m²|m2\b|m\b|metre|kişi|kişilik|adet|cm\b|tl\b|₺|kg\b|ft\b|sqm\b|people))/iu.test(after))continue;
+   if(/(?:kapasite(?:si)?|telefon|tel|capacity|alanı|sicil|no)\s*[:.]?\s*$/iu.test(before))continue;
+   result.add(n)
+  }
+  return [...result].sort()
  }
  function bind(panel){
   const file=panel.querySelector('[data-file126]'),status=panel.querySelector('[data-scan126]'),field=panel.querySelector('textarea');
@@ -73,7 +82,7 @@ const Scan126=(()=>{
      const other=await raster(src,false);if(stopped)return;
      await worker.setParameters({tessedit_pageseg_mode:'6'});
      const retry=(await worker.recognize(other)).data;
-     if(retry.text.trim().length>=6){
+     if(retry.text.trim().length>=6||years(retry.text).length){
       const score=o=>o.confidence-100*(o.text.match(/[^\p{L}\p{N}\s.,()’'-]/gu)||[]).length/o.text.length;
       if(!data.text.trim()||score(retry)>score(data)){alternative=data;data=retry}else alternative=retry
      }
@@ -98,7 +107,7 @@ const Scan126=(()=>{
      field.scrollIntoView({block:'nearest'})
     };
     const texts=[raw,alternative?.text.trim()||''],dates=texts.map(years);
-    if(dates.every(d=>d.length)&&dates[0].join()!==dates[1].join()){
+    if(texts[1]&&dates[0].join()!==dates[1].join()){
      status.textContent=T('Tarihler uyuşmuyor. Fotoğrafla karşılaştırıp bir okuma seç veya elle yaz.','Dates differ. Compare with the photo and choose a reading or type manually.');
      const choices=document.createElement('div');choices.className='dates253';
      box.open=true;
@@ -108,7 +117,8 @@ const Scan126=(()=>{
       const fits=text=>field.value.length+(field.value?1:0)+text.length<=field.maxLength;
       const all=fits(texts[i]),part=all?texts[i]:texts[i].split('\n').filter(line=>years(line).length).join('\n');
       const title=all?(i?T('İkinci metni ekle','Insert alternate'):T('İlk metni ekle','Insert first')):(i+1)+T('. okuma · Tarih satırlarını ekle',' · Insert date lines');
-      button.textContent=title+' · '+d.join(', ');
+      if(!part.trim())return;
+      button.textContent=title+' · '+(d.length?d.join(', '):T('Tarih bulunamadı','No date found'));
       button.onclick=()=>{
        if(!fits(part)){status.textContent=T('Yeterli alan yok. Notu kısalt veya metinden bir bölüm kopyala.','Not enough space. Shorten the note or copy an excerpt.');return}
        choices.remove();box.open=false;insert(part)

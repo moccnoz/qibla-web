@@ -147,9 +147,17 @@ const Directory133=(()=>{
 
 const Geometry131=(()=>{
  // Keep independent queues. A late response must only upgrade its own records.
- const packs=new Map(['LY','CN','HK','JP','KR','KP','US','GB','DE','FR','CA','NL','AU','EG','SA','AE','BG','MK','UZ','KZ','OM','KW'].map(cc=>[cc,{
+ const packs=new Map(['LY','CN','HK','JP','KR','KP','US','GB','DE','FR','CA','NL','AU','EG','SA','AE','BG','MK','UZ','KZ','OM','KW','MY'].map(cc=>[cc,{
   file:cc==='LY'?'libya131.json':'axes132-'+cc+'.json',waiting:new Set(),retryAt:0
  }]));
+ function packFor(p){
+  if(p.cc!=='ID')return packs.get(p.cc);
+  const band=Math.floor(p.lng);
+  if(!(band>=95&&band<=141))return;
+  const id='ID-'+band;
+  if(!packs.has(id))packs.set(id,{file:'axes132-'+id+'.json',waiting:new Set(),retryAt:0});
+  return packs.get(id)
+ }
  const attempted=new WeakSet(),busy=new WeakSet();
  const key=p=>p.type[0]+p.id;
  function usable(p,poly){
@@ -164,7 +172,7 @@ const Geometry131=(()=>{
   return inside
  }
  function apply(p){
-  const entry=packs.get(p.cc)?.items?.[key(p)];
+  const entry=packFor(p)?.items?.[key(p)];
   if(entry&&usable(p,entry[1])){
    p.poly=entry[1];p.source131=entry[0]
   }
@@ -177,7 +185,7 @@ const Geometry131=(()=>{
   if(selected===i&&cardOpen){cardUI();queuePaint()}
  }
  function attach(p){
-  const pack=packs.get(p.cc);
+  const pack=packFor(p);
   if(!pack||!['way','node','relation'].includes(p.type)||p.poly?.length)return;
   if(pack.items){apply(p);return}
   if(Date.now()<pack.retryAt)return;
@@ -202,7 +210,7 @@ const Geometry131=(()=>{
  let clock;
  function selectedCard(p){
   clearTimeout(clock);
-  if(!p?.unknown||p.city||p.cc==='TR'||packs.has(p.cc)||p.type!=='way'||attempted.has(p)||!Places18.kind(p.tags))return;
+  if(!p?.unknown||p.city||p.cc==='TR'||!!packFor(p)||p.type!=='way'||attempted.has(p)||!Places18.kind(p.tags))return;
   clock=setTimeout(async()=>{
    if(selectedPlace()!==p||!cardOpen||!p.unknown)return;
    attempted.add(p);busy.add(p);cardUI();
@@ -219,16 +227,16 @@ const Geometry131=(()=>{
  }
  function note(p){
   if(p.city||!p.unknown||!['node','way','relation'].includes(p.type))return '';
-  const pack=packs.get(p.cc),pending=busy.has(p)||pack?.loading;
+  const pack=packFor(p),pending=busy.has(p)||pack?.loading;
   if(pack&&!pack.items&&!pending)return '<div class="geometry131" role="status">'+T('Bina verisi yüklenemedi.','Building data unavailable.')+el('retry132',T('Yeniden dene','Retry'),'secondary')+'</div>';
   return '<div class="geometry131" role="status">'+(pending?T('Bina izi kontrol ediliyor…','Checking building footprint…'):T('Bina farkı hesaplanamadı. Uygun bina izi yok.','Building offset unavailable. No suitable footprint.'))+'</div>'
  }
  function retry(){
-  const p=selectedPlace(),pack=packs.get(p.cc);
+  const p=selectedPlace(),pack=packFor(p);
   if(!pack||pack.items||pack.loading)return;
   pack.retryAt=0;attach(p);cardUI()
  }
- return {attach,selectedCard,note,retry,usable,update,covered:p=>packs.has(p.cc)}
+ return {attach,selectedCard,note,retry,usable,update,covered:p=>!!packFor(p)}
 })();
 
 function add5(o){

@@ -32,3 +32,12 @@ for f in profiles:
   ld=re.findall('<script type="application/ld\\+json">(.*?)</script>',html,re.S)
   assert ld and all(json.loads(x) for x in ld),url
 print(len(urls),'URLs',len(profiles),'profile pairs',len(credits),'credits')
+
+# Each generated guide must have a valid path to its nearest neighbours.
+for lang in ('en/mosques','tr/camiler'):
+ for doc in (root/lang).glob('*/index.html'):
+  for href in re.findall(r'<a class="row" href="(/[^"]+)"',doc.read_text()):
+   assert (root/href.lstrip('/')/'index.html').is_file(),(doc,href)
+for page in (root/'tr/kible-yonu').glob('*/index.html'):
+ for href in re.findall(r'href="/tr/camiler/([^"]+)/"',page.read_text()):
+  assert (root/'tr/camiler'/href/'index.html').is_file(),(page,href)

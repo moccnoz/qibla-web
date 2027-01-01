@@ -61,3 +61,9 @@ dialog.viewer250[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto a
  .profileGrid121:has(#outside101 figure){gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
  .profileGrid121 .profileActions128 button{min-height:48px}
 }
+
+#dialog.review .rev-head .split{display:flex;align-items:center;gap:6px}
+#dialog.review .rev-head .eyebrow{flex:1;min-width:0;overflow-wrap:anywhere}
+#dialog.review .map263{display:inline-flex;align-items:center;gap:5px;background:var(--light);color:var(--nav67);font-size:13px;font-weight:600;white-space:nowrap;min-height:44px;padding:0 10px;border-radius:14px}
+#card .bearing263{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:420px){#dialog.review .rev-head .map263+button{display:none}}

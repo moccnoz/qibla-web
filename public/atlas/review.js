@@ -415,7 +415,7 @@ function showDetail(n=0){
  const p=selectedPlace(),simple=Live67.secondary(p)||p.unknown;if(simple&&n>1)n=1;section=n;modal='detail';hideMenus();
  dlg.classList.add('review');
  const tabs=[T('Analiz','Analysis'),T('Künye','Profile'),T('Kanıtlar','Evidence'),T('Kaynaklar','Sources')];
- dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
+ dlg.innerHTML=`<div class="rev-head"><div class="split"><div class="eyebrow">${ic('location',15)}${esc(loc5(p))}</div><button type="button" class="map263" data-a="close">${ic('map',16)}${T('Haritaya dön','Back to map')}</button>${ib('close','x',T('Kapat','Close'))}</div><h2>${esc(Locale52.label(p))}</h2><nav>${tabs.map((t,i)=>simple&&i>1?'':el('tab:'+i,t,i===(n===4?0:n===5?2:n)?'on':'')).join('')}</nav></div>
  <div class="rev-main">${n===0?'<div id="outside101"></div>'+Plus200.detail(p):n===1?'<div class="profileGrid121"><button type="button" class="jump257">'+T('Künye bilgilerine geç ↓','Skip to profile ↓')+'</button><div id="outside101"></div><div><div data-local121></div><div class="profileActions128">'+el('correct120',T('Bilgi veya fotoğraf öner','Suggest information or a photo'),'manual120')+el('scan128',T('Kitabe oku','Read inscription'),'manual120')+'</div><div class="factsBody121" tabindex="-1">':''}${[analysisView,facts,evidenceView,sourcesView,threeView,drawView][n](p)}${n===1?'</div></div></div>':''}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  if(n===1)dlg.querySelector('.jump257').onclick=()=>{

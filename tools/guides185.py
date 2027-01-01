@@ -29,8 +29,8 @@ for r,v in zip(t['r'],t['a']):
  path='/tr/#geo/'+osm+'/'+k[1:]+'/'+str(y)+'/'+str(x)+'/15/'+quote(n,safe='')+'/'+quote(town+', '+city,safe='')+'/TR'
  image='/atlas/facades102/'+pic['hash']+'.webp'
  place=town+', '+city
- title=n+' kıble yönü ve bina ekseni · '+place
- desc=f'{place} bölgesindeki {n} için kıble yönü {fmt(b)}, tahmini bina ekseni {fmt(a)}. Haritada konumu, açı farkını ve yapı bilgilerini inceleyin.'
+ title=f'{n} kıble yönü {fmt(b)} · {place}'
+ desc=f'{n} için {place} konumunda kıble {fmt(b)}. Tahmini bina ekseniyle fark {fmt(gap)}. Haritada inceleyin ve saf yönünü nasıl kontrol edeceğinizi öğrenin.'
  schema=dict(name=n,url=url,image='https://qible.app'+image,geo={'@type':'GeoCoordinates','latitude':y,'longitude':x},sameAs='https://www.wikidata.org/wiki/'+q)
  schema['@type']='Mosque'
  rows=''.join('<dt>'+label+'</dt><dd>'+h(str(value))+'</dd>' for label,value in metadata)
@@ -40,8 +40,8 @@ for r,v in zip(t['r'],t['a']):
  <h2>Kıble yönü kaç derece?</h2>
  <p>Gerçek kuzeyden saat yönünde <strong>{fmt(b)}</strong>. Bu açı, caminin kayıtlı konumundan Kâbe’ye giden büyük dairenin başlangıç yönüdür.</p>
  <a class="go" href="{path}">Haritada incele →</a>
- <h2>Bina ile kıble arasındaki fark</h2>
- <p>Haritadaki bina izinden hesaplanan eksen {fmt(a)}, kıbleyle arasındaki en küçük fark {fmt(gap)}. Saflar binanın duvarlarına paralel olmayabilir. Bu ölçüm tek başına içerideki namaz yönünü doğrulamaz.</p>
+ <h2>Bu caminin kıblesi nasıl kontrol edilir?</h2>
+ <p>Haritadaki bina izinden hesaplanan eksen {fmt(a)}, kıbleyle arasındaki en küçük fark {fmt(gap)}. Saflar binanın duvarlarına paralel olmayabilir. Kontrol için saf çizgisine dik, mihraba bakan yönü gerçek kuzeyden ölçüp {fmt(b)} ile karşılaştırın. Bina farkı tek başına saf yönünü doğrulamaz.</p>
  <h2>Yapı künyesi</h2><dl>{rows}</dl>
  <p>Tarih, ilk kuruluşu veya daha sonraki bir yapıyı anlatabilir. <a href="https://www.wikidata.org/wiki/{q}">Wikidata</a> · <a href="{link}">© OpenStreetMap katkıcıları</a></p>'''
  pages.append((city,town,n,folder,title,desc,url,html,schema))
@@ -53,6 +53,11 @@ def write(folder,title,desc,url,html,schema):
 <body><main><nav><a href="/tr/">Qible</a> · <a href="/tr/camiler/">Cami rehberi</a></nav>{html}
 <footer><a href="/tr/camilerin-kiblesi-dogru-mu/">Camilerin kıblesi nasıl kontrol edilir?</a> · <a href="/yon/">Evde kıble bul</a> · <a href="/tr/yakinimdaki-camiler/">Yakındaki camiler</a></footer></main></body></html>''')
 pages.sort()
+coords={f:(sc['geo']['latitude'],sc['geo']['longitude']) for _,_,_,f,*_,sc in pages}
+def distance_label(km):return f'{round(km*1000)} m' if km<1 else f'{km:.1f} km'
+def distance(a,b):
+ y,x=map(math.radians,coords[a]);v,u=map(math.radians,coords[b])
+ return 12742*math.asin(math.sqrt(math.sin((v-y)/2)**2+math.cos(y)*math.cos(v)*math.sin((u-x)/2)**2))
 root='https://qible.app/tr/camiler/'
 enroot='https://qible.app/en/mosques/'
 from collections import defaultdict
@@ -70,6 +75,13 @@ for city,batch in cities.items():
  title=city+' camileri ve kıble yönleri'
  description=f'{city} için {len(batch)} caminin kıble açısını, yapı bilgilerini ve harita konumlarını ilçelere göre inceleyin.'
  index+='<a class="row" href="'+folder+'/">'+h(city)+' <small>'+str(len(batch))+' cami</small></a>'
+ city_page=Path('public/tr/kible-yonu')/slug(city)/'index.html'
+ if city_page.exists():
+  marker='<h2 id="mosques264">'+h(city)+' camilerinin kıble yönleri</h2>'
+  city_doc=city_page.read_text()
+  panel=marker+'<p>Şehir merkezinin kıble açısı her camide aynı olmayabilir. Yapının konumuna göre hesaplanan yönü inceleyin.</p><div class="city-links">'+''.join(f'<a href="/tr/camiler/{f}/">{h(n)}</a>' for town,n,f in batch[:4])+f'<a href="/tr/camiler/{folder}/">İl rehberini aç</a></div><!--end264-->'
+  city_doc=re.sub(r'<h2 id="mosques264">.*?<!--end264-->','',city_doc,flags=re.S)
+  city_page.write_text(city_doc.replace('</main>',panel+'</main>'))
  write(folder,title,description,url,'<h1>'+h(title)+'</h1><p>'+h(description)+'</p>'+listing(city),{'@type':'CollectionPage','name':title})
 def english(folder,title,description,body,schema,extra=''):
  dest=Path('public/en/mosques')/folder;dest.mkdir(parents=True,exist_ok=True)
@@ -99,8 +111,8 @@ for city,town,n,folder,title,desc,url,html,schema in pages:
  photo={'@type':'ImageObject','contentUrl':pic,'creator':{'@type':'Person','name':tag['by']},'creditText':tag['by'],'license':tag['link'],'isBasedOn':tag['url']}
  schema['image']=photo
  html=html.replace('<figure>',f'<p><a href="{en}" lang="en">English</a> · <a href="/tr/camiler/il-{slug(city)}/#{slug(town)}">{h(town)} camileri</a></p><figure>').replace('<img ','<img decoding="async" fetchpriority="high" ')
- related=[(nm,fo) for _,nm,fo in cities[city] if fo!=folder][:3]
- if related:html+='<h2>'+h(city)+' ilinde diğer camiler</h2>'+''.join(f'<a class="row" href="/tr/camiler/{fo}/">{h(nm)}</a>' for nm,fo in related)
+ related=sorted((distance(folder,fo),nm,fo) for _,nm,fo in cities[city] if fo!=folder)[:3]
+ if related:html+='<h2>'+h(city)+' rehberinde en yakın camiler</h2><p>Kuş uçuşu mesafe</p>'+''.join(f'<a class="row" href="/tr/camiler/{fo}/">{h(nm)} <small>{distance_label(dist).replace(".",",")}</small></a>' for dist,nm,fo in related)
  write(folder,title,desc,url,html,schema)
  p=base/folder/'index.html';p.write_text(p.read_text().replace('</head>',meta+'</head>'))
  b=bearing(y,x);a=axes[k];gap=abs((a-b+90)%180-90)
@@ -111,6 +123,7 @@ for city,town,n,folder,title,desc,url,html,schema in pages:
  <a class="go" href="{path.replace('/tr/','/en/')}">Open on map →</a>
  <h2>How does the building align?</h2><p>The estimated axis is {a:.1f}°. The smallest angle to the qibla is {gap:.1f}°. Prayer rows can be offset from walls. The footprint alone cannot establish the indoor prayer direction.</p>
  <p><a href="https://www.wikidata.org/wiki/{q}">Wikidata</a> · <a href="{link}">© OpenStreetMap contributors</a></p>'''
+ if related:enbody+='<h2>Nearest mosques in the '+h(city)+' guide</h2><p>Straight-line distance</p>'+''.join(f'<a class="row" href="/en/mosques/{fo}/">{h(nm)} <small>{distance_label(dist)}</small></a>' for dist,nm,fo in related)
  english(folder,heading,f'Find the qibla direction for {n} in {place} at {b:.1f}° from true north. Compare the building axis and open the map.',enbody,{**schema,'url':en},meta)
  urls.append(url)
 write('','Türkiye camileri ve kıble yönleri','İllere göre camiler, fotoğrafları, mimarları ve kıble açıları.',root,index,{'@type':'CollectionPage','name':'Türkiye camileri'})

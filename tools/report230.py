@@ -44,7 +44,7 @@ for j,r in enumerate(t['r']):
   guide.append([j,n,city,town,y/1e6,x/1e6,valid,arch,data.get('style',''),gap,k,p.get('q','')])
 packs={}
 for path in [*A.glob('axes132-*.json'),A/'libya131.json']:
- data=json.loads(path.read_bytes());packs[data.get('cc','LY')]=data['items']
+ data=json.loads(path.read_bytes());packs.setdefault(data.get('cc','LY'),{}).update(data['items'])
 for path in (A/'regions45').glob('g*.json'):
  for k,y,x,cc,*_ in json.loads(path.read_bytes())['records']:
   v=packs.get(cc,{}).get(k)
