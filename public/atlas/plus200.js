@@ -227,7 +227,8 @@ const Plus200=(()=>{
     (extra?.estimated201?'<small>'+T('Cami noktası bu binanın içinde. OSM’de bina türü doğrulanmadığı için eksen yaklaşık.','The mosque point is inside this footprint. The building type is unconfirmed, so the axis is approximate.')+'</small>':'')+
     (extra?.way?'<a href="https://www.openstreetmap.org/way/'+extra.way.slice(1)+'" target="_blank" rel="noopener">'+T('Eksen tahmini · OSM bina izi','Axis estimate · OSM footprint')+' ↗</a>':'')+
     (extra?.q259&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.hint)+' · '+(extra.direct259?T('Bina kimliği eşleşti','Building ID match'):T('Bina içinde kayıtlı nokta','Point within footprint'))+' · <a href="https://www.wikidata.org/wiki/'+extra.q259+'" rel="noopener" target="_blank">Wikidata ↗</a></small>':'')+
-    (extra?.peer&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
+    (extra?.municipal271&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad','Suggested name')+' · '+esc(extra.municipal271)+' · '+extra.distance271+' m · <a href="https://acikveri.konya.bel.tr/dataset/camiler">Konya BŞB</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/way/'+extra.peer.slice(1)+'">OSM</a></small>':'')+
+    (extra?.peer&&!extra.municipal271&&Turkey20.suggestion103(p)?'<small>'+T('Olası ad eşleşmesi','Possible name match')+' · '+esc(extra.hint)+' · '+extra.d+' m · <a href="https://huggingface.co/datasets/erenfazlioglu/turkiyecamiler50k">erenfazlioglu</a></small>':'')+
     '<div class="tiles200">'+(Routes67.available(p)?btn('visit',currentVisit(p)?T('Ziyareti kaldır','Remove visit'):T('Ziyaret ettim','Visited')):'')+btn('route',names()[1])+'</div>')
  }
  document.addEventListener('click',e=>{
@@ -239,15 +240,28 @@ const Plus200=(()=>{
   }
  });
  document.addEventListener('DOMContentLoaded',()=>{dlg.addEventListener('close',cleanup)});
+ // Match each detected band to at most one line after horizontal reflection.
+ function repeat274(rows,reverse){
+  const pool=reverse.map(([x,y,u,v])=>[1-u,v,1-x,y]);
+  const at=([x,y,u,v],p)=>y+(v-y)*(p-x)/(u-x);
+  return rows.map(line=>{
+   const i=pool.findIndex(b=>{
+    const l=Math.max(line[0],b[0]),r=Math.min(line[2],b[2]);
+    return r-l>=.16&&[l,r].every(x=>Math.abs(at(line,x)-at(b,x))<=.025)
+   });
+   if(i<0)return false;
+   pool.splice(i,1);return true
+  })
+ }
  function overlay268(f){
   const figure=document.createElement('figure'),img=document.createElement('img'),wrap=document.createElement('div');
   figure.className='rows268';img.src=f.o.img;img.alt=T('İç mekân','Interior')+' '+(f.index+1);
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
-  for(const [x,y,u,v] of f.rows){
+  for(const [j,[x,y,u,v]] of f.rows.entries()){
    const line=document.createElementNS(ns,'line');
    for(const [k,n] of Object.entries({x1:x,y1:y,x2:u,y2:v}))line.setAttribute(k,n);
-   line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line)
+   if(!f.matches[j])line.setAttribute('stroke-dasharray','6 5');line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line)
   }
   const btn=document.createElement('button');btn.type='button';
   function toggle(on){
@@ -274,11 +288,28 @@ const Plus200=(()=>{
     const pixels=ctx.getImageData(0,0,width,height).data,signature=Multi77.signature(pixels,width,height);
     if(signature&&frames.some(a=>a.signature&&Multi77.samePhoto(signature,a.signature)))continue;
     worker=new Worker('/atlas/worker14.js?v=84');
-    const pred=await new Promise((ok,no)=>{
+    const infer=pixels=>new Promise((ok,no)=>{
      timer=setTimeout(no,10000);worker.onmessage=e=>ok(e.data);worker.onerror=no;
      worker.postMessage({width,height,pixels},[pixels.buffer])
     });
-    frames.push({index,...Multi77.inspect(pred,w,h,o.f),signature,o})
+    const pred=await infer(pixels);clearTimeout(timer);
+    if(!current())return;
+    const analysis=Multi77.inspect(pred,w,h,o.f);
+    let matches=[];
+    if(analysis.rows.length){
+     ctx.setTransform(-1,0,0,1,width,0);ctx.drawImage(im,0,0,width,height);
+     try{
+      const flipped=await infer(ctx.getImageData(0,0,width,height).data);
+      matches=repeat274(analysis.rows,Multi77.family(flipped.rows,w,h))
+     }catch{}
+     if(analysis.fit){
+      const stable=analysis.rows.filter((_,i)=>matches[i]);
+      const verified=Multi77.inspect({...pred,rows:stable},w,h,o.f);
+      if(verified.fit)analysis.fit=verified.fit;
+      else{delete analysis.fit;analysis.reason='unstable'}
+     }
+    }
+    frames.push({index,...analysis,matches,signature,o})
    }catch{failed++}finally{clearTimeout(timer);worker?.terminate()}
   }
   if(current()&&status.isConnected)status.textContent=frames.length+T(' ayrı kare · Saf çizgisi adayı olan kare ',' distinct views · Views with row cues ')+frames.filter(a=>a.rows.length).length+
@@ -287,15 +318,20 @@ const Plus200=(()=>{
   if(current()&&status.isConnected&&frames.length){
    const box=document.createElement('details'),label=document.createElement('summary');
    label.textContent=T('Kareleri karşılaştır','Compare views');box.append(label);
+   if(frames.some(f=>f.rows.length)){
+    const note=document.createElement('p');
+    note.textContent=T('Düz çizgi iki taramada da bulundu. Kesikli çizgi tek taramada görüldü. Bunlar saf adayıdır.','Solid lines were found in both passes. Dashed lines appeared in one pass. These are only row candidates.');
+    box.append(note)
+   }
    for(const f of frames){
     const item=document.createElement('p');
     item.textContent='#'+(f.index+1)+' · '+f.rows.length+T(' saf çizgisi adayı',' candidate row lines')+
-     (f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+Multi77.describe(f);
+     (f.rows.length?' · '+f.matches.filter(Boolean).length+T(' tekrarlı',' repeated'):'')+(f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+Multi77.describe(f);
     box.append(item);
     if(f.rows.length)box.append(overlay268(f))
    }
    status.append(box)
   }
  }
- return {control,detail,home,batch,inscription,parseTrack}
+ return {control,detail,home,batch,inscription,parseTrack,repeat274}
 })();

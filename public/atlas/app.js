@@ -225,9 +225,18 @@ function sheet97(p){
  grip.className='grip97';grip.innerHTML='<i></i>';
  const more=ib('sheet97','down',T('Kart boyutunu değiştir','Resize card'),'toggle97',17);
  actions.insertAdjacentHTML('beforeend',more);
- card.prepend(grip);card.append(extra);
+ const resize=document.createElement('button');resize.type='button';resize.className='map275';
+ const strip=document.createElement('div');strip.className='strip275';strip.append(grip,resize);
+ card.prepend(strip);card.append(extra);
+ resize.onclick=()=>set(level97?0:1);
+ grip.onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();set(e.key==='Home'?0:e.key==='End'?2:Math.max(0,Math.min(2,level97+(e.key==='ArrowUp'?1:-1))))
+ };
  function set(v){
   level97=v;card.dataset.level97=v;card.scrollTop=0;
+  resize.textContent=v?T('Haritayı genişlet','Expand map'):T('Kartı aç','Show card');
+  resize.setAttribute('aria-expanded',String(v!==0));
   grip.setAttribute('aria-label',v===2?T('Kartı küçült','Collapse card'):T('Kartı genişlet','Expand card'));
   actions.querySelector('.toggle97').setAttribute('aria-expanded',v===2)
  }

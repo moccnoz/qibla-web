@@ -57,7 +57,7 @@ def write(folder,title,desc,url,html,schema):
  dest=base/folder;dest.mkdir(exist_ok=True)
  ld=json.dumps({'@context':'https://schema.org',**schema},ensure_ascii=False).replace('<',r'\u003c')
  (dest/'index.html').write_text(f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{h(title)} | Qible</title>
-<meta name="description" content="{h(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{h(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{h(desc)}"><link rel="stylesheet" href="/tr/camiler/guide.css"><script type="application/ld+json">{ld}</script>{breadcrumbs270(url,schema,"tr")}<script defer src="/metrics120.js?v=270"></script></head>
+<meta name="description" content="{h(desc)}"><link rel="canonical" href="{url}"><meta property="og:title" content="{h(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{h(desc)}"><link rel="stylesheet" href="/tr/camiler/guide.css"><script type="application/ld+json">{ld}</script>{breadcrumbs270(url,schema,"tr")}<script defer src="/metrics120.js?v=276"></script></head>
 <body><main><nav><a href="/tr/">Qible</a> · <a href="/tr/camiler/">Cami rehberi</a></nav>{html}
 <footer><a href="/tr/camilerin-kiblesi-dogru-mu/">Camilerin kıblesi nasıl kontrol edilir?</a> · <a href="/yon/">Evde kıble bul</a> · <a href="/tr/yakinimdaki-camiler/">Yakındaki camiler</a></footer></main></body></html>''')
 pages.sort()
@@ -98,16 +98,28 @@ def english(folder,title,description,body,schema,extra=''):
  ld=json.dumps({'@context':'https://schema.org',**schema},ensure_ascii=False).replace('<',r'\u003c')
  (dest/'index.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{h(title)} | Qible</title>
  <meta name="description" content="{h(description)}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="/tr/camiler/guide.css"><meta property="og:title" content="{h(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{h(description)}">{extra}
- <script type="application/ld+json">{ld}</script>{breadcrumbs270(url,schema,"en")}<script defer src="/metrics120.js?v=270"></script></head>
+ <script type="application/ld+json">{ld}</script>{breadcrumbs270(url,schema,"en")}<script defer src="/metrics120.js?v=276"></script></head>
  <body><main><nav><a href="/en/">Qible</a> · <a href="/en/mosques/">Mosques in Türkiye</a></nav>{body}
  <footer><a href="/en/how-qibla-is-calculated/">How qibla is calculated</a> · <a href="/en/mosques-near-me/">Nearby mosques</a></footer></main></body></html>''')
 def alt(url,en):
  return f'<link rel="alternate" hreflang="tr" href="{url}"><link rel="alternate" hreflang="en" href="{en}">'
 enlist='<h1>Mosques in Türkiye</h1><p>Explore qibla bearings, building outlines and photographs by province.</p><a href="/tr/camiler/">Türkçe</a>'
-prev=''
+bearings={fo:bearing(schema['geo']['latitude'],schema['geo']['longitude']) for _,_,_,fo,*_,schema in pages}
+for city,batch in cities.items():
+ folder='il-'+slug(city);url=root+folder+'/';en=enroot+folder+'/'
+ path=base/folder/'index.html'
+ path.write_text(path.read_text().replace('</head>',alt(url,en)+'</head>').replace('</nav>',f' · <a href="{en}" lang="en">English</a></nav>'))
+ title=f'Mosques in {city}, Türkiye · Qibla directions'
+ desc=f'Find qibla bearings for selected mosques in {city} by district. Open a mosque for its location, building axis and photo credits.'
+ enlist+=f'<a class="row" href="{folder}/">{h(city)} <small>{len(batch)}</small></a>'
+ body=f'<h1>{h(title)}</h1><p><a href="{url}" lang="tr">Türkçe</a></p><p>Bearings are measured clockwise from true north at each mosque. Select a mosque to compare its building axis with the direction to the Kaaba.</p>'
+ groups=defaultdict(list)
+ for town,n,fo in batch:groups[town].append((n,fo))
+ for town,group in groups.items():
+  body+=f'<h2 id="{slug(town)}">{h(town)}</h2>'
+  for n,fo in group:body+=f'<a class="row" href="/en/mosques/{fo}/">{h(n)} <small>{bearings[fo]:.1f}°</small></a>'
+ english(folder,title,desc,body,{'@type':'CollectionPage','name':title,'url':en},alt(url,en))
 for city,town,n,folder,title,desc,url,html,schema in pages:
- if prev!=city:enlist+='<h2>'+h(city)+'</h2>';prev=city
- enlist+=f'<a class="row" href="{folder}/">{h(n)} <small>{h(town)}</small></a>'
  en=enroot+folder+'/';pic=schema['image']
  meta=alt(url,en)+f'<meta property="og:image" content="{pic}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{pic}">'
  place=town+', '+city
@@ -124,8 +136,8 @@ for city,town,n,folder,title,desc,url,html,schema in pages:
  write(folder,title,desc,url,html,schema)
  p=base/folder/'index.html';p.write_text(p.read_text().replace('</head>',meta+'</head>'))
  b=bearing(y,x);a=axes[k];gap=abs((a-b+90)%180-90)
- heading=f'{n} · Qibla direction in {place}'
- enbody=f'''<p>{h(place)} · <a href="{url}" lang="tr">Türkçe</a></p><h1>{h(n)}</h1>
+ heading=f'{n} · Qibla direction {b:.1f}° in {place}'
+ enbody=f'''<p><a href="/en/mosques/il-{slug(city)}/#{slug(town)}">{h(place)}</a> · <a href="{url}" lang="tr">Türkçe</a></p><h1>{h(n)}</h1>
  <figure><img src="{pic}" alt="{h(n)}, {h(place)}" decoding="async" fetchpriority="high"><figcaption><a href="{h(tag['url'])}">{h(tag['by'])}</a> · <a href="{h(tag['link'])}">{h(tag['license'])}</a> · Wikimedia Commons, resized preview</figcaption></figure>
  <h2>Which way is qibla?</h2><p>From this mosque in {h(town)}, the initial bearing to the Kaaba is <strong>{b:.1f}°</strong> clockwise from true north.</p>
  <a class="go" href="{path.replace('/tr/','/en/')}">Open on map →</a>

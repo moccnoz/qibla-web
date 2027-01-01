@@ -62,6 +62,20 @@ const Scan126=(()=>{
  function lines267(text){
   return text.split(/\r?\n/).map(s=>s.trim()).filter(s=>years(s).length)
  }
+ function fields273(text){
+  const out=[];
+  for(const raw of text.split(/[\r\n;]+/)){
+   const line=raw.trim(),dates=years(line);
+   if(!line)continue;
+   const norm=line.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i');
+   const build=/\b(insaa?|yapim|yapilis|yapildi|kurulus|built|construction)\w*/.test(norm);
+   const repair=/\b(onarim|onarildi|tamir|restorasyon|restore|tadilat|yenile|ihya|renovat)\w*/.test(norm);
+   if(dates.length)out.push({kind:build===repair?'date':build?'build':'repair',line});
+   const author=line.match(/^(?:m[iİıI]mar[ıi]?|architect)\s*[:–-]\s*(.{3,80})$/iu);
+   if(author&&/^[\p{L} .’'-]+$/u.test(author[1]))out.push({kind:'architect',line:author[1].trim()})
+  }
+  return out
+ }
  function bind(panel){
   const file=panel.querySelector('[data-file126]'),status=panel.querySelector('[data-scan126]'),field=panel.querySelector('textarea');
   let stopped=false,worker;
@@ -97,13 +111,14 @@ const Scan126=(()=>{
     box.className='raw203';label.textContent=T('Okunan metnin tamamı','Full transcription')+' · '+raw.length;
     full.textContent=raw;full.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:36dvh;overflow:auto;user-select:text';
     box.append(label,full);status.after(box);
-    const contexts=[...new Set([raw,alternative?.text||''].flatMap(lines267))];
+    const contexts=[...new Map([raw,alternative?.text||''].flatMap(fields273).map(row=>[row.kind+'|'+row.line,row])).values()];
     if(contexts.length){
      const details=document.createElement('details'),caption=document.createElement('summary');
-     caption.textContent=T('Tarih geçen satırlar','Lines containing dates')+' · '+contexts.length;
+     caption.textContent=T('Künye adayları · fotoğrafla doğrula','Possible plaque details · verify in photo')+' · '+contexts.length;
      details.className='lines267';details.append(caption);
-     for(const text of contexts){
-      const line=document.createElement('p');line.textContent=text;details.append(line)
+     const tags={date:T('Tarih','Date'),build:T('Yapım','Construction'),repair:T('Onarım','Restoration'),architect:T('Mimar','Architect')};
+     for(const {kind,line:text} of contexts){
+      const line=document.createElement('p');line.textContent=tags[kind]+' · '+text;details.append(line)
      }
      box.before(details)
     }
@@ -145,5 +160,5 @@ const Scan126=(()=>{
    }finally{worker?.terminate();worker=null;file.value='';file.disabled=false}
   }
  }
- return {bind,years,lines267}
+ return {bind,years,lines267,fields273}
 })();

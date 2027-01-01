@@ -11,7 +11,7 @@ for group in ('country','province','century','period','architect'):
 assert sum(v[0] for v in data['province'].values())==data['country']['TR'][0]
 assert set(data['province'])==set(read('provinces87')['outline'])
 credits=read('facades102/credits')['images']
-for name in ('gallery250','interior121'):
+for name in ('gallery250','interior121','town125'):
  for k,item in read(name).items():
   h=item['hash']
   assert (root/'atlas/facades102'/(h+'.webp')).is_file(),k
@@ -53,3 +53,15 @@ for lang,folder in [('tr','camiler'),('en','mosques')]:
   for v in crumb:assert v['name'] and (Path('public')/v['item'].split('qible.app/')[1]/'index.html').exists()
   count+=1
  assert count==286,(lang,count)
+
+city_pages=list((root/'en/mosques').glob('il-*/index.html'))
+assert len(city_pages)==41
+targets=[]
+for file in city_pages:
+ html=file.read_text()
+ assert 'CollectionPage' in html
+ for link in re.findall(r'<a class="row" href="(/en/mosques/[^"]+)/"',html):
+  targets.append(link)
+  doc=(root/link.lstrip('/')/'index.html').read_text()
+  assert '/en/mosques/'+file.parent.name+'/#' in doc
+assert len(set(targets))==len(targets)==286
