@@ -28,7 +28,7 @@ for r,v in zip(t['r'],t['a']):
   m['new']+=v is None
   v=p['axis']*10000
  if p.get('peer'):assert p['peer'] in ids and 0<=p['d']<=18
- m.update(wd259=bool(p.get('q259')),cover260=bool(pics.get(k,{}).get('cover260')),gallery260=bool(gallery.get(k,{}).get('cover260')),near251=bool(p.get('near251')),related207=bool(p.get('related207')),estimated201=bool(p.get('estimated201')),near201=bool(p.get('near201')),total=1,axis=v is not None,facts=k in facts,profile=k in profiles,pic=pics.get(k,{}).get('hash') in credits,inside=k in interior,source=bool(p.get('name')),hint=bool(p.get('hint')))
+ m.update(near265=bool(p.get('near265')),gallery266=bool(gallery.get(k,{}).get('gallery266')),wd259=bool(p.get('q259')),cover260=bool(pics.get(k,{}).get('cover260')),gallery260=bool(gallery.get(k,{}).get('cover260')),near251=bool(p.get('near251')),related207=bool(p.get('related207')),estimated201=bool(p.get('estimated201')),near201=bool(p.get('near201')),total=1,axis=v is not None,facts=k in facts,profile=k in profiles,pic=pics.get(k,{}).get('hash') in credits,inside=k in interior,source=bool(p.get('name')),hint=bool(p.get('hint')))
 assert len(rows)==81
 site=Path('public/sitemap.xml').read_text()
 pages=list(Path('public/tr/camiler').rglob('index.html'))
@@ -39,6 +39,6 @@ total=sum(rows.values(),collections.Counter())
 print(len(pages),len(credits),total)
 with open(sys.argv[1],'w',encoding='utf-8-sig',newline='') as out:
  writer=csv.writer(out)
- writer.writerow('İl,Harita kaydı,Eksen mevcut,V200–V250 ek eksen,OSM ek bilgisi,Profil kaydı,Lisanslı önizlemeyle eşleşen,İç fotoğraf kaydı,V200 kaynak adı,Toplam ad önerisi,V201 ek eksen,V201 ad önerisi,V207 ek eksen,V251 ad önerisi,V259 Wikidata önerisi,V260 kapak,V260 galeri'.split(','))
+ writer.writerow('İl,Harita kaydı,Eksen mevcut,V200–V250 ek eksen,OSM ek bilgisi,Profil kaydı,Lisanslı önizlemeyle eşleşen,İç fotoğraf kaydı,V200 kaynak adı,Toplam ad önerisi,V201 ek eksen,V201 ad önerisi,V207 ek eksen,V251 ad önerisi,V259 Wikidata önerisi,V260 kapak,V260 galeri,V265 ad önerisi,V266 galeri'.split(','))
  for city,m in sorted(rows.items())+[('Türkiye',total)]:
-  writer.writerow([city]+[m[key] for key in 'total axis new facts profile pic inside source hint estimated201 near201 related207 near251 wd259 cover260 gallery260'.split()])
+  writer.writerow([city]+[m[key] for key in 'total axis new facts profile pic inside source hint estimated201 near201 related207 near251 wd259 cover260 gallery260 near265 gallery266'.split()])

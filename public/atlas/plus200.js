@@ -239,6 +239,25 @@ const Plus200=(()=>{
   }
  });
  document.addEventListener('DOMContentLoaded',()=>{dlg.addEventListener('close',cleanup)});
+ function overlay268(f){
+  const figure=document.createElement('figure'),img=document.createElement('img'),wrap=document.createElement('div');
+  figure.className='rows268';img.src=f.o.img;img.alt=T('İç mekân','Interior')+' '+(f.index+1);
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+  for(const [x,y,u,v] of f.rows){
+   const line=document.createElementNS(ns,'line');
+   for(const [k,n] of Object.entries({x1:x,y1:y,x2:u,y2:v}))line.setAttribute(k,n);
+   line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line)
+  }
+  const btn=document.createElement('button');btn.type='button';
+  function toggle(on){
+   svg.style.display=on?'':'none';btn.setAttribute('aria-pressed',String(on));
+   btn.textContent=on?T('Çizgileri gizle','Hide lines'):T('Çizgileri göster','Show lines')
+  }
+  toggle(true);btn.onclick=()=>toggle(svg.style.display==='none');
+  wrap.append(img,svg);figure.append(wrap,btn);
+  return figure
+ }
  async function batch(photos,current){
   const frames=[],status=document.querySelector('#lab-status');
   if(!status)return;
@@ -272,7 +291,8 @@ const Plus200=(()=>{
     const item=document.createElement('p');
     item.textContent='#'+(f.index+1)+' · '+f.rows.length+T(' saf çizgisi adayı',' candidate row lines')+
      (f.x==null?'':T(' · Mihrap adayı',' · Possible niche'))+' · '+Multi77.describe(f);
-    box.append(item)
+    box.append(item);
+    if(f.rows.length)box.append(overlay268(f))
    }
    status.append(box)
   }

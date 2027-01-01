@@ -67,3 +67,22 @@ dialog.viewer250[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto a
 #dialog.review .map263{display:inline-flex;align-items:center;gap:5px;background:var(--light);color:var(--nav67);font-size:13px;font-weight:600;white-space:nowrap;min-height:44px;padding:0 10px;border-radius:14px}
 #card .bearing263{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:420px){#dialog.review .rev-head .map263+button{display:none}}
+
+.lines267{overflow-wrap:anywhere;max-height:28dvh;overflow:auto}
+.lines267 summary{padding:12px 0;font-weight:600;cursor:pointer}
+.lines267 p{margin:4px 0 8px;line-height:1.4}
+.rows268{margin:8px auto 16px;max-width:520px}
+.rows268 div{position:relative}
+.rows268 img{display:block;width:100%;height:auto}
+.rows268 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#ffe157;stroke-width:3px;filter:drop-shadow(0 1px 2px #000)}
+.rows268 button{min-height:44px;width:100%;font:inherit}
+.viewer250 .stage250.large269{display:block;place-items:start;direction:ltr;overflow:auto;overscroll-behavior:contain}
+.viewer250 .stage250.large269 img{position:static;margin:0;justify-self:start;display:block;width:200%;height:200%;max-width:none;max-height:none;touch-action:pan-x pan-y pinch-zoom}
+.viewer250 figcaption{max-height:18dvh;overflow:auto}
+.viewer250>strong{overflow-wrap:anywhere}
+@media(max-width:400px),(max-height:500px){
+ dialog.viewer250[open]{gap:6px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ .viewer250>div:last-child{gap:5px}
+ .viewer250 button{padding:0 8px;min-width:44px}
+ .viewer250 figcaption{font-size:12px}
+}

@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright'),{setup}=require('./mobile96.cjs'),assert=require('node:assert/strict');
 const A='../public/atlas/',t=require(A+'tr20/index.json'),ids=new Map(t.r.map((r,i)=>[r[0],i]));
 const extra=require(A+'gallery250.json'),town=require(A+'town125.json');
-const images=Object.entries({...town,...extra}).filter(([,o])=>o.cover260);
+const images=[...Object.entries(town),...Object.entries(extra)].filter(([,o])=>o.cover260);
 assert.equal(images.length,54);
 (async()=>{for(const driver of [chromium,webkit]){
  const b=await driver.launch();
@@ -13,13 +13,13 @@ assert.equal(images.length,54);
   await p.evaluate(async()=>{await Turkey20.start();await Enrich121.start();await UX120.load()});
   for(const [k,o] of images){
    await p.evaluate(j=>{if(dlg.open)dlg.close();Turkey20.pick(j);showDetail(1)},ids.get(k));
-   if(extra[k]){
+   if(extra[k]===o){
     await p.locator('.zoom250').click({timeout:8000});
     await p.waitForFunction(()=>!document.querySelector('.viewer250 button').disabled,null,{timeout:10000});
     await p.locator('.viewer250 button').first().click()
    }
-   await p.waitForFunction(([s,h])=>{const img=document.querySelector(s);return img?.naturalWidth>0&&img.src.includes(h)},[extra[k]?'.viewer250 img':'#outside101 img',o.hash],{timeout:9000}).catch(()=>{throw Error('Image '+k)});
-   if(extra[k])await p.locator('.viewer250 button').last().click()
+   await p.waitForFunction(([s,h])=>{const img=document.querySelector(s);return img?.naturalWidth>0&&img.src.includes(h)},[extra[k]===o?'.viewer250 img':'#outside101 img',o.hash],{timeout:9000}).catch(()=>{throw Error('Image '+k)});
+   if(extra[k]===o)await p.locator('.viewer250 button').last().click()
   }
   console.log(driver.name(),images.length,'OK')
  }finally{await b.close()}

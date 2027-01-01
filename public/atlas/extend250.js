@@ -5,7 +5,7 @@ const Extend250=(()=>{
  function button(text,run){const e=el('button',text);e.type='button';e.onclick=run;return e}
  const memo=new Map();
  function load(name){
-  if(!memo.has(name))memo.set(name,fetch(A+name+'.json?v=264').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{memo.delete(name);throw e}));
+  if(!memo.has(name))memo.set(name,fetch(A+name+'.json?v=270').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{memo.delete(name);throw e}));
   return memo.get(name)
  }
  function gallery(node,p){
@@ -19,7 +19,14 @@ const Extend250=(()=>{
    const prev=button('←',()=>change(-1)),next=button('→',()=>change(1)),close=button(T('Kapat','Close'),()=>box.close());
    prev.setAttribute('aria-label',T('Önceki','Previous'));next.setAttribute('aria-label',T('Sonraki','Next'));
    let i=0,x,y;
+   const zoom=button('2×',()=>magnify(!stage.classList.contains('large269')));
+   function magnify(on){
+    stage.classList.toggle('large269',on);zoom.setAttribute('aria-pressed',String(on));
+    zoom.textContent=on?'1×':'2×';zoom.setAttribute('aria-label',on?T('Ekrana sığdır','Fit image'):T('İki kat büyüt','Zoom in'));
+    stage.scrollLeft=on?stage.clientWidth/2:0;stage.scrollTop=on?stage.clientHeight/2:0
+   }
    function change(d){
+    if(d||!pic.src)magnify(false);
     i=(i+d+images.length)%images.length;
     pos.textContent=(i+1)+' / '+images.length;
     prev.disabled=next.disabled=images.length<2;
@@ -31,8 +38,8 @@ const Extend250=(()=>{
    }
    box.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();change(e.key==='ArrowRight'?1:-1)}};
    pic.ontouchstart=e=>{x=y=null;if(e.touches.length===1){x=e.touches[0].clientX;y=e.touches[0].clientY}};
-   pic.ontouchend=e=>{if(x==null||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-x;if(Math.abs(dx)>Math.max(48,Math.abs(t.clientY-y)*1.5))change(dx<0?1:-1)};
-   bar.append(prev,pos,next,close);const stage=el('div',null,'stage250');stage.append(pic,message);
+   pic.ontouchend=e=>{if(stage.classList.contains('large269')||x==null||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-x;if(Math.abs(dx)>Math.max(48,Math.abs(t.clientY-y)*1.5))change(dx<0?1:-1)};
+   bar.append(prev,pos,next,zoom,close);const stage=el('div',null,'stage250');stage.append(pic,message);
    box.append(title,stage,note,bar);document.body.append(box);box.onclose=()=>{box.remove();open.focus()};box.showModal();change(0);
    try{
     const item=(await load('gallery250'))[id(p)];

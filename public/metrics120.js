@@ -36,6 +36,9 @@
  const script=document.createElement('script');
  script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+property;document.head.append(script);
  document.addEventListener('click',e=>{
+  if(e.target.closest('a.row')&&/^\/(tr\/camiler|en\/mosques)\/[^/]+\/$/.test(location.pathname)&&document.querySelector('main figure')){
+   note('guide_related_open',{language:document.documentElement.lang==='tr'?'tr':'en'})
+  }
   const a=e.target.closest('[data-answer120]');
   if(a){gtag('event','city_feedback',{answer:a.dataset.answer120==='yes'?'yes':'no',page_location});return}
   if(e.target.closest('a[href^="/yon/"],a[href^="/tr/#"],a[href^="/en/#"]'))gtag('event','guide_map_open',{page_location})

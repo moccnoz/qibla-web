@@ -41,3 +41,15 @@ for lang in ('en/mosques','tr/camiler'):
 for page in (root/'tr/kible-yonu').glob('*/index.html'):
  for href in re.findall(r'href="/tr/camiler/([^"]+)/"',page.read_text()):
   assert (root/'tr/camiler'/href/'index.html').is_file(),(page,href)
+
+for lang,folder in [('tr','camiler'),('en','mosques')]:
+ count=0
+ for file in Path('public',lang,folder).glob('*/index.html'):
+  blocks=[json.loads(t) for t in re.findall(r'<script type="application/ld\+json">(.*?)</script>',file.read_text(),re.S)]
+  if not any(b.get('@type')=='Mosque' for b in blocks):continue
+  crumb,=[b['itemListElement'] for b in blocks if b.get('@type')=='BreadcrumbList']
+  assert [v['position'] for v in crumb]==[1,2,3]
+  assert crumb[-1]['item']=='https://qible.app/'+str(file.parent.relative_to('public'))+'/'
+  for v in crumb:assert v['name'] and (Path('public')/v['item'].split('qible.app/')[1]/'index.html').exists()
+  count+=1
+ assert count==286,(lang,count)

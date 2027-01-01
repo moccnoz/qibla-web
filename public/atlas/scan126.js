@@ -59,13 +59,16 @@ const Scan126=(()=>{
   }
   return [...result].sort()
  }
+ function lines267(text){
+  return text.split(/\r?\n/).map(s=>s.trim()).filter(s=>years(s).length)
+ }
  function bind(panel){
   const file=panel.querySelector('[data-file126]'),status=panel.querySelector('[data-scan126]'),field=panel.querySelector('textarea');
   let stopped=false,worker;
   panel.addEventListener('close',()=>{stopped=true;worker?.terminate();worker=null});
   file.onchange=async()=>{
    const src=file.files[0];if(!src||stopped)return;
-   file.disabled=true;panel.querySelector('.raw203')?.remove();panel.querySelector('.dates253')?.remove();
+   file.disabled=true;panel.querySelector('.raw203')?.remove();panel.querySelector('.dates253')?.remove();panel.querySelector('.lines267')?.remove();
    status.textContent=T('Türkçe okuma modeli hazırlanıyor…','Loading Turkish model…');
    try{
     const canvas=await raster(src),t=await engine();if(stopped)return;
@@ -94,6 +97,16 @@ const Scan126=(()=>{
     box.className='raw203';label.textContent=T('Okunan metnin tamamı','Full transcription')+' · '+raw.length;
     full.textContent=raw;full.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:36dvh;overflow:auto;user-select:text';
     box.append(label,full);status.after(box);
+    const contexts=[...new Set([raw,alternative?.text||''].flatMap(lines267))];
+    if(contexts.length){
+     const details=document.createElement('details'),caption=document.createElement('summary');
+     caption.textContent=T('Tarih geçen satırlar','Lines containing dates')+' · '+contexts.length;
+     details.className='lines267';details.append(caption);
+     for(const text of contexts){
+      const line=document.createElement('p');line.textContent=text;details.append(line)
+     }
+     box.before(details)
+    }
     if(alternative?.text.trim()&&alternative.text.trim()!==raw){
      const alt=full.cloneNode(false),heading=document.createElement('strong');
      heading.textContent=T('İkinci okuma · Rakamları karşılaştır','Alternate reading · Compare numbers');
@@ -132,5 +145,5 @@ const Scan126=(()=>{
    }finally{worker?.terminate();worker=null;file.value='';file.disabled=false}
   }
  }
- return {bind,years}
+ return {bind,years,lines267}
 })();
