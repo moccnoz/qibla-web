@@ -33,6 +33,8 @@ jobs:
           npx playwright install --with-deps chromium webkit
           node tests/metrics270.cjs
           node tests/photos277.cjs
+          node tests/names283.cjs
+          node tests/photos283.cjs
           node tests/rows279.cjs
           node tests/axes281.cjs
           node tests/release282.cjs
