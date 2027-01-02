@@ -97,3 +97,13 @@ dialog.viewer250[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto a
 #searchbox #query:not(:placeholder-shown)~kbd{display:none}
 #searchbox #clear280:focus-visible{outline:2px solid var(--nav67);outline-offset:-3px}
 #searchbox #query{min-width:0}
+
+/* Keep dossier values and source links readable in portrait and split view. */
+@media (max-width:1100px){
+ .profileGrid121 .local121{gap:6px;min-width:0}
+ .profileGrid121 .local121>div{min-width:0;padding:10px 12px;gap:3px;border-radius:12px}
+ .profileGrid121 .local121 strong{font-size:15px;line-height:1.35}
+ .profileGrid121 .wd128 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:5px}
+ .profileGrid121 .local121 .wd128 nav a{justify-content:center;text-align:center;min-height:44px;padding:6px;overflow-wrap:anywhere}
+ .profileGrid121 .local121 span a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+}

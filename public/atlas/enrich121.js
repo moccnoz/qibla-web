@@ -2,7 +2,7 @@
 const Enrich121=(()=>{
  const pending=new Map();
  const read=path=>{
-  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=283',{signal:AbortSignal.timeout(7500)})
+  if(!pending.has(path))pending.set(path,fetch('/atlas/'+path+'.json?v=288',{signal:AbortSignal.timeout(7500)})
    .then(r=>{if(!r.ok)throw Error('unavailable');return r.json()})
    .catch(()=>{pending.delete(path);return null}));
   return pending.get(path)
@@ -50,10 +50,15 @@ const Enrich121=(()=>{
   const state=Selected67.state(p);
   return !state?.r?.mismatch&&![p.tags?.wikidata,state?.r?.tags?.wikidata,state?.national?.q,state?.hint?.q].some(value=>value&&value!==q)
  }
+ const details285={"Q135629383":{"named":{"tr":"Ali Kuşçu","en":"Ali Qushji"}},"Q18341384":{"opened":2019,"capacity":63000},"Q6032910":{"named":{"tr":"İshak Fakih","en":"İshak Fakih"}},"Q769575":{"named":{"tr":"Hacı Bayram-ı Veli","en":"Hacı Bayram-ı Veli"}},"Q6944533":{"capacity":5500},"Q15227537":{"named":{"tr":"I. Murad","en":"Murad I"}},"Q2719785":{"named":{"tr":"Pertevniyal Sultan","en":"Pertevniyal Sultan"}},"Q96278624":{"named":{"tr":"Cenabi Ahmet Paşa","en":"Cenabi Ahmed Paşa"}},"Q85971804":{"named":{"tr":"Hacı İbrahim Paşa","en":"Hacı Ibrahim Pasha"}},"Q6061170":{"named":{"tr":"Şişli","en":"Şişli"}},"Q136697624":{"opened":2022},"Q176380":{"named":{"tr":"Abdülmecid, Ortaköy","en":"Abdülmecid I, Ortaköy"}}};
  function dossier(p,o,history){
   if(!o||!linked(p,o.q))return '';
   const lang=Locale52.current==='tr'?'tr':'en';
+  const facts=details285[o.q]||{};
   const fields=[
+   [T('Adını aldığı kişi veya yer','Named after'),facts.named],
+   [T('Açılış yılı','Opening year'),facts.opened],
+   [T('Kapasite','Capacity'),facts.capacity?.toLocaleString(lang)],
    [T('Tarih','Date'),o.year],[T('Mimar','Architect'),o.architect],[T('Bani','Patron'),o.patron],
    [T('Üslup','Style'),o.style],[T('Malzeme','Material'),o.material],[T('Koruma','Heritage'),o.heritage]
   ].map(([title,v])=>[title,typeof v==='object'?v?.[lang]||v?.tr||v?.en:v]).filter(r=>r[1]);

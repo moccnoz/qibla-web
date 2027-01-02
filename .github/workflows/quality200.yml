@@ -34,6 +34,9 @@ jobs:
           node tests/metrics270.cjs
           node tests/photos277.cjs
           node tests/names283.cjs
+          node tests/names284.cjs
+          node tests/photos285.cjs
+          node tests/release288.cjs
           node tests/photos283.cjs
           node tests/rows279.cjs
           node tests/axes281.cjs

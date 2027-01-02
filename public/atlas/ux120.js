@@ -2,7 +2,7 @@ const UX120=(()=>{
  let facts={},photos={},ready,pictures,streets=[];
  const key=p=>p.type?.[0]+String(p.id);
  const fetchData=async file=>{
-  const r=await fetch('/atlas/'+file+'.json?v=283');if(!r.ok)throw Error('catalog');
+  const r=await fetch('/atlas/'+file+'.json?v=288');if(!r.ok)throw Error('catalog');
   return r.json()
  };
  function load(kind){

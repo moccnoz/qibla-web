@@ -277,9 +277,21 @@ const range6=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',T(',',
 function nearRow6({p,i,m,deg}){
  return el('pick:'+i,`<i>${ic('mosque',20)}</i><span>${esc(Locale52.label(p))}<small>${esc(loc5(p))}</small></span><b>${range6(m)}<small>${deg==null?'—':format(deg)}</small></b>`,'searchrow')
 }
+// Keep the nearest representative without changing statistical samples.
+function nearby286(rows){
+ const bins=new Map();
+ return rows.filter(({p})=>{
+  const y=Math.floor(p.lat*500);
+  for(let j=y-1;j<=y+1;j++){
+   if(bins.get(j)?.some(q=>Routes67.same97(q,p,metric6(q,p).m)))return false
+  }
+  if(!bins.has(y))bins.set(y,[]);
+  bins.get(y).push(p);return true
+ })
+}
 function nearList5(p,state='',radius=p===near6?radius18:3000){
  if(!Turkey20.failed())Turkey20.start();
- stop5();near6=p;radius18=radius;current6=area6(p,radius);
+ stop5();near6=p;radius18=radius;current6=nearby286(area6(p,radius));
  maybe18=gaps18.filter(g=>Turkey20.number({type:"geonames",id:g.id-7000000000000000})==null&&metric6(p,g).m<=radius).sort((a,b)=>metric6(p,a).m-metric6(p,b).m);
  results.hidden=false;cursor=-1;results.scrollTop=0;state=state||cacheNote6(p,radius);
  const distance=[1000,3000,5000].map(r=>'<button data-a="near6:radius:'+r+'" aria-pressed="'+(r===radius)+'">'+r/1000+' km</button>').join('');

@@ -27,13 +27,23 @@ const Routes67=(()=>{
   return name||T('İsimsiz cami','Unnamed mosque')
  }
  // Deduplicate for display only. A short distance alone is not evidence of identity.
+ // Reviewed pairs of registry points and OSM footprints with joined Turkish words.
+ const joined286=new Set(["e1826396:w308873889","e3723527:w490730515","e2657578:w304775257","e336756:w534895721","e626204:w717589857","k1983:w1563812919","k1951:w1559858186","k1949:w1558772442","k1942:w740903583","k1339:w1266719632","k1856:w791083186","k812:w311104813","k181:w288276899","e3098381:w166575626","e1699188:w357188219","e3359929:w674355319","e1744400:w247415301","e3384536:w1175592576","e1274642:w308029529"]);
  function same97(a,b,meters){
   if(a.type===b.type&&a.id===b.id)return true;
   if(meters>120||a.cc&&b.cc&&a.cc!==b.cc)return false;
   const qa=a.tags?.wikidata,qb=b.tags?.wikidata;
-  if(qa&&qb)return qa===qb;
+  if(qa&&qb&&qa!==qb)return false;
   const decision=typeof Turkey20!=='undefined'&&Turkey20.decision99?.(a,b);
   if(decision)return decision==='same';
+  if(qa&&qb)return true;
+  if(meters<=16&&a.cc==='TR'&&b.cc==='TR'&&a.d&&a.d===b.d&&!(a.poly&&b.poly)){
+   const pair=[a.type[0]+a.id,b.type[0]+b.id].sort().join(':');
+   if(joined286.has(pair)){
+    const stem=p=>(p.n||'').toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'').replace(/camii?$|camisi$/,'');
+    if(stem(a).length>=6&&stem(a)===stem(b))return true
+   }
+  }
   if(meters<=19&&a.cc==='TR'&&b.cc==='TR'&&typeof Turkey20!=='undefined'){
    const linked=(p,q)=>{const v=Turkey20.update142?.(p.type[0]+p.id);return v?.related207&&v.way===q.type[0]+q.id};
    if(linked(a,b)||linked(b,a))return true
